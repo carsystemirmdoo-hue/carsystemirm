@@ -14,7 +14,7 @@ u BizniSoftu; nezavisna kopija BizniSoft baze još nije potvrđena).
 
 | Zapis (`backup_runs.kind`) | Šta dokazuje | Upozorenje |
 |---|---|---|
-| `db_verified` | kopija iz jednog snimka vraćena u praznu bazu; manifest se poklopio | posle 30 h |
+| `db_verified` | kopija iz jednog snimka vraćena u praznu bazu; manifest se poklopio | posle 42 radna sata (vikend se ne računa) |
 | `offsite_stored` | šifrovana kopija preuzeta, otisak proveren, sačuvana VAN GitHub-a | posle 36 h |
 | `pdf_backup` | dnevna inkrementalna šifrovana kopija izvornih PDF-ova | posle 36 h |
 
@@ -68,8 +68,10 @@ upis ide samo kroz `record_device_backup` (SECURITY DEFINER, EXECUTE samo za `ca
 
 ## Tokovi (privatni repo, ne ovaj)
 
-`Kopija baze` (dnevno 01:17 UTC) i `Nadzor kopije` (pada ako je poslednja uspešna
-starija od 30 h). Fiksirane verzije: akcije po punom SHA, `postgres:17.11-bookworm`
+`Kopija baze` (utorak–subota 01:17 UTC, tj. za rad od ponedeljka do petka; od
+2026-11-30, jer je dnevni izvoz trošio mesečnu kvotu prenosa Neon Free plana) i
+`Nadzor kopije` (pada ako je poslednja uspešna starija od 30 h, a od 80 h kada je
+poslednja bila subotnja). Fiksirane verzije: akcije po punom SHA, `postgres:17.11-bookworm`
 po digestu, `age` v1.3.2 po SHA-256. Dozvole: globalno nijedna; posao kopije
 `contents: read`; nadzor `actions: read`. Artefakt 7 dana, samo `.age`, status, otisci.
 

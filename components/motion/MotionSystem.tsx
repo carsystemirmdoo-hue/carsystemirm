@@ -3,7 +3,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { MotionConfigProvider } from "@/components/motion/MotionConfigProvider";
-import { PigmentCursor } from "@/components/motion/PigmentCursor";
 import { registerPointerConsumer } from "@/components/motion/pointerLifecycle";
 import { isPanelPath, releasePortalRouteTransition } from "@/lib/portalRouteTransition.mjs";
 import {
@@ -90,7 +89,6 @@ function PublicMotionSystem({ children }: { children: ReactNode }) {
   return (
     <MotionConfigProvider>
       {children}
-      <PigmentCursor />
     </MotionConfigProvider>
   );
 }

@@ -283,6 +283,32 @@ test("stariji prolaz se GASI, ne briše — poređenje ostaje moguće", async (t
   assert.ok(drugi.runId !== prvi.runId);
 });
 
+test("treći prolaz briše rezultate prvog; aktivan i prethodni ostaju, redovi prolaza takođe", async (t) => {
+  if (guard(t)) return;
+  const k = await kupac("09001");
+  await ritam(k, "RUN001", "2026-01-05", 30, 6);
+  const prvi = await pokreni();
+  const drugi = await pokreni();
+  const treci = await pokreni();
+
+  const brojPo = async (runId: string) => {
+    const [{ n }] = await db.sql<{ n: number }[]>`
+      SELECT count(*)::int AS n FROM recommendation_results WHERE run_id = ${runId}`;
+    return n;
+  };
+  assert.equal(await brojPo(prvi.runId), 0, "rezultati najstarijeg prolaza moraju biti obrisani");
+  assert.equal(await brojPo(drugi.runId), 1, "prethodni prolaz ostaje za poređenje");
+  assert.equal(await brojPo(treci.runId), 1, "aktivan prolaz ostaje");
+
+  const [{ ukupno }] = await db.sql<{ ukupno: number }[]>`
+    SELECT count(*)::int AS ukupno FROM recommendation_runs`;
+  assert.equal(ukupno, 3, "redovi prolaza (istorija) se ne brišu");
+
+  const [trag] = await db.sql<{ value_after: { obrisanoStarihRezultata?: number } }[]>`
+    SELECT value_after FROM audit_log WHERE entity_id = ${treci.runId} ORDER BY created_at DESC LIMIT 1`;
+  assert.equal(trag.value_after.obrisanoStarihRezultata, 1, "trag beleži koliko je starih redova obrisano");
+});
+
 test("baza odbija drugi AKTIVAN prolaz iste verzije", async (t) => {
   if (guard(t)) return;
   const k = await kupac("09001");

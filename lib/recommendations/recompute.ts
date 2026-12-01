@@ -231,7 +231,7 @@ export async function recomputeRecommendations(
        * Redosled (prvo gašenje, pa paljenje) je jedini koji ne sudara delimičan
        * jedinstveni indeks unutar iste transakcije.
        */
-      await tx
+      const ugaseni = await tx
         .update(recommendationRuns)
         .set({ isActive: false })
         .where(
@@ -239,7 +239,8 @@ export async function recomputeRecommendations(
             eq(recommendationRuns.algorithmVersion, ALGORITHM_VERSION),
             eq(recommendationRuns.isActive, true),
           ),
-        );
+        )
+        .returning({ id: recommendationRuns.id });
 
       await tx
         .update(recommendationRuns)
@@ -260,6 +261,8 @@ export async function recomputeRecommendations(
           confidenceCounts,
         })
         .where(eq(recommendationRuns.id, run.id));
+
+      const obrisanoStarihRezultata = await obrisiStareRezultate(tx, run.id, ugaseni[0]?.id ?? null);
 
       /*
        * Trag revizije u ISTOJ transakciji.
@@ -282,6 +285,7 @@ export async function recomputeRecommendations(
             ulaznihRedova: dijagnostika.accepted,
             iskljucenihRedova: dijagnostika.excludedTotal,
             opsegKupaca: scope.customerIds === null ? "svi" : scope.customerIds.length,
+            obrisanoStarihRezultata,
           },
           reason:
             trigger.source === "manual"
@@ -390,6 +394,36 @@ async function zatvoriZaostale(): Promise<number> {
  * ====================================================================== */
 
 /** Poslednji uspešan (aktivan) prolaz, ili `null` dok ga nema. */
+/**
+ * Rezultati starijih prolaza se brišu; ostaju samo aktivan i jedan prethodni.
+ *
+ * Svaki prolaz upiše ~7.700 redova, a prikaz čita samo aktivan. Do 2026-12-01
+ * stari rezultati se nisu brisali: 46 neaktivnih prolaza je držalo 98 % tabele
+ * (241 MB od ~305 MB dnevne kopije) i potrošilo mesečnu kvotu prenosa Neon Free
+ * plana. Redovi u `recommendation_runs` OSTAJU (mali su, nose brojeve i trag, a
+ * `recompute_requests` ih referencira) — briše se samo njihov sadržaj.
+ * Prolaz u toku se ne dira. Vraća broj obrisanih redova.
+ */
+async function obrisiStareRezultate(
+  tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],
+  aktivanId: string,
+  prethodniId: string | null,
+): Promise<number> {
+  const rows = await tx.execute<{ n: number }>(sql`
+    WITH obrisano AS (
+      DELETE FROM recommendation_results r
+       USING recommendation_runs ru
+       WHERE r.run_id = ru.id
+         AND ru.is_active = false
+         AND ru.status <> 'running'
+         AND ru.id <> ${aktivanId}::uuid
+         AND (${prethodniId}::uuid IS NULL OR ru.id <> ${prethodniId}::uuid)
+       RETURNING 1
+    )
+    SELECT count(*)::int AS n FROM obrisano`);
+  return Number([...rows][0]?.n ?? 0);
+}
+
 export async function activeRun(): Promise<RecommendationRunRow | null> {
   const db = getDb();
   const [red] = await db

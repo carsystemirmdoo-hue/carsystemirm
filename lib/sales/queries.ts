@@ -439,3 +439,43 @@ export async function loadInvoiceDetail(user: PortalUser, invoiceId: string) {
 
   return { invoice, lines };
 }
+
+/**
+ * Zbirovi po danu × komercijalista × kupac za poređenje po godinama (2026-12-01).
+ *
+ * Komercijalista je isto pravilo kao „Po komercijalisti“ u Analitici: sa fakture, a bez
+ * njega po DANAŠNJOJ dodeli kupca — pa se i stare godine pripisuju današnjem komercijalisti.
+ * Oko 2.100 faktura godišnje daje nekoliko hiljada redova; sve ostalo računa `yearOverYear`.
+ */
+export async function loadSalesDays(
+  user: PortalUser,
+  filter: Pick<SalesFilter, "from" | "to"> = {},
+): Promise<{ day: string; rep: string; customerId: string; net: number; gross: number; listValue: number }[]> {
+  const scope = await customerScope(user);
+  if (scope !== null && scope.length === 0) return [];
+  const conditions = [effectiveInvoiceCondition(), ...filterConditions(scope, filter)];
+  const iznos = sql`${invoiceLines.lineAmount}`;
+  const rows = await getDb()
+    .select({
+      day: sql<string>`${invoices.issuedOn}::text`,
+      rep: sql<string>`coalesce(${salespeople.name}, ${DODELA_KUPCA}, 'Bez dodele')`,
+      customerId: sql<string>`${customers.id}::text`,
+      net: sql<string>`round(coalesce(sum(${iznos}), 0), 2)`,
+      gross: sql<string>`round(coalesce(sum(${iznos}) FILTER (WHERE ${iznos} >= 0), 0), 2)`,
+      listValue: sql<string>`round(coalesce(sum(${invoiceLines.quantity} * ${invoiceLines.unitPrice}) FILTER (WHERE ${iznos} >= 0), 0), 2)`,
+    })
+    .from(invoiceLines)
+    .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
+    .innerJoin(customers, eq(customers.id, invoices.customerId))
+    .leftJoin(salespeople, eq(salespeople.id, invoices.salespersonId))
+    .where(and(...conditions))
+    .groupBy(sql`1, 2, 3`);
+  return rows.map((r) => ({
+    day: String(r.day),
+    rep: String(r.rep),
+    customerId: String(r.customerId),
+    net: Number(r.net),
+    gross: Number(r.gross),
+    listValue: Number(r.listValue),
+  }));
+}

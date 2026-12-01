@@ -130,6 +130,7 @@ export default async function AnalyticsPage({
         eyebrow="Pregled"
         title="Analitika"
         description="Bruto, povrati, korekcije i neto promet nad uvezenim fakturama. Pokazatelji naplate nisu deo ovog izvora podataka."
+        actions={<Link href="/portal/analitika/godine" className="portal-button">Prodaja po godinama</Link>}
       />
 
       <nav className="portal-tabs sales-view-tabs" aria-label="Izlaznost">

@@ -69,7 +69,7 @@ export default async function Page() {
       <PageHeader
         eyebrow="Finansije"
         title={`Stop lista — ${dmy(list.today)}`}
-        description={`Pre izdavanja robe proverite kupca. STOP: najstarija faktura kasni više od ${STOP_DAYS} dana posle valute, ili je dug preko kreditnog limita uz dospelu neplaćenu fakturu — roba ide samo uz dogovor o plaćanju. Pažnja: kasni više od ${LATE_DAYS} dana, blizu je limita, ili je preko limita a plaća u roku.`}
+        description={`Pre izdavanja robe proverite kupca. STOP: najstarija faktura kasni više od ${STOP_DAYS} dana posle valute — roba ide samo uz dogovor o plaćanju. Pažnja: kasni više od ${LATE_DAYS} dana, ili je dug preko ili blizu kreditnog limita (o prelasku limita komercijalista, menadžer prodaje i vlasnik dobijaju i obaveštenje).`}
         meta={list.checkedAt ? <span>Dugovanja iz tabele: provereno {stamp(list.checkedAt)}</span> : <span>Tabela dugovanja još nije učitana.</span>}
       />
 
@@ -88,7 +88,7 @@ export default async function Page() {
 
       <section className="portal-panel">
         <div className="portal-panel-body"><h2 className="dg-h">STOP — bez isporuke dok se ne dogovori plaćanje ({list.stop.length})</h2></div>
-        <Table rows={list.stop} empty={list.hasSnapshot ? "Nijedan kupac ne kasni preko 60 dana niti je preko limita uz dospeli dug." : "Nema podataka o dugovanjima."} />
+        <Table rows={list.stop} empty={list.hasSnapshot ? "Nijedan kupac ne kasni preko 60 dana." : "Nema podataka o dugovanjima."} />
       </section>
 
       <section className="portal-panel">

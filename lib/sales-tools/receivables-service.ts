@@ -10,6 +10,8 @@ import { readSheets, SheetReadError, sheetConfig } from "@/lib/sales-tools/googl
 import { matchCustomer, repForSheet } from "@/lib/sales-tools/customerMatch.mjs";
 import { daysOverdue, nameKey, parseReceivables } from "@/lib/sales-tools/receivablesParse.mjs";
 import { paymentsByCustomer } from "@/lib/sales-tools/recentPayments.mjs";
+import { paymentEvents } from "@/lib/sales-tools/collections.mjs";
+import { notReversedCondition } from "@/lib/ledger/effective-invoice";
 import { CsvReadError, readCsvGrid } from "@/lib/stock/csvGrid.mjs";
 
 /**
@@ -530,4 +532,71 @@ export async function agingSnapshots(viewer: PortalUser) {
     if (!cur || cur.createdAt < s.createdAt) byDay.set(s.day, s);
   }
   return [...byDay.entries()].map(([day, s]) => ({ day, lines: s.lines }));
+}
+
+/**
+ * Naplata (2026-12-01): sve uplate viđene kroz snimke tabela (`paymentEvents`) i fakturisano
+ * (sa PDV-om, kao u tabelama) po danu i komercijalisti. Komercijalista fakture = tabela u kojoj
+ * je kupac u poslednjem snimku; kupac kog nema ni u jednoj tabeli ide pod „Van tabela“.
+ * Komercijalista vidi samo svoje (povezane) kupce.
+ */
+export async function collectionsData(viewer: PortalUser) {
+  const scope = await resolveLedgerScope(viewer);
+  const empty = { firstDay: null, events: [], invoiced: [], debtByDay: [] as { day: string; total: number }[] };
+  if (scope.customerIds !== null && scope.customerIds.length === 0) return empty;
+  const db = getDb();
+  const snapRows = [
+    ...(await db.execute<{ id: string; created: string; day: string }>(sql`
+      SELECT id, created_at::text AS created, (created_at AT TIME ZONE 'Europe/Belgrade')::date::text AS day
+        FROM receivable_snapshots ORDER BY created_at, id`)),
+  ];
+  if (!snapRows.length) return empty;
+  const inScope = scope.customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const [lines, labels] = await Promise.all([
+    db.execute<{ sid: string; cid: string | null; cname: string | null; label: string; lkey: string | null; rep: string | null; inv: string | null; issued: string | null; amount: string | null; rem: string }>(sql`
+      SELECT l.snapshot_id AS sid, c.id AS cid, c.name AS cname, l.customer_label AS label, l.label_key AS lkey, l.source_label AS rep,
+             l.invoice_number AS inv, l.issued_on::text AS issued, l.amount::text, l.remaining::text AS rem
+        FROM receivable_lines l ${LINKS} LEFT JOIN customers c ON c.id = ${EFFECTIVE}
+       WHERE ${inScope}`),
+    // Tabele pročitane u svakom snimku — za CEO snimak, ne samo opseg (inače bi „tabela nedostaje“ bila lažna).
+    db.execute<{ sid: string; rep: string }>(sql`SELECT DISTINCT snapshot_id AS sid, source_label AS rep FROM receivable_lines WHERE source_label IS NOT NULL`),
+  ]);
+  const snaps = new Map(snapRows.map((s) => [s.id, { id: s.id, day: s.day, createdAt: s.created, lines: [] as Parameters<typeof paymentEvents>[0][number]["lines"], labels: [] as string[] }]));
+  for (const r of labels) snaps.get(r.sid)?.labels.push(r.rep);
+  for (const r of lines) {
+    snaps.get(r.sid)?.lines.push({
+      customerId: r.cid,
+      customerKey: r.cid ?? `n:${r.lkey ?? r.label}`,
+      customerName: r.cname ?? r.label,
+      sourceLabel: r.rep,
+      invoiceNumber: r.inv,
+      issuedOn: r.issued,
+      amount: r.amount === null ? null : Number(r.amount),
+      remaining: Number(r.rem),
+    });
+  }
+  const events = paymentEvents([...snaps.values()]);
+  const firstDay = snapRows[0].day;
+  // Stanje duga (u opsegu) po danu: poslednji snimak tog dana.
+  const debtByDay = new Map<string, number>();
+  for (const sn of snaps.values()) debtByDay.set(sn.day, Math.round(sn.lines.reduce((t, l) => t + l.remaining, 0) * 100) / 100);
+  const last = snapRows[snapRows.length - 1].id;
+
+  const invScope = scope.customerIds === null ? sql`true` : sql`i.customer_id IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const invoiced = [
+    ...(await db.execute<{ day: string; rep: string; amount: string }>(sql`
+      WITH sheet AS (
+        SELECT DISTINCT ON (customer_id) customer_id, source_label FROM (
+          SELECT ${EFFECTIVE} AS customer_id, l.source_label FROM receivable_lines l ${LINKS} WHERE l.snapshot_id = ${last}::uuid
+          UNION ALL
+          SELECT coalesce(k.customer_id, l.customer_id), l.source_label FROM receivable_sheet_customers l ${LINKS} WHERE l.snapshot_id = ${last}::uuid
+        ) x WHERE customer_id IS NOT NULL ORDER BY customer_id, source_label
+      )
+      SELECT i.issued_on::text AS day, coalesce(sh.source_label, 'Van tabela') AS rep, sum(i.total_amount)::text AS amount
+        FROM invoices i LEFT JOIN sheet sh ON sh.customer_id = i.customer_id
+       WHERE i.issued_on >= ${firstDay}::date AND ${invScope} AND ${notReversedCondition("i")}
+         AND NOT EXISTS (SELECT 1 FROM source_documents sd WHERE sd.invoice_id = i.id AND NOT (sd.revision_status = 'original' AND sd.manual_review <> 'pending'))
+       GROUP BY 1, 2`)),
+  ].map((r) => ({ day: r.day, rep: r.rep, amount: Number(r.amount) }));
+  return { firstDay, events, invoiced, debtByDay: [...debtByDay.entries()].map(([day, total]) => ({ day, total })) };
 }

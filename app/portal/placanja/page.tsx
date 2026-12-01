@@ -37,6 +37,9 @@ export default async function PlacanjaPage({ searchParams }: { searchParams: Pro
         }
       />
       {refreshProblem ? <p className="dg-msg dg-msg--err" role="status">{refreshProblem}</p> : null}
+      <p className="portal-page-note">
+        Zbirno po mesecima i komercijalistima, naspram fakturisanog: <Link href="/portal/placanja/naplata">Naplata →</Link>
+      </p>
       <RecentPayments payments={recent.payments} since={recent.since} days={days} />
     </>
   );

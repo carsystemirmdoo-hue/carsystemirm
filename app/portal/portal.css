@@ -11053,3 +11053,14 @@ a.dg-metric { color: inherit; text-decoration: none; }
   .sl-page .sl-table .sl-check { border-bottom: 1px solid #999; }
   .sl-page a { color: inherit; text-decoration: none; }
 }
+
+/* Naplata (2026-12-01) */
+.portal-page-note {
+  margin: 0 0 12px;
+  color: var(--p-muted);
+  font-size: 14px;
+}
+.portal-page-note a {
+  color: var(--p-red);
+  font-weight: 600;
+}

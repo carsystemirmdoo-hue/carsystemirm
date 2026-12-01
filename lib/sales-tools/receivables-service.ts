@@ -474,3 +474,60 @@ export async function recentPayments(viewer: PortalUser, days = 5, now = new Dat
   payments.sort((a, b) => String(b.paid[0]?.seenOn ?? "").localeCompare(String(a.paid[0]?.seenOn ?? "")) || b.paidTotal - a.paidTotal);
   return { since: snaps[0].created_at, payments };
 }
+
+/**
+ * Stavke poslednjeg snimka za starost duga (2026-12-01): komercijalista = tabela iz koje je
+ * stavka. Ko ne vidi sve kupce dobija samo stavke svojih (povezanih) kupaca; vlasnik i
+ * kancelarija i nepovezane redove, pod nazivom iz tabele.
+ */
+export async function agingLines(viewer: PortalUser) {
+  const last = await latestSnapshot();
+  if (!last) return { snapshot: null, lines: [] as AgingLine[] };
+  const rows = await snapshotAgingRows(viewer, sql`l.snapshot_id = ${last.id}::uuid`);
+  return { snapshot: last, lines: rows.map((r) => ({ rep: r.rep, customerKey: r.customerKey, customerName: r.customerName, customerId: r.customerId, dueOn: r.dueOn, remaining: r.remaining })) };
+}
+
+export type AgingLine = { rep: string; customerKey: string; customerName: string; customerId: string | null; dueOn: string | null; remaining: number };
+
+async function snapshotAgingRows(viewer: PortalUser, where: ReturnType<typeof sql>) {
+  const scope = await resolveLedgerScope(viewer);
+  if (scope.customerIds !== null && scope.customerIds.length === 0) return [];
+  const inScope = scope.customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const rows = await getDb().execute<{ sid: string; created: string; day: string; rep: string | null; cid: string | null; cname: string | null; label: string; lkey: string | null; due: string | null; rem: string }>(sql`
+    SELECT s.id AS sid, s.created_at::text AS created, (s.created_at AT TIME ZONE 'Europe/Belgrade')::date::text AS day, l.source_label AS rep, c.id AS cid, c.name AS cname,
+           l.customer_label AS label, l.label_key AS lkey, l.due_on::text AS due, l.remaining::text AS rem
+      FROM receivable_lines l ${LINKS} LEFT JOIN customers c ON c.id = ${EFFECTIVE}
+      JOIN receivable_snapshots s ON s.id = l.snapshot_id
+     WHERE ${where} AND ${inScope}`);
+  return [...rows].map((r) => ({
+    snapshotId: r.sid,
+    createdAt: r.created,
+    day: r.day,
+    rep: r.rep ?? "Tabela",
+    customerKey: r.cid ?? `n:${r.lkey ?? r.label}`,
+    customerName: r.cname ?? r.label,
+    customerId: r.cid,
+    dueOn: r.due,
+    remaining: Number(r.rem),
+  }));
+}
+
+/**
+ * Svi snimci u opsegu korisnika, po danu (Beograd): za svaki dan poslednji snimak tog dana.
+ * Za kretanje duga (`debtTrend`).
+ */
+export async function agingSnapshots(viewer: PortalUser) {
+  const rows = await snapshotAgingRows(viewer, sql`true`);
+  const snaps = new Map<string, { day: string; createdAt: string; lines: { dueOn: string | null; remaining: number }[] }>();
+  for (const r of rows) {
+    let e = snaps.get(r.snapshotId);
+    if (!e) snaps.set(r.snapshotId, (e = { day: r.day, createdAt: r.createdAt, lines: [] }));
+    e.lines.push({ dueOn: r.dueOn, remaining: r.remaining });
+  }
+  const byDay = new Map<string, { createdAt: string; lines: { dueOn: string | null; remaining: number }[] }>();
+  for (const s of snaps.values()) {
+    const cur = byDay.get(s.day);
+    if (!cur || cur.createdAt < s.createdAt) byDay.set(s.day, s);
+  }
+  return [...byDay.entries()].map(([day, s]) => ({ day, lines: s.lines }));
+}

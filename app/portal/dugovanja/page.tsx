@@ -79,6 +79,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             ? "Neplaćene i delimično plaćene fakture iz tabele kancelarije, po kupcu. Faktura koje nema u tabeli je plaćena."
             : "Neplaćene i delimično plaćene fakture Vaših kupaca. Kliknite na kupca da vidite fakture."
         }
+        actions={<Link href="/portal/dugovanja/starost" className="portal-button">Dug po starosti</Link>}
         meta={snap ? <span>Stanje iz tabele: provereno {stamp(snap.checkedAt)}{snap.source === "upload" ? ` (otpremljen fajl ${snap.sourceRef})` : ""}</span> : undefined}
       />
 

@@ -11038,3 +11038,18 @@ a.dg-metric { color: inherit; text-decoration: none; }
   fill: var(--p-muted);
   font-size: 12px;
 }
+
+/* Stop lista (2026-12-01): jutarnja provera pre izdavanja robe; odštampana lista bez navigacije. */
+.sl-actions { display: flex; align-items: center; gap: 16px; margin: 4px 0 12px; }
+.sl-table td .lm-status { margin: 0 6px 4px 0; }
+.sl-table .sl-check { width: 18%; min-width: 120px; }
+@media print {
+  .portal-root:has(.sl-page) .portal-sidebar,
+  .portal-root:has(.sl-page) .portal-topbar,
+  .portal-root:has(.sl-page) .portal-mobile-scrim,
+  .sl-no-print { display: none !important; }
+  .sl-page .portal-panel { break-inside: auto; box-shadow: none; }
+  .sl-page .sl-table tr { break-inside: avoid; }
+  .sl-page .sl-table .sl-check { border-bottom: 1px solid #999; }
+  .sl-page a { color: inherit; text-decoration: none; }
+}

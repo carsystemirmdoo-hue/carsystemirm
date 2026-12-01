@@ -112,7 +112,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <div className="dg-metric"><span>Kupaca sa dugom</span><strong>{rows.length}</strong></div>
           </div>
 
-          <p className="portal-footnote">Ko je uplatio u poslednjih 5 dana i šta mu je ostalo: <Link href="/portal/placanja">Plaćanja →</Link></p>
+          <p className="portal-footnote">Ko je uplatio u poslednjih 5 dana i šta mu je ostalo: <Link href="/portal/placanja">Plaćanja →</Link> · Ko danas ne dobija robu bez dogovora: <Link href="/portal/dugovanja/stop-lista">Stop lista →</Link></p>
 
           <section className="portal-panel">
             <div className="dg-bar">

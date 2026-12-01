@@ -58,6 +58,7 @@ const CRUMB_LABELS: Record<string, string> = {
   prodaja: "Prodaja",
   povrati: "Povrati i minus fakture",
   dugovanja: "Dugovanja",
+  "stop-lista": "Stop lista",
   limiti: "Kreditni limiti",
   zalihe: "Zalihe",
   nabavka: "Nabavka",

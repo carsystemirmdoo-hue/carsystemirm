@@ -4,6 +4,7 @@ import { getDb } from "@/db/client";
 import type { PortalUser } from "@/lib/authz/user-repository";
 import { resolveLedgerScope } from "@/lib/ledger/effective-sales";
 import { proposedTerms, reviewCustomer, summarizeCustomer, type ReviewLine } from "@/lib/pricing/rebateReview.mjs";
+import { cachedByInputVersion, scopeKey } from "@/lib/cache/input-version-cache";
 
 /**
  * Pregled rabata po kupcu — samo čitanje.
@@ -80,11 +81,15 @@ export async function loadRebateReviewList(
   period: { from: string | null; to: string | null } = { from: null, to: null },
 ) {
   const inScope = await scopeFor(viewer);
+  const { customerIds } = await resolveLedgerScope(viewer);
   const db = getDb();
   const [lines, customers, reps, rules] = await Promise.all([
-    linesQuery(
-      sql`${inScope(sql`ril.customer_id`)} ${period.from ? sql`AND ril.issued_on >= ${period.from}::date` : sql``} ${period.to ? sql`AND ril.issued_on <= ${period.to}::date` : sql``}`,
-    ),
+    // Stavke faktura se keširaju dok se ulaz ne promeni — vidi `lib/cache/input-version-cache.ts`.
+    cachedByInputVersion(`rebate-review|${scopeKey(customerIds)}|${period.from ?? ""}|${period.to ?? ""}`, async () => [
+      ...(await linesQuery(
+        sql`${inScope(sql`ril.customer_id`)} ${period.from ? sql`AND ril.issued_on >= ${period.from}::date` : sql``} ${period.to ? sql`AND ril.issued_on <= ${period.to}::date` : sql``}`,
+      )),
+    ]),
     db.execute<{ id: string; name: string }>(sql`SELECT id, name FROM customers WHERE ${inScope(sql`id`)}`),
     assignedReps(inScope(sql`ca.customer_id`)),
     db.execute<{ customer_id: string; approved: number; pending: number }>(sql`

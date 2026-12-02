@@ -10,6 +10,7 @@ import { notify } from "@/lib/notifications/notification-service";
 import { applicationReason, evaluateArticle } from "@/lib/pricing/rebateApplication.mjs";
 import { REBATE_CRITERIA } from "@/lib/pricing/rebateCriteria.mjs";
 import { proposePriceRule, transitionPriceRule } from "@/lib/pricing/rule-service";
+import { cachedByInputVersion, scopeKey } from "@/lib/cache/input-version-cache";
 
 /**
  * Pravila rabata kupac–artikal iz istorije faktura.
@@ -48,7 +49,8 @@ export async function evaluateRebateArticles(viewer: PortalUser, asOf: string, o
   const only = onlyCustomerId ? sql`ril.customer_id = ${onlyCustomerId}::uuid` : sql`true`;
   const db = getDb();
   const [lines, rules, reps] = await Promise.all([
-    db.execute<Line>(sql`
+    // Stavke faktura se keširaju dok se ulaz ne promeni — vidi `lib/cache/input-version-cache.ts`.
+    cachedByInputVersion(`rebate-application|${scopeKey(scope.customerIds)}|${onlyCustomerId ?? "*"}`, async () => [...(await db.execute<Line>(sql`
       SELECT ril.customer_id, c.name AS customer_name, il.article_id, ril.article_code, ril.article_name,
              ril.invoice_id, i.number || '/' || i.year AS label, ril.issued_on::text AS issued_on, ril.line_number,
              il.discount_percent::text AS discount_percent
@@ -57,7 +59,7 @@ export async function evaluateRebateArticles(viewer: PortalUser, asOf: string, o
         JOIN invoices i ON i.id = ril.invoice_id
         JOIN customers c ON c.id = ril.customer_id
        WHERE il.article_id IS NOT NULL AND ${inScope(sql`ril.customer_id`)} AND ${only}
-         AND NOT EXISTS (SELECT 1 FROM articles_out_of_programme o WHERE o.article_id = il.article_id)`),
+         AND NOT EXISTS (SELECT 1 FROM articles_out_of_programme o WHERE o.article_id = il.article_id)`))]),
     db.execute<{ customer_id: string; article_id: string; status: string; discount_percent: string }>(sql`
       SELECT customer_id, article_id, status::text AS status, discount_percent::text AS discount_percent
         FROM price_rules

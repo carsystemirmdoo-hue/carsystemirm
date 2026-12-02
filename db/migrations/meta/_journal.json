@@ -456,6 +456,13 @@
       "when": 1794319200000,
       "tag": "0067_storno_notification",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1794405600000,
+      "tag": "0068_receivable_old_debt",
+      "breakpoints": true
     }
   ]
 }

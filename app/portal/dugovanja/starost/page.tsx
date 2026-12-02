@@ -5,7 +5,8 @@ import { requireCapability } from "@/lib/authz/session";
 import { percent } from "@/lib/ordering/panelFormat.mjs";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { BUCKETS, BUCKET_LABELS, debtAging, debtTrend } from "@/lib/sales-tools/debtAging.mjs";
-import { agingLines, agingSnapshots, autoRefreshReceivables } from "@/lib/sales-tools/receivables-service";
+import { agingLines, agingSnapshots, autoRefreshReceivables, oldDebtList } from "@/lib/sales-tools/receivables-service";
+import { OldDebtTable } from "./OldDebt";
 
 export const metadata = { title: "Dug po starosti" };
 export const dynamic = "force-dynamic";
@@ -36,8 +37,9 @@ export default async function DebtAgingPage() {
   const user = await requireCapability("view:dugovanja", "/portal/dugovanja/starost");
   const refreshProblem = await autoRefreshReceivables(user.id);
   const today = belgradeDate(new Date());
-  const [{ snapshot, lines }, snaps] = await Promise.all([agingLines(user), agingSnapshots(user)]);
   const all = seesAllCustomers(user);
+  const [{ snapshot, lines }, snaps, oldDebt] = await Promise.all([agingLines(user), agingSnapshots(user), all ? oldDebtList() : Promise.resolve([])]);
+  const oldTotal = oldDebt.reduce((t, e) => t + e.total, 0);
 
   if (!snapshot) {
     return (
@@ -69,7 +71,9 @@ export default async function DebtAgingPage() {
           <div className="portal-metric" data-tone="neutral">
             <span className="portal-metric-label">Ukupan dug</span>
             <strong className="portal-metric-value">{whole(t.total)} RSD</strong>
-            <small className="portal-metric-context">{t.invoices} faktura · {t.customers} kupaca</small>
+            <small className="portal-metric-context">
+              {t.invoices} faktura · {t.customers} kupaca{oldTotal > 0 ? <> · bez starog duga ({whole(oldTotal)}, <a href="#stari-dug">ispod</a>)</> : null}
+            </small>
           </div>
           <div className="portal-metric" data-tone={t.overdue > 0 ? "danger" : "success"}>
             <span className="portal-metric-label">Kasni (prošla valuta)</span>
@@ -178,6 +182,22 @@ export default async function DebtAgingPage() {
           </div>
         )}
       </section>
+
+      {oldDebt.length ? (
+        <section className="portal-panel" id="stari-dug">
+          <div className="portal-section-header">
+            <div>
+              <h2>Stari dug — izdvojeno ({whole(oldTotal)} RSD)</h2>
+              <p>
+                Nazivi iz tabela kancelarije koji su izdvojeni kao stari dug (kupac više ne kupuje). Ne ulaze u ukupan dug, „kasni“, naplatu, stop
+                listu ni mesečni izveštaj. Da li je plaćeno, otpisano ili stornirano, vidi se u kartici kupca u BizniSoftu; kad se reši, kancelarija ga
+                briše iz tabele.
+              </p>
+            </div>
+          </div>
+          <OldDebtTable entries={oldDebt} canEdit={all} />
+        </section>
+      ) : null}
 
       <section className="portal-panel">
         <div className="portal-section-header">

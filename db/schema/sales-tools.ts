@@ -110,6 +110,17 @@ export const receivableCustomerLinks = pgTable("receivable_customer_links", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** „Stari dug“ (0068): naziv iz tabele koji ne ulazi u zbirove dugovanja, prikazuje se odvojeno. */
+export const receivableOldDebt = pgTable("receivable_old_debt", {
+  labelKey: text("label_key").primaryKey(),
+  labelExample: text("label_example").notNull(),
+  note: text("note"),
+  createdBy: uuid("created_by")
+    .notNull()
+    .references(() => users.id, { onDelete: "restrict" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** 0062: svi kupci iz tabela (i oni bez duga), po tabeli/komercijalisti. */
 export const receivableSheetCustomers = pgTable(
   "receivable_sheet_customers",

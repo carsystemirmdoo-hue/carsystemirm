@@ -12,6 +12,10 @@
     {
       "path": "/api/cron/stop-lista",
       "schedule": "15 6 * * 1-5"
+    },
+    {
+      "path": "/api/cron/mesecni-izvestaj",
+      "schedule": "0 6 1 * *"
     }
   ]
 }

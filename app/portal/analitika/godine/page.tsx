@@ -4,7 +4,7 @@ import { NoInvoicesYet } from "@/features/portal/SalesFilters";
 import { money, moneyRsd } from "@/features/portal/SalesAnalytics";
 import { requireCapability } from "@/lib/authz/session";
 import { hasImportedInvoices, loadSalesDays } from "@/lib/sales/queries";
-import { yearOverYear } from "@/lib/sales/yearOverYear.mjs";
+import { customerTrends, yearOverYear } from "@/lib/sales/yearOverYear.mjs";
 import { percent } from "@/lib/ordering/panelFormat.mjs";
 import { MonthChart } from "./MonthChart";
 
@@ -48,7 +48,11 @@ export default async function SalesByYearPage({
     );
   }
 
-  const r = yearOverYear(await loadSalesDays(user, { to: cutoff }), { cutoff });
+  const days = await loadSalesDays(user, { to: cutoff });
+  const r = yearOverYear(days, { cutoff });
+  const t = customerTrends(days, { cutoff });
+  const kc = t.concentration.current;
+  const kp = t.concentration.previous;
   const cur = r.byYear[r.byYear.length - 1];
   const prev = r.byYear.length > 1 ? r.byYear[r.byYear.length - 2] : null;
   const presek = `1.1.–${dm(cutoff)}`;
@@ -70,6 +74,7 @@ export default async function SalesByYearPage({
             </label>
             <button type="submit" className="portal-button">Prikaži</button>
             {cutoff !== danas ? <Link href="/portal/analitika/godine">Danas</Link> : null}
+            <Link href="/portal/analitika/mesecni-izvestaj">Mesečni izveštaj</Link>
           </form>
         }
       />
@@ -229,6 +234,106 @@ export default async function SalesByYearPage({
             </tbody>
           </table>
         </div>
+      </section>
+      <section className="portal-panel">
+        <div className="portal-section-header">
+          <div>
+            <h2>Koliko zavisimo od najvećih kupaca</h2>
+            <p>Udeo najvećih kupaca u neto prometu {presek}; lani za isti period. Veći udeo = veći rizik ako jedan od njih ode.</p>
+          </div>
+        </div>
+        <div className="portal-metrics">
+          <div className="portal-metric" data-tone={kc.top10 !== null && kc.top10 >= 50 ? "warning" : "neutral"}>
+            <span className="portal-metric-label">Prvih 10 kupaca</span>
+            <strong className="portal-metric-value">{percent(kc.top10)}</strong>
+            <small className="portal-metric-context">lani {percent(kp.top10)}</small>
+          </div>
+          <div className="portal-metric" data-tone="neutral">
+            <span className="portal-metric-label">Prvih 20 kupaca</span>
+            <strong className="portal-metric-value">{percent(kc.top20)}</strong>
+            <small className="portal-metric-context">lani {percent(kp.top20)}</small>
+          </div>
+          <div className="portal-metric" data-tone="neutral">
+            <span className="portal-metric-label">80 % prometa nosi</span>
+            <strong className="portal-metric-value">{kc.for80 ?? "—"} kupaca</strong>
+            <small className="portal-metric-context">od {kc.customers} koji su kupili · lani {kp.for80 ?? "—"} od {kp.customers}</small>
+          </div>
+        </div>
+        {t.top10.length ? (
+          <div className="portal-table-wrap">
+            <table className="portal-table">
+              <thead>
+                <tr>
+                  <th scope="col">Kupac</th>
+                  <th scope="col">Komercijalista</th>
+                  <th scope="col">{r.currentYear}</th>
+                  <th scope="col">Udeo</th>
+                  <th scope="col">{r.currentYear - 1}</th>
+                  <th scope="col">Promena</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.top10.map((c) => (
+                  <tr key={c.customerId}>
+                    <th scope="row"><Link href={`/portal/kupci/${c.customerId}`}>{c.name}</Link></th>
+                    <td>{c.rep}</td>
+                    <td>{money(c.current)}</td>
+                    <td>{percent(c.share)}</td>
+                    <td>{money(c.previous)}</td>
+                    <td><Change value={c.change} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </section>
+
+      <section className="portal-panel">
+        <div className="portal-section-header">
+          <div>
+            <h2>Kupci u padu</h2>
+            <p>
+              Kupili su lani {presek}, a ove godine za isti period manje — {t.decliningCount} kupaca, ukupno {money(Math.abs(t.decliningSum))} RSD manje
+              ({t.stoppedCount} ove godine ništa). Rast kod {t.growingCount} kupaca donosi {money(t.growingSum)} RSD. Prikazano je {t.declining.length} sa najvećim padom.
+            </p>
+          </div>
+        </div>
+        {t.declining.length === 0 ? (
+          <p className="portal-empty">Nema kupaca u padu.</p>
+        ) : (
+          <div className="portal-table-wrap">
+            <table className="portal-table">
+              <thead>
+                <tr>
+                  <th scope="col">Kupac</th>
+                  <th scope="col">Komercijalista</th>
+                  <th scope="col">{r.currentYear - 1}</th>
+                  <th scope="col">{r.currentYear}</th>
+                  <th scope="col">Razlika</th>
+                  <th scope="col">Promena</th>
+                  <th scope="col">Poslednja kupovina</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.declining.map((c) => (
+                  <tr key={c.customerId}>
+                    <th scope="row">
+                      <Link href={`/portal/kupci/${c.customerId}`}>{c.name}</Link>
+                      {c.stopped ? <small className="portal-table-sub"> ove godine ništa</small> : null}
+                    </th>
+                    <td>{c.rep}</td>
+                    <td>{money(c.previous)}</td>
+                    <td>{money(c.current)}</td>
+                    <td><strong>{money(c.diff)}</strong></td>
+                    <td><Change value={c.change} /></td>
+                    <td>{c.lastDay ? `${dm(c.lastDay)}${c.lastDay.slice(0, 4)}.` : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </>
   );

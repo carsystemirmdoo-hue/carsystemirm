@@ -450,7 +450,7 @@ export async function loadInvoiceDetail(user: PortalUser, invoiceId: string) {
 export async function loadSalesDays(
   user: PortalUser,
   filter: Pick<SalesFilter, "from" | "to"> = {},
-): Promise<{ day: string; rep: string; customerId: string; net: number; gross: number; listValue: number }[]> {
+): Promise<{ day: string; rep: string; customerId: string; customerName: string; net: number; gross: number; listValue: number }[]> {
   const scope = await customerScope(user);
   if (scope !== null && scope.length === 0) return [];
   const conditions = [effectiveInvoiceCondition(), ...filterConditions(scope, filter)];
@@ -460,6 +460,7 @@ export async function loadSalesDays(
       day: sql<string>`${invoices.issuedOn}::text`,
       rep: sql<string>`coalesce(${salespeople.name}, ${DODELA_KUPCA}, 'Bez dodele')`,
       customerId: sql<string>`${customers.id}::text`,
+      customerName: customers.name,
       net: sql<string>`round(coalesce(sum(${iznos}), 0), 2)`,
       gross: sql<string>`round(coalesce(sum(${iznos}) FILTER (WHERE ${iznos} >= 0), 0), 2)`,
       listValue: sql<string>`round(coalesce(sum(${invoiceLines.quantity} * ${invoiceLines.unitPrice}) FILTER (WHERE ${iznos} >= 0), 0), 2)`,
@@ -469,11 +470,12 @@ export async function loadSalesDays(
     .innerJoin(customers, eq(customers.id, invoices.customerId))
     .leftJoin(salespeople, eq(salespeople.id, invoices.salespersonId))
     .where(and(...conditions))
-    .groupBy(sql`1, 2, 3`);
+    .groupBy(sql`1, 2, 3, 4`);
   return rows.map((r) => ({
     day: String(r.day),
     rep: String(r.rep),
     customerId: String(r.customerId),
+    customerName: String(r.customerName ?? ""),
     net: Number(r.net),
     gross: Number(r.gross),
     listValue: Number(r.listValue),

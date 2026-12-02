@@ -1,5 +1,5 @@
 import { AUDIT_ACTIONS, recordAudit } from "@/lib/audit/record";
-import { requestRecomputeAfterIngest, scheduleRecomputeProcessing } from "@/lib/recommendations/auto-recompute";
+import { DEVICE_RECOMPUTE_QUIET_MS, requestRecomputeAfterIngest, scheduleRecomputeProcessing } from "@/lib/recommendations/auto-recompute";
 import { ContractRejection, ingestCanonicalInvoice } from "@/lib/sync/ingestCanonical";
 import { BodyError, parseJsonBody } from "@/lib/sync/http/gate";
 import { syncJson, withAuthenticatedDevice } from "@/lib/sync/http/handler";
@@ -72,11 +72,13 @@ export async function POST(request: Request): Promise<Response> {
       /*
        * Uspešno proknjižen dokument → zahtev za obračun preporuka. Uvoz je već
        * uspeo i ne sme pasti zbog preporuka; zahtevi iz jednog skeniranja se
-       * spajaju u jedan obračun, koji se izvršava posle odgovora.
+       * spajaju u jedan obračun. Obračun pokreće heartbeat na kraju ciklusa;
+       * uvoz ga pokreće sam samo za zahtev koji miruje duže od
+       * `DEVICE_RECOMPUTE_QUIET_MS` (rezerva ako heartbeat izostane).
        */
       if (outcome.result === "ingested") {
         await requestRecomputeAfterIngest("device").catch(() => undefined);
-        scheduleRecomputeProcessing();
+        scheduleRecomputeProcessing({ quietMs: DEVICE_RECOMPUTE_QUIET_MS });
       }
 
       /*

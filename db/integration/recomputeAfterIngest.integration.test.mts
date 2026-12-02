@@ -121,6 +121,26 @@ test("uvoz → jedan zahtev; ponovljen dokument ne pravi novi; više dokumenata 
   assert.equal(rows[0].document_count, 2);
 });
 
+test("uvoz sam ne obrađuje sveže osvežen zahtev — čeka heartbeat kraja ciklusa (2026-12-02)", async (t) => {
+  if (guard(t)) return;
+  const { processRecomputeQueue, DEVICE_RECOMPUTE_QUIET_MS } = await import("@/lib/recommendations/auto-recompute");
+  // Tako uvoz poziva obradu: samo zahtev koji miruje duže od 10 min. Zahtev iz prethodnog testa je svež.
+  const r = await processRecomputeQueue({ quietMs: DEVICE_RECOMPUTE_QUIET_MS });
+  assert.equal(r.processed, 0, "svež zahtev se ne obrađuje posle pojedinačnog dokumenta");
+  const [row] = await zahtevi();
+  assert.equal(row.status, "pending");
+  const [{ n }] = await db.sql<{ n: number }[]>`SELECT count(*)::int AS n FROM recommendation_runs`;
+  assert.equal(n, 0, "nijedan obračun nije pokrenut");
+  // Zahtev koji miruje duže od roka uvoz ipak obrađuje (rezerva kad heartbeat izostane) — proverava se
+  // pomeranjem updated_at unazad, pa vraćanjem, da sledeći test zatekne isto stanje.
+  await db.sql`UPDATE recommendation_recompute_requests SET updated_at = now() - interval '11 minutes' WHERE status = 'pending'`;
+  const kandidat = await db.sql<{ id: string }[]>`
+    SELECT id FROM recommendation_recompute_requests
+     WHERE status = 'pending' AND updated_at <= now() - ${`${DEVICE_RECOMPUTE_QUIET_MS / 1000} seconds`}::interval`;
+  assert.equal(kandidat.length, 1, "posle mirovanja zahtev postaje kandidat za obradu");
+  await db.sql`UPDATE recommendation_recompute_requests SET updated_at = now() WHERE status = 'pending'`;
+});
+
 test("obrada: obračun sa izvorom „ingest”, bez čoveka, aktivan; bez novih podataka nema novog zahteva", async (t) => {
   if (guard(t)) return;
   const { processRecomputeQueue, requestRecomputeAfterIngest } = await import("@/lib/recommendations/auto-recompute");

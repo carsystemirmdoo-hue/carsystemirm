@@ -587,6 +587,27 @@ export type InternalStock = {
 };
 
 /**
+ * Stavke jednog snimka lagera (Nabavka, Lager lista, Roba u dolasku, Nove šifre).
+ * Stavke snimka se posle uvoza nikad ne menjaju (samo `insert`), pa se čuvaju u memoriji
+ * instance po id-ju snimka — 2026-12-02 štednja prenosa sa baze (Neon Free, 5 GB/mes).
+ * Čitaju se samo kolone koje `internalStockQuantities` koristi.
+ */
+type SnapshotLine = { sourceCode: string; codeKey: string | null; name: string; quantity: string | null };
+const snapshotLinesCache = new Map<string, Promise<SnapshotLine[]>>();
+function snapshotLines(importId: string): Promise<SnapshotLine[]> {
+  const hit = snapshotLinesCache.get(importId);
+  if (hit) return hit;
+  const value = getDb()
+    .select({ sourceCode: stockImportLines.sourceCode, codeKey: stockImportLines.codeKey, name: stockImportLines.name, quantity: stockImportLines.quantity })
+    .from(stockImportLines)
+    .where(eq(stockImportLines.importId, importId));
+  snapshotLinesCache.set(importId, value);
+  value.catch(() => snapshotLinesCache.delete(importId));
+  while (snapshotLinesCache.size > 3) snapshotLinesCache.delete(snapshotLinesCache.keys().next().value!);
+  return value;
+}
+
+/**
  * Lager za interni ekran Nabavka (2026-11-10): sirove količine iz važećeg snimka, bez praga
  * starosti i bez kupčevog pravila celih pakovanja. Datum snimka ekran prikazuje uz napomenu.
  */
@@ -595,7 +616,7 @@ export async function internalStockQuantities(): Promise<InternalStock> {
   if (!snapshot) return { snapshot: null, byArticle: new Map(), unlinked: [] };
   const db = getDb();
   const [rows, ctx, [head], equipment] = await Promise.all([
-    db.select().from(stockImportLines).where(eq(stockImportLines.importId, snapshot.id)),
+    snapshotLines(snapshot.id),
     linkContext(db),
     db.select({ summary: stockImports.summary }).from(stockImports).where(eq(stockImports.id, snapshot.id)),
     db.select({ k: internalEquipment.codeKey }).from(internalEquipment),

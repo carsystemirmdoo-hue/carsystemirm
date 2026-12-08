@@ -15,6 +15,7 @@ import {
   type HomeCampaignSlide,
 } from "./homeCampaignData";
 import styles from "./HomeCampaignCarousel.module.css";
+import { PlayPauseIcon } from "@/components/ui/PlayPauseIcon";
 
 const MOBILE_MEDIA_QUERY = "(max-width: 53.75rem)";
 
@@ -194,11 +195,10 @@ export function HomeCampaignCarousel({
                   ? "Pokrenite automatsku promenu bannera"
                   : "Zaustavite automatsku promenu bannera"
               }
-              aria-pressed={userPaused}
-              data-user-paused={userPaused || undefined}
+                            data-user-paused={userPaused || undefined}
               onClick={toggleUserPause}
             >
-              <span aria-hidden="true">{userPaused ? "▶" : "❚❚"}</span>
+              <PlayPauseIcon playing={!userPaused} />
             </button>
           </div>
 

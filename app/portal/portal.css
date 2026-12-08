@@ -1360,14 +1360,19 @@ body:has(.portal-login-root) {
   align-items: center;
   gap: 3px;
 }
+/* Veza u tabeli ima stalnu tanku podvlaku (2026-12-08): ranije je izgledala
+   kao običan podebljan tekst sve do prelaska mišem. */
 .portal-table-link {
   color: var(--p-ink) !important;
   font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--p-line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 .portal-table-link:hover {
   color: var(--p-red-dark) !important;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: currentColor;
 }
 .portal-table-nowrap {
   white-space: nowrap;

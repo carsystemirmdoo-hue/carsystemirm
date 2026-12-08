@@ -3,6 +3,10 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 /** Srpski nazivi kontrola MapLibre (dugme izvora mape je `summary`, dostupno dodirom i tastaturom). */
 export const MAP_ATTRIBUTION_LOCALE = {
   "AttributionControl.ToggleAttribution": "Izvori mape: prikažite ili sakrijte",
+  // Dugmad za uvećanje (2026-12-08): MapLibre ih inače čita na engleskom.
+  "NavigationControl.ZoomIn": "Uvećajte mapu",
+  "NavigationControl.ZoomOut": "Umanjite mapu",
+  "NavigationControl.ResetBearing": "Vratite sever na vrh",
 } as const;
 
 /** Prag biblioteke za uske mape (AttributionControl: `offsetWidth <= 640`). */

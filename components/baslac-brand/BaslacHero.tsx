@@ -12,6 +12,7 @@ import {
 } from "./baslacBrandData";
 import { withBaslacSeasonalSlide } from "./baslacSeasonal";
 import styles from "./BaslacBrandPage.styles";
+import { PlayPauseIcon } from "@/components/ui/PlayPauseIcon";
 
 const MOBILE_MEDIA_QUERY = "(max-width: 50rem)";
 
@@ -167,11 +168,10 @@ export function BaslacHero() {
                   ? "Pokrenite automatsku promenu Baslac bannera"
                   : "Zaustavite automatsku promenu Baslac bannera"
               }
-              aria-pressed={userPaused}
-              data-user-paused={userPaused || undefined}
+                            data-user-paused={userPaused || undefined}
               onClick={toggleUserPause}
             >
-              <span aria-hidden="true">{userPaused ? "▶" : "❚❚"}</span>
+              <PlayPauseIcon playing={!userPaused} />
             </button>
           </div>
 

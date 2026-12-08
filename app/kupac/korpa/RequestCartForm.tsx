@@ -420,6 +420,10 @@ export function RequestCartForm({ view }: { view: RequestCartView }) {
                 <input id="korpa-telefon" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} inputMode="tel" autoComplete="tel" />
               </div>
             </div>
+            {/* Pravilo vlasnika 2026-12-08; trošak isporuke se ranije nigde nije navodio. */}
+            <p className="pn-help" style={{ marginTop: 12 }}>
+              Za porudžbine ispod 10.000 RSD poštarinu plaća primalac.
+            </p>
           </section>
         </div>
 

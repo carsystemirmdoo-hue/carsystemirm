@@ -2416,3 +2416,12 @@ html.dark [data-cta-on="theme"] {
   outline: 2px solid var(--ds-c-on-accent, #fff);
   outline-offset: -4px;
 }
+
+/* Bez „udovica“ (2026-12-08): poslednji red pasusa i naslova ne ostaje sa
+   jednom rečju. `pretty` menja samo kraj teksta, pa raspored ostaje isti;
+   postojeća lokalna `balance` pravila imaju prednost (sloj base). */
+@layer base {
+  :where(p, li, dd, figcaption, blockquote, h1, h2, h3, h4, h5, h6) {
+    text-wrap: pretty;
+  }
+}

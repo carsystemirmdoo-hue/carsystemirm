@@ -9,6 +9,7 @@ import {
   type RmCampaignSlideData,
 } from "@/components/rm-brand/rmBrandData";
 import styles from "./RmBrandPage.styles";
+import { PlayPauseIcon } from "@/components/ui/PlayPauseIcon";
 
 const progressLabels = ["AGILIS", "COLOR", "REFINITY", "eSENSE"];
 
@@ -149,11 +150,10 @@ export function RmCampaignStage() {
                   ? "Pokrenite automatsku promenu R-M bannera"
                   : "Zaustavite automatsku promenu R-M bannera"
               }
-              aria-pressed={userPaused}
-              data-user-paused={userPaused || undefined}
+                            data-user-paused={userPaused || undefined}
               onClick={toggleUserPause}
             >
-              <span aria-hidden="true">{userPaused ? "▶" : "❚❚"}</span>
+              <PlayPauseIcon playing={!userPaused} />
             </button>
           </div>
 

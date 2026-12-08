@@ -234,7 +234,22 @@ export function SearchableCombobox({
       (searchRef.current ?? listRef.current)?.focus({ preventScroll: true });
     });
 
+    // Položaj se računa najviše jednom po kadru (2026-12-08): skrol šalje desetine
+    // događaja u sekundi, a svaki je ranije merio stranu i ponovo crtao panel.
+    let positionFrame = 0;
+    function schedulePosition() {
+      if (positionFrame) return;
+      positionFrame = window.requestAnimationFrame(() => {
+        positionFrame = 0;
+        updatePanelPosition();
+      });
+    }
+
     function handleViewportChange(event?: Event) {
+      // Skrol same liste opcija ne pomera panel.
+      if (event?.type === "scroll" && event.target instanceof Node && panelRef.current?.contains(event.target)) {
+        return;
+      }
       const scrollContainer = triggerRef.current?.closest(
         "[data-combobox-scroll-container]",
       );
@@ -252,7 +267,7 @@ export function SearchableCombobox({
         return;
       }
 
-      updatePanelPosition();
+      schedulePosition();
     }
 
     function handleOutsidePointer(event: PointerEvent) {
@@ -263,11 +278,12 @@ export function SearchableCombobox({
     }
 
     window.addEventListener("resize", handleViewportChange);
-    window.addEventListener("scroll", handleViewportChange, true);
+    window.addEventListener("scroll", handleViewportChange, { capture: true, passive: true });
     document.addEventListener("pointerdown", handleOutsidePointer);
 
     return () => {
       window.cancelAnimationFrame(focusFrame);
+      if (positionFrame) window.cancelAnimationFrame(positionFrame);
       window.removeEventListener("resize", handleViewportChange);
       window.removeEventListener("scroll", handleViewportChange, true);
       document.removeEventListener("pointerdown", handleOutsidePointer);
@@ -377,9 +393,20 @@ export function SearchableCombobox({
   }
 
   function handleSearchKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (!searchable && (event.key === "Home" || event.key === "End")) {
+    // U polju za pretragu Home/End pomeraju kursor u tekstu; Ctrl/⌘ + Home/End
+    // tada skače na prvu/poslednju opciju (2026-12-08).
+    const jumpKey = event.key === "Home" || event.key === "End";
+    if (jumpKey && (!searchable || event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       setActiveIndex(event.key === "Home" ? 0 : Math.max(0, filteredOptions.length - 1));
+      return;
+    }
+    if (event.key === "PageDown" || event.key === "PageUp") {
+      event.preventDefault();
+      const step = event.key === "PageDown" ? 10 : -10;
+      setActiveIndex((current) =>
+        Math.min(Math.max(0, current + step), Math.max(0, filteredOptions.length - 1)),
+      );
       return;
     }
     if (!searchable && event.key === " " && activeOption) {
@@ -489,8 +516,10 @@ export function SearchableCombobox({
                     </svg>
                     <input
                       aria-activedescendant={activeOptionId}
+                      aria-autocomplete="list"
                       aria-controls={listboxId}
                       aria-describedby={statusId}
+                      aria-expanded="true"
                       aria-label={searchPlaceholder}
                       autoComplete="off"
                       className={styles.searchInput}
@@ -501,7 +530,9 @@ export function SearchableCombobox({
                       onKeyDown={handleSearchKeyDown}
                       placeholder={searchPlaceholder}
                       ref={searchRef}
-                      role="searchbox"
+                      /* combobox (ne searchbox): fokus je ovde dok se bira opcija, pa
+                         čitač ekrana mora znati da polje upravlja listom. */
+                      role="combobox"
                       type="search"
                       value={query}
                     />
@@ -533,7 +564,9 @@ export function SearchableCombobox({
                           aria-selected={isSelected}
                           className={styles.option}
                           data-active={index === activeIndex || undefined}
-                          disabled={option.disabled}
+                          /* aria-disabled (ne disabled): opcija ostaje čitljiva čitaču ekrana;
+                             selectOption i strelice je i dalje preskaču. */
+                          aria-disabled={option.disabled || undefined}
                           id={optionDomId(option, index)}
                           key={option.value}
                           onClick={() => selectOption(option)}
@@ -544,7 +577,7 @@ export function SearchableCombobox({
                             const last = lastPointerRef.current;
                             lastPointerRef.current = { x: event.clientX, y: event.clientY };
                             if (!last || (last.x === event.clientX && last.y === event.clientY)) return;
-                            if (index === activeIndex) return;
+                            if (index === activeIndex || option.disabled) return;
                             activeFromPointerRef.current = true;
                             setActiveIndex(index);
                           }}

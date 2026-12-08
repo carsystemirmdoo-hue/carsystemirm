@@ -148,10 +148,10 @@ export function PartnerMap({
         if (!key.startsWith("store-")) return;
         const storeId = key.slice(6);
         const element = marker.getElement();
-        element.classList.toggle(
-          mapStyles.mapMarkerSelected,
-          storeId === selectedIdRef.current,
-        );
+        const selected = storeId === selectedIdRef.current;
+        element.classList.toggle(mapStyles.mapMarkerSelected, selected);
+        // Izbor se čuje, ne samo vidi (2026-12-08); lista pored mape već ima aria-pressed.
+        element.setAttribute("aria-pressed", String(selected));
         element.classList.toggle(mapStyles.mapMarkerHover, storeId === hoveredIdRef.current);
       });
     }
@@ -466,9 +466,10 @@ export function PartnerMap({
 
     clusterMarkersRef.current.forEach((marker, key) => {
       if (!key.startsWith("store-")) return;
-      marker
-        .getElement()
-        .classList.toggle(mapStyles.mapMarkerSelected, key.slice(6) === selectedId);
+      const element = marker.getElement();
+      const selected = key.slice(6) === selectedId;
+      element.classList.toggle(mapStyles.mapMarkerSelected, selected);
+      if (element.tagName === "BUTTON") element.setAttribute("aria-pressed", String(selected));
     });
 
     // Camera moves only on an explicit selection change, never on re-renders.
@@ -526,7 +527,8 @@ export function PartnerMap({
 
   return (
     <div className={`${mapStyles.mapCanvasShell} ${className}`}>
-      <div className={mapStyles.mapCanvas} ref={containerRef} role="presentation" />
+      {/* Bez role="presentation": u mapi su markeri-dugmad koja primaju fokus. */}
+      <div className={mapStyles.mapCanvas} ref={containerRef} />
       {status === "loading" ? (
         <div className={mapStyles.mapLoading} aria-hidden="true">
           <span />

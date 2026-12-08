@@ -40,7 +40,7 @@ obrađen alatima za uklanjanje pozadine — po želji jedna rečenica o tome.]`
 | Primalac | Uloga | Lokacija |
 |---|---|---|
 | Vercel Inc. | hosting sajta | EU (Frankfurt), firma iz SAD |
-| Neon Inc. | baza podataka | `[POTVRDITI region]`, firma iz SAD |
+| Neon Inc. | baza podataka | EU (AWS Frankfurt), firma iz SAD |
 | Google LLC (Gmail, Google Sheets, Google Drive) | slanje mejlova o porudžbinama, tabela dugovanja, rezervna kopija | SAD/EU |
 | GitHub Inc. | šifrovane rezervne kopije baze | SAD |
 | BEX Express d.o.o. | kurirska isporuka (ime, adresa, telefon primaoca) | Srbija |
@@ -73,11 +73,11 @@ Koristimo samo neophodne i funkcionalne kolačiće, pa nije potreban pristanak:
 
 | Naziv | Svrha | Trajanje |
 |---|---|---|
-| sesija prijave (Auth.js) | prijava kupca/zaposlenog | sesija |
+| sesija prijave (Auth.js) | prijava kupca/zaposlenog | do 30 dana |
 | „Zapamti me“ + `cs_kupac` | trajna prijava na ovom uređaju (samo ako je kupac uključi) | 30 dana od poslednjeg korišćenja |
-| `cs_portal_sidebar` | da li je bočni meni portala skupljen | `[POTVRDITI]` |
-| izabrani period (od–do) | portal zaposlenih | `[POTVRDITI]` |
-| `carsystem_site_access` | pristup sajtu dok je u pripremi | `[POTVRDITI]` |
+| `cs_portal_sidebar` | da li je bočni meni portala skupljen | 1 godina |
+| `cs_portal_period` | izabrani period (od–do) u portalu zaposlenih | 30 dana |
+| `carsystem_site_access` | pristup sajtu dok je u pripremi | 7 dana |
 | lokalno skladište: tema, sadržaj liste za upit | podešavanja u pregledaču | dok ih korisnik ne obriše |
 
 ---
@@ -94,7 +94,8 @@ Koristimo samo neophodne i funkcionalne kolačiće, pa nije potreban pristanak:
 4. **Isporuka.** Prag je ukupan iznos porudžbine posle rabata i sa PDV-om
    (odluka vlasnika 2026-12-08): ispod 10.000 RSD poštarinu plaća primalac, a od
    10.000 RSD i više poštarina se ne naplaćuje. Način isporuke potvrđuje
-   kancelarija pre slanja. `[POTVRDITI: lično preuzimanje u Inđiji?]`
+   kancelarija pre slanja. Robu je moguće preuzeti i lično u magacinu u Inđiji,
+   Ive Andrića 3, radnim danima 08:00–16:00, bez troška poštarine.
 5. **Plaćanje.** Prema dogovorenom uslovu plaćanja kupca (avans / odloženo).
    `[POTVRDITI]`
 6. **Opis proizvoda.** Tehnički podaci potiču iz dokumentacije proizvođača.
@@ -125,7 +126,7 @@ Koristimo samo neophodne i funkcionalne kolačiće, pa nije potreban pristanak:
 - [ ] Rokovi čuvanja (1.4), posebno automatsko brisanje rezervnih PDF kopija.
 - [ ] Postupak za zahtev za brisanje/pristup: ko u kancelariji obrađuje, kako se
       beleži (predlog: obrada ručno + deaktivacija naloga u portalu).
-- [ ] Region baze (Neon) i osnov prenosa u SAD.
+- [x] Region baze: Neon, AWS Frankfurt (docs/b2b/40). Otvoreno samo: osnov prenosa u SAD.
 - [ ] Rečenica „brendove koje zastupamo“ (`app/katalozi/page.tsx`,
       `components/documents/DocumentLibrary*.tsx`) — potvrditi pravo zastupanja
       ili zameniti sa „brendovi u ponudi“.

@@ -14,6 +14,7 @@ import {
 import { AUDIT_ACTIONS, recordAudit } from "@/lib/audit/record";
 import { parseBiznisoftPdf, type ParsedDocument } from "@/lib/pdf/extract";
 import { normalizePartnerCode } from "@/lib/commercial/externalIdentity.mjs";
+import { normalizeArticleName } from "@/lib/catalog/articleName.mjs";
 import type { DocumentOrigin, ValueProvenance } from "@/db/schema";
 import { canonicalFromParsedDocument } from "@/lib/sync/contract/fromParsedDocument.mjs";
 import { reevaluateReversalsForInvoice, registerStorno, settleWaitingReversals, type ReversalOutcome } from "@/lib/pdf/reversal";
@@ -893,7 +894,8 @@ async function ensureArticle(
     .insert(articles)
     .values({
       code: line.articleCode,
-      name: line.description ?? line.articleCode,
+      // „40-405L“ → „40-40 5L“ (vlasnik 2026-12-08); stavka dokumenta zadržava izvorni tekst.
+      name: (line.description ? normalizeArticleName(line.description) : "") || line.articleCode,
       unit: line.unit,
     })
     .onConflictDoNothing();

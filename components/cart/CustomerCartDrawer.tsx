@@ -136,7 +136,7 @@ export function CustomerCartDrawer({ publicSiteOpen }: { publicSiteOpen: boolean
             <div className={styles.total}><span>{cart.incomplete ? "Zbir poznatih cena" : "Ukupno sa PDV-om"}</span><strong>{cart.lines.every((line) => line.total === null) ? "Na upit" : money(cart.totals.gross)}</strong></div>
             {cart.incomplete ? <p className={styles.note}>Stavke bez potvrđenog iznosa nisu uračunate u zbir.</p> : null}
             <Link href="/kupac/korpa" className={`${styles.primary} cs-cta`} data-cta-on="theme" onClick={close}>Pregled i slanje →</Link>
-            <p className={styles.note}>U sledećem koraku izmenite količine, izaberite plaćanje i dopunite podatke za isporuku. Za porudžbine ispod 10.000 RSD poštarinu plaća primalac.</p>
+            <p className={styles.note}>U sledećem koraku izmenite količine, izaberite plaćanje i dopunite podatke za isporuku. Poštarinu plaća primalac kada je ukupan iznos porudžbine (posle rabata, sa PDV-om) ispod 10.000 RSD.</p>
           </> : null}
           <button type="button" className={styles.continue} onClick={close}>← Nastavite kupovinu</button>
           {publicSiteOpen ? <nav className={styles.links} aria-label="Nastavite pregled sajta"><Link href="/" onClick={close}>Početna</Link><Link href="/katalog" onClick={close}>Svi proizvodi</Link></nav> : null}

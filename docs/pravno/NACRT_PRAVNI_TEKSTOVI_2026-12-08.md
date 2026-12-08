@@ -91,10 +91,10 @@ Koristimo samo neophodne i funkcionalne kolačiće, pa nije potreban pristanak:
    porudžbina tek kad ga kancelarija potvrdi. `[POTVRDITI: rok potvrde]`
 3. **Cene.** Prikazane su cene za prijavljenog kupca, bez PDV-a i sa PDV-om.
    Javna cena ne postoji. Cena važi na dan potvrde porudžbine.
-4. **Isporuka.** Za porudžbine ispod 10.000 RSD poštarinu plaća primalac; za
-   porudžbine od 10.000 RSD i više poštarina se ne naplaćuje (odluka vlasnika
-   2026-12-08). Način isporuke potvrđuje kancelarija pre slanja.
-   `[POTVRDITI: da li je prag 10.000 RSD sa PDV-om ili bez; lično preuzimanje u Inđiji?]`
+4. **Isporuka.** Prag je ukupan iznos porudžbine posle rabata i sa PDV-om
+   (odluka vlasnika 2026-12-08): ispod 10.000 RSD poštarinu plaća primalac, a od
+   10.000 RSD i više poštarina se ne naplaćuje. Način isporuke potvrđuje
+   kancelarija pre slanja. `[POTVRDITI: lično preuzimanje u Inđiji?]`
 5. **Plaćanje.** Prema dogovorenom uslovu plaćanja kupca (avans / odloženo).
    `[POTVRDITI]`
 6. **Opis proizvoda.** Tehnički podaci potiču iz dokumentacije proizvođača.

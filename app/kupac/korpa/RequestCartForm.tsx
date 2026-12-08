@@ -422,7 +422,7 @@ export function RequestCartForm({ view }: { view: RequestCartView }) {
             </div>
             {/* Pravilo vlasnika 2026-12-08; trošak isporuke se ranije nigde nije navodio. */}
             <p className="pn-help" style={{ marginTop: 12 }}>
-              Za porudžbine ispod 10.000 RSD poštarinu plaća primalac.
+              Poštarinu plaća primalac kada je ukupan iznos porudžbine (posle rabata, sa PDV-om) ispod 10.000 RSD.
             </p>
           </section>
         </div>

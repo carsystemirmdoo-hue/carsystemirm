@@ -1,0 +1,133 @@
+/* Pravne stranice: čitljiv tekst (≈68 znakova u redu), tabele sa skrolom na uskom ekranu. */
+
+.updated {
+  margin: 0;
+  color: var(--ds-c-text-3);
+  font-size: var(--ds-font-small);
+}
+
+.siblings {
+  margin-bottom: clamp(28px, 4vw, 48px);
+  border-bottom: 1px solid var(--ds-c-line);
+}
+
+.siblings ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0 0 14px;
+  list-style: none;
+}
+
+.siblings a,
+.siblings span {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.siblings a {
+  color: var(--ds-c-text-2);
+  text-decoration: underline;
+  text-decoration-color: var(--ds-c-line-strong);
+  text-underline-offset: 3px;
+}
+
+.siblings a:hover {
+  color: var(--ds-c-text);
+  text-decoration-color: currentColor;
+}
+
+.siblings span[aria-current="page"] {
+  color: var(--ds-c-text);
+  box-shadow: inset 0 -2px 0 var(--ds-c-accent);
+}
+
+.prose {
+  max-width: 68ch;
+  color: var(--ds-c-text);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.prose h2 {
+  margin: 2.4em 0 0.6em;
+  font-family: var(--font-display), var(--font-geist-sans), system-ui, sans-serif;
+  font-size: var(--ds-font-h3);
+  font-weight: 700;
+  letter-spacing: var(--ds-tracking-h);
+  line-height: 1.2;
+  scroll-margin-top: 96px;
+}
+
+.prose h2:first-child {
+  margin-top: 0;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 1em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: 0.35em;
+}
+
+.prose a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.prose address {
+  margin: 0 0 1em;
+  font-style: normal;
+}
+
+.tableWrap {
+  max-width: 100%;
+  margin: 0 0 1.4em;
+  overflow-x: auto;
+  border: 1px solid var(--ds-c-line);
+}
+
+.tableWrap:focus-visible {
+  outline: 2px solid var(--ds-c-focus);
+  outline-offset: 2px;
+}
+
+.tableWrap table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.tableWrap caption {
+  padding: 10px 12px;
+  color: var(--ds-c-text-2);
+  font-size: var(--ds-font-small);
+  text-align: left;
+}
+
+.tableWrap th,
+.tableWrap td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--ds-c-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tableWrap th {
+  background: var(--ds-c-surface-2);
+  font-weight: 600;
+}

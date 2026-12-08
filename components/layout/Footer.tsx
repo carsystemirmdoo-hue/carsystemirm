@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FooterReveal } from "@/components/layout/FooterReveal";
 import { SplitContactCta } from "@/components/ui/SplitContactCta";
 import { companyContact } from "@/lib/company-contact";
+import { LEGAL_LINKS } from "@/lib/legal/links";
 
 const catalogLinks = [
   { href: "/katalog", label: "Katalog proizvoda" },
@@ -108,11 +109,26 @@ export function Footer() {
           </div>
 
           <div className="mt-10 flex flex-col gap-2 border-t !border-[var(--ds-c-line)] pt-5 text-[length:var(--ds-font-legal)] leading-[1.5] text-[var(--ds-c-text-2)] sm:flex-row sm:items-center sm:justify-between">
-            <p>
-              © {new Date().getFullYear()} {companyContact.legalName} · PIB{" "}
-              {companyContact.pib} · MB {companyContact.mb} ·{" "}
-              {companyContact.locationLabel}
-            </p>
+            <div className="space-y-1">
+              <p>
+                © {new Date().getFullYear()} {companyContact.legalName} · PIB{" "}
+                {companyContact.pib} · MB {companyContact.mb} (APR) ·{" "}
+                {companyContact.locationLabel}
+              </p>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1" aria-label="Pravne informacije">
+                {LEGAL_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      className="inline-flex min-h-6 items-center underline decoration-[var(--ds-c-line-strong)] underline-offset-[3px] !text-[var(--ds-c-text-2)] transition-colors hover:!text-[var(--ds-c-text)] hover:decoration-current"
+                      href={link.href}
+                      data-cursor="link"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
             <p>
               Dizajn i razvoj:{" "}
               <a

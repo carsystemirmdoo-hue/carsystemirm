@@ -481,6 +481,7 @@ export function RequestCartForm({ view }: { view: RequestCartView }) {
             ) : null}
             <p id="korpa-sta-je" className="pn-small pn-muted">
               Zahtev nije porudžbina, faktura ni rezervacija. Kancelarija proverava raspoloživost, cene i isporuku i potvrđuje ga.
+              Slanjem zahteva prihvatate <Link href="/uslovi-koriscenja">uslove prodaje</Link>.
             </p>
             {result && !result.ok ? (
               <div className="pn-note" data-tone="danger" role="alert">

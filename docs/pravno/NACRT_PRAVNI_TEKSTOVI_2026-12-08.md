@@ -1,10 +1,17 @@
-# NACRT — pravni tekstovi sajta (2026-12-08)
+# Pravni tekstovi sajta — izvor (2026-12-08)
 
-> **Status: nacrt za odobrenje vlasnika i pravnika. Ništa od ovoga nije objavljeno
-> niti povezano sa sajta.** Mesta označena `[POTVRDITI]` traže odluku firme.
-> Tekst opisuje obradu kakva je u kodu na dan 2026-12-08 (main `e844e8bf`).
-> Posle odobrenja: stranice `/politika-privatnosti`, `/uslovi-koriscenja` i
-> `/reklamacije`, veze u futeru javnog sajta, u nalogu kupca (`/kupac`) i u korpi.
+> **Status: ODOBRENO 2026-12-08** (vlasnik prihvatio sve predloge iz tabele odluka).
+> Objavljeno kao `/politika-privatnosti`, `/uslovi-koriscenja`, `/reklamacije`
+> (app/…/page.tsx; veze u futeru, nalogu kupca i korpi). Odluke koje su zamenile
+> `[POTVRDITI]` mesta ispod: nema posebnog lica za zaštitu podataka; bez rečenice
+> o obradi slika; prenos u SAD na osnovu standardnih ugovornih klauzula; čuvanje
+> nalog +1 god., fakture 10 god., bezbednosni zapisi 12 mes., rezervne kopije
+> 12 mes.; potvrda zahteva narednog radnog dana; plaćanje avans/odloženo;
+> Privredni sud u Sremskoj Mitrovici; reklamacija 8 dana, odgovor 8, rešenje 15,
+> povrat ispravne robe uz dogovor u 8 dana o trošku kupca.
+>
+> **Otvoreno:** rezervne PDF kopije se još ne brišu posle 12 meseci, a politika
+> to obećava — potrebno je uključiti brisanje (lib/backup).
 
 ---
 

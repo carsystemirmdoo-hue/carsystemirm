@@ -6,6 +6,7 @@
     -Akcija Preuzmi   : poslednja sifrovana kopija baze sa GitHub-a -> provera otiska -> druga kopija -> potpisana potvrda
     -Akcija Pdf       : dnevna inkrementalna sifrovana kopija PDF-ova -> druga kopija -> potpisana potvrda
     -Akcija Sve       : Preuzmi, pa Pdf ako je PDF kopija podesena
+    -Akcija SuviProlaz : sta bi rok cuvanja (12 meseci) obrisao u lokalnim kopijama; nista ne brise, bez mreze
 
   Kopije se cuvaju LOKALNO (fascikla iz podesavanja), uz ograniceno cuvanje.
   Google Drive se otprema rucno; portal ga ne prati i ne potvrdjuje.
@@ -16,7 +17,7 @@
   Token za preuzimanje se desifruje (DPAPI) samo u okruzenje podprocesa; ne ispisuje se.
 #>
 [CmdletBinding()]
-param([Parameter(Mandatory)][ValidateSet('Provera', 'ProveraGitHub', 'Preuzmi', 'Pdf', 'Sve')] [string] $Akcija)
+param([Parameter(Mandatory)][ValidateSet('Provera', 'ProveraGitHub', 'Preuzmi', 'Pdf', 'Sve', 'SuviProlaz')] [string] $Akcija)
 $ErrorActionPreference = 'Stop'
 $root = Join-Path $env:LOCALAPPDATA 'CarsystemKopije'
 $app = Join-Path (Split-Path -Parent $PSScriptRoot) 'app'
@@ -68,6 +69,22 @@ if ($Akcija -eq 'Provera') {
   Write-Host "Konektor:      $(Test-Path -LiteralPath $cfg.konektor) / config $(Test-Path -LiteralPath $cfg.konektorConfig)"
   Write-Host "DPAPI fajl:     $(Test-Path -LiteralPath (Join-Path $root 'tajne.dpapi.json'))"
   exit 0
+}
+
+if ($Akcija -eq 'SuviProlaz') {
+  # Rok cuvanja: kopija starija od 12 meseci se brise pri sledecem Preuzmi/Pdf. Ovde se samo prikazuje.
+  $baza = Join-Path $cfg.drugaKopija 'baza'
+  $k = 0
+  if (Test-Path -LiteralPath $baza) {
+    $k = Node-U-Log @((Join-Path $app 'scripts\backup\offsite-pull.mjs'), '--samo-ciscenje', '--suvi-prolaz', '--dest', $baza,
+      '--dnevnih', "$($cuvanje.dnevnih)", '--nedeljnih', "$($cuvanje.nedeljnih)", '--mesecnih', "$($cuvanje.mesecnih)")
+  }
+  $stanje = Join-Path $root 'pdf-stanje.json'
+  if ($k -eq 0 -and $cfg.pdfIzvor -and (Test-Path -LiteralPath $stanje)) {
+    $k = Node-U-Log @((Join-Path $app 'scripts\backup\pdf-backup.mjs'), 'ciscenje', '--suvi-prolaz', '--dest', (Join-Path $cfg.drugaKopija 'pdf'), '--state', $stanje)
+  }
+  Get-Content -LiteralPath $log -Tail 2
+  exit $k
 }
 
 if ($Akcija -eq 'ProveraGitHub') {

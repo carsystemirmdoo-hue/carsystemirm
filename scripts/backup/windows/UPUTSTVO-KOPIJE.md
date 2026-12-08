@@ -28,6 +28,10 @@ Lokalna fascikla: Enter prihvata `Documents\Carsystem kopije`. Token se unosi sk
 
 Provera bez mreže: `.\windows\kopije.ps1 -Akcija Provera`
 
+Šta bi rok čuvanja obrisao (bez brisanja, bez mreže): `.\windows\kopije.ps1 -Akcija SuviProlaz`.
+Kopije (baza i PDF) starije od **12 meseci** se brišu same pri svakom preuzimanju — tako kaže politika
+privatnosti. Kopije ručno otpremljene na Google Drive treba jednom mesečno obrisati ako su starije od 12 meseci.
+
 Provera tokena i repoa na GitHub-u (bez preuzimanja): `.\windows\kopije.ps1 -Akcija ProveraGitHub`
 - `[token_odbijen]` (401): token istekao, opozvan ili pogrešno unet → nov token, ponovo `podesi-kopije.ps1`.
 - `[nema_dozvole]` (403): u tokenu nedostaje Repository permissions → **Actions: Read-only**.

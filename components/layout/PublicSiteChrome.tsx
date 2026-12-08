@@ -6,6 +6,7 @@ import { AccountOnlyHeader } from "@/components/layout/AccountOnlyHeader";
 import { Header } from "@/components/layout/Header";
 import { CustomerCartDrawer } from "@/components/cart/CustomerCartDrawer";
 import { ProductSearchProvider } from "@/components/search/ProductSearchProvider";
+import { SkipToContent } from "@/components/layout/SkipToContent";
 
 export function PublicSiteChrome({ children, publicSiteOpen = true }: { children: ReactNode; publicSiteOpen?: boolean }) {
   const pathname = usePathname();
@@ -21,6 +22,7 @@ export function PublicSiteChrome({ children, publicSiteOpen = true }: { children
   if (!publicSiteOpen && pathname.startsWith("/prijava")) {
     return (
       <>
+        <SkipToContent />
         <AccountOnlyHeader />
         {children}
       </>
@@ -41,6 +43,7 @@ export function PublicSiteChrome({ children, publicSiteOpen = true }: { children
    */
   return (
     <ProductSearchProvider>
+      <SkipToContent />
       <Header />
       <CustomerCartDrawer publicSiteOpen={siteOpenHere} />
       {children}

@@ -27,6 +27,7 @@ export function CustomerAccountMenu({ variant = "desktop", onNavigate }: { varia
   const [open, setOpen] = useState(false);
   const menuId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const firstLoad = useRef(true);
 
   useEffect(() => {
@@ -71,12 +72,24 @@ export function CustomerAccountMenu({ variant = "desktop", onNavigate }: { varia
     const onDoc = (e: MouseEvent) => {
       if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // Escape vraća fokus na dugme (2026-12-08); ranije je fokus ostajao na nestaloj stavci.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    // Tab van panela ga zatvara, kao klik van njega.
+    const root = rootRef.current;
+    const onFocusOut = (e: FocusEvent) => {
+      if (root && e.relatedTarget instanceof Node && !root.contains(e.relatedTarget)) setOpen(false);
+    };
     document.addEventListener("mousedown", onDoc);
     document.addEventListener("keydown", onKey);
+    root?.addEventListener("focusout", onFocusOut);
     return () => {
       document.removeEventListener("mousedown", onDoc);
       document.removeEventListener("keydown", onKey);
+      root?.removeEventListener("focusout", onFocusOut);
     };
   }, [open]);
 
@@ -144,6 +157,7 @@ export function CustomerAccountMenu({ variant = "desktop", onNavigate }: { varia
         {state.cartCount ? <span className={styles.cartCount}>{state.cartCount}</span> : null}
       </CustomerCartLink>
       <button
+        ref={triggerRef}
         type="button"
         className={styles.trigger}
         aria-expanded={open}
@@ -157,7 +171,9 @@ export function CustomerAccountMenu({ variant = "desktop", onNavigate }: { varia
         <span className={styles.srOnly}>: {state.company}</span>
       </button>
       {open ? (
-        <div id={menuId} className={styles.menu} role="menu">
+        /* Obična lista veza (disclosure), ne `role="menu"`: meni traži strelice i
+           sme da sadrži samo stavke, a ovde su i ime firme i forma odjave. */
+        <div id={menuId} className={styles.menu}>
           <p className={styles.who}>
             {state.name}
             <small>{state.company}</small>
@@ -165,13 +181,13 @@ export function CustomerAccountMenu({ variant = "desktop", onNavigate }: { varia
           {links.map((l) => {
           const NavLink = l.href === "/kupac/korpa" ? CustomerCartLink : Link;
           return (
-            <NavLink key={l.href} href={l.href} role="menuitem" onClick={() => setOpen(false)}>
+            <NavLink key={l.href} href={l.href} onClick={() => setOpen(false)}>
               {l.label}
             </NavLink>
           ); })}
           <form action={customerSignOutAction}>
             <input type="hidden" name="returnTo" value={here(pathname)} />
-            <button type="submit" role="menuitem">Odjavite se</button>
+            <button type="submit">Odjavite se</button>
           </form>
         </div>
       ) : null}

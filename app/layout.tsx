@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Archivo, Geist, Geist_Mono, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { PublicSiteChrome } from "@/components/layout/PublicSiteChrome";
 import { CompanionPanel } from "@/components/ordering/CompanionPanel";
@@ -7,6 +7,7 @@ import { MotionSystem } from "@/components/motion/MotionSystem";
 import { SiteAccessHandoffScript } from "@/components/layout/SiteAccessHandoffScript";
 import { ThemeScript } from "@/components/layout/ThemeScript";
 import { FrameThemeController } from "@/components/theme/FrameThemeController";
+import { LegacyInlineColorFallback } from "@/components/theme/LegacyInlineColorFallback";
 import { siteConfig } from "@/lib/seo";
 import "./globals.css";
 
@@ -50,6 +51,17 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   preload: false,
 });
+
+/*
+ * `viewport-fit=cover` (2026-12-08): bez njega iOS vraća 0 za sve
+ * `env(safe-area-inset-*)`, pa donje trake, korpa i meni nisu odmicali od
+ * zaobljenih ivica i trake za početni ekran.
+ */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -123,13 +135,15 @@ export default function RootLayout({
         <ThemeScript />
         <SiteAccessHandoffScript />
       </head>
+      {/* aria-busy postavlja tek klijent (useRouteTransition): upisan na serveru ostajao je
+          zauvek ako JavaScript ne stigne, pa je čitač ekrana celu stranu video kao zauzetu. */}
       <body
-        aria-busy="true"
         className="min-h-full bg-background text-foreground"
         suppressHydrationWarning
       >
         <MotionSystem>
           <FrameThemeController />
+          <LegacyInlineColorFallback />
           <PublicSiteChrome publicSiteOpen={publicSiteOpen()}>{children}</PublicSiteChrome>
           <CompanionPanel />
         </MotionSystem>

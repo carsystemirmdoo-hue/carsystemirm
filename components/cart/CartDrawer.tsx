@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useCart } from "./CartProvider";
 import styles from "./Cart.module.css";
 
@@ -12,22 +13,66 @@ import styles from "./Cart.module.css";
 export function CartDrawer() {
   const { items, count, isOpen, closeCart, setQuantity, remove, clear } =
     useCart();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  /*
+   * Ponašanje modalnog prozora (2026-12-08): fokus ulazi u korpu, Escape je
+   * zatvara, Tab ostaje unutra, a fokus se po zatvaranju vraća tamo odakle je
+   * korpa otvorena (dugme korpe).
+   */
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeCart();
+        return;
+      }
+      if (event.key !== "Tab" || !dialogRef.current) return;
+      const focusable = Array.from(
+        dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((element) => element.getAttribute("aria-hidden") !== "true" && element.tabIndex >= 0);
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, [isOpen, closeCart]);
 
   if (!isOpen) return null;
 
   return (
-    <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="Korpa">
+    <div ref={dialogRef} className={styles.overlay} role="dialog" aria-modal="true" aria-label="Korpa">
       <button
         type="button"
         className={styles.scrim}
-        aria-label="Zatvorite korpu"
+        aria-hidden="true"
+        tabIndex={-1}
         onClick={closeCart}
       />
       <aside className={styles.drawer}>
         <header className={styles.drawerHeader}>
           <h2>Lista za upit</h2>
           <span>{count} {count === 1 ? "stavka" : "stavki"}</span>
-          <button type="button" onClick={closeCart} aria-label="Zatvorite korpu">
+          <button ref={closeRef} type="button" onClick={closeCart} aria-label="Zatvorite korpu">
             ✕
           </button>
         </header>

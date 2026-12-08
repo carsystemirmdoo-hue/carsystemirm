@@ -1616,8 +1616,10 @@ section.portal-metrics {
 }
 .portal-filter-chip button {
   display: grid;
-  width: 16px;
-  height: 16px;
+  /* 24 px (WCAG 2.5.8), ranije 16 px; negativna margina drži istu visinu čipa. */
+  width: 24px;
+  height: 24px;
+  margin: -4px -4px -4px 0;
   place-items: center;
   padding: 0;
   color: var(--p-faint);
@@ -8451,7 +8453,7 @@ section.portal-metrics {
 .kk-problem { display: block; color: #b02b27; color: oklch(0.5 0.17 27); font-size: 12px; font-style: normal; font-weight: 600; }
 .kk-qty { grid-template-columns: minmax(0, 88px); }
 .kk-qty input { width: 100%; min-height: 36px; padding: 6px 8px; border: 1px solid var(--p-line); border-radius: 2px; font: inherit; font-variant-numeric: tabular-nums; }
-.kk-remove { justify-self: start; padding: 2px 0; border: 0; background: none; color: var(--p-muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.kk-remove { justify-self: start; min-height: 24px; padding: 4px 0; border: 0; background: none; color: var(--p-muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 .kk-remove:hover { color: var(--p-red); }
 .kk-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 380px); gap: 20px; margin-top: 16px; align-items: start; }
 .kk-note { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: var(--p-ink); }
@@ -9907,6 +9909,20 @@ html:has(.portal-customer-area) { scroll-padding-top: 104px; }
   top: calc(50% - 8px);
 }
 .portal-field textarea {
+  border-color: var(--ds-c-field);
+}
+/* Revizija 2026-12-08 (WCAG 1.4.11): granica polja mora imati ≥ 3:1 prema podlozi.
+   `--p-line` (≈1,3:1) i `--p-line-strong` (≈2:1) su ostali na korpi kupca, formi
+   rabata i prijavi; `--ds-c-field` daje 3,7:1 svetlo / 3,9:1 tamno. */
+.kk-qty input,
+.kk-note textarea,
+.kk-reason textarea,
+.kk-step input,
+.kk-reauth input,
+.kk-search input,
+.rr-filters :is(input, select):not(.pd-input),
+.rr-field :is(select, input, textarea),
+.portal-login-field input {
   border-color: var(--ds-c-field);
 }
 /* Vrednost u polju je tekst (400), ne oznaka — omotač .portal-field je 600/700. */

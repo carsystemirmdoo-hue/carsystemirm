@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AutoSortTables } from "./AutoSortTables";
 import { PortalNavProgress } from "./PortalNavProgress";
+import { SkipToContent } from "@/components/layout/SkipToContent";
 import { PortalIcon, type PortalIconName } from "./PortalIcon";
 import {
   sidebarCookieValue,
@@ -251,6 +252,7 @@ export function PortalShell({
 
   return (
     <div className="portal-root" data-sidebar={collapsed ? "collapsed" : "expanded"}>
+      <SkipToContent />
       <div
         className="portal-mobile-scrim"
         data-open={mobileOpen}

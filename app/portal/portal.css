@@ -1211,6 +1211,9 @@ body:has(.portal-login-root) {
 .portal-muted {
   color: var(--p-muted);
 }
+.portal-error {
+  color: var(--p-red-dark);
+}
 .portal-technical {
   font-family: var(--font-technical), monospace;
   font-size: 0.94em;

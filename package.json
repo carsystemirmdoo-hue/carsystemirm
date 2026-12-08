@@ -306,7 +306,7 @@
     "saveti:plan": "tsx --tsconfig tsconfig.json scripts/saveti/plan-saveti.mts",
     "saveti:odobri": "tsx --tsconfig tsconfig.json scripts/saveti/odobri-saveti.mts",
     "saveti:e2e": "node scripts/saveti/e2e-objava.mjs",
-    "test:bex": "node --test lib/bex/*.test.mjs",
+    "test:bex": "node --test lib/bex/*.test.mjs lib/shipping/*.test.mjs",
     "bex:provera": "node --env-file-if-exists=.env.local scripts/bex/provera.mjs"
   },
   "dependencies": {

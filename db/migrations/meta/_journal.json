@@ -463,6 +463,13 @@
       "when": 1794405600000,
       "tag": "0068_receivable_old_debt",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1794492000000,
+      "tag": "0069_bex_otprema",
+      "breakpoints": true
     }
   ]
 }

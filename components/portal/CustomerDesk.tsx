@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { addCallNoteAction, completeFollowUpAction, saveContactAction } from "@/app/portal/kupci/[id]/preporuke/deskActions";
 import type { CustomerDesk as Desk } from "@/lib/sales-tools/customer-desk-service";
-import { CALL_OUTCOMES, FOLLOW_UP_CHOICES, telHref } from "@/lib/sales-tools/customerDesk.mjs";
+import { CALL_OUTCOMES, FOLLOW_UP_CHOICES, MAX_CONTACT_ITEMS, telHref } from "@/lib/sales-tools/customerDesk.mjs";
 import styles from "./CustomerDesk.module.css";
 
 /**
@@ -38,7 +38,24 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
   const [days, setDays] = useState(0);
   const [showAll, setShowAll] = useState(false);
   const c = desk.contact;
-  const [form, setForm] = useState({ contactName: c?.contactName ?? "", phone: c?.phone ?? "", phoneAlt: c?.phoneAlt ?? "", email: c?.email ?? "", note: c?.note ?? "" });
+  const initialForm = () => ({
+    contactName: c?.contactName ?? "",
+    phones: c?.phones.length ? [...c.phones] : [""],
+    emails: c?.emails.length ? [...c.emails] : [""],
+    note: c?.note ?? "",
+  });
+  const [form, setForm] = useState(initialForm);
+  const openContact = (add?: "phones" | "emails") => {
+    const f = initialForm();
+    // „Dodaj“ otvara dijalog sa praznim poljem više (do 3).
+    if (add && f[add].length < MAX_CONTACT_ITEMS && f[add][f[add].length - 1] !== "") f[add] = [...f[add], ""];
+    setForm(f);
+    setMsg(null);
+    contactDlg.current?.showModal();
+  };
+  const setItem = (k: "phones" | "emails", i: number, v: string) => setForm((f) => ({ ...f, [k]: f[k].map((x, j) => (j === i ? v : x)) }));
+  const addItem = (k: "phones" | "emails") => setForm((f) => (f[k].length < MAX_CONTACT_ITEMS ? { ...f, [k]: [...f[k], ""] } : f));
+  const removeItem = (k: "phones" | "emails", i: number) => setForm((f) => ({ ...f, [k]: f[k].length > 1 ? f[k].filter((_, j) => j !== i) : [""] }));
 
   const openNote = (preset?: string) => {
     setOutcome(preset ?? "");
@@ -57,7 +74,7 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
     });
   const saveContact = () =>
     start(async () => {
-      const res = await saveContactAction({ customerId, ...form });
+      const res = await saveContactAction({ customerId, contactName: form.contactName, phones: form.phones, emails: form.emails, note: form.note });
       if (!res.ok) return setMsg({ ok: false, text: res.error });
       contactDlg.current?.close();
       setMsg({ ok: true, text: "Kontakt je sačuvan." });
@@ -93,9 +110,26 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
               <span className={styles.muted}>Telefon nije upisan.</span>
             )}
           </div>
-          <button type="button" className={styles.link} onClick={() => { setMsg(null); contactDlg.current?.showModal(); }}>
-            {desk.phones.length ? "Izmeni kontakt" : "Upišite telefon"}
-          </button>
+          {desk.emails.length ? (
+            <div className={styles.mails}>
+              {desk.emails.slice(0, MAX_CONTACT_ITEMS).map((e) => (
+                <a key={e} className={styles.mail} href={`mailto:${e}`}>{e}</a>
+              ))}
+            </div>
+          ) : (
+            <span className={styles.small}>E-pošta nije upisana.</span>
+          )}
+          <div className={styles.contactLinks}>
+            <button type="button" className={styles.link} onClick={() => openContact()}>
+              {c ? "Izmeni kontakt" : "Upišite kontakt"}
+            </button>
+            {(c?.phones.length ?? 0) < MAX_CONTACT_ITEMS ? (
+              <button type="button" className={styles.link} onClick={() => openContact("phones")}>+ telefon</button>
+            ) : null}
+            {(c?.emails.length ?? 0) < MAX_CONTACT_ITEMS ? (
+              <button type="button" className={styles.link} onClick={() => openContact("emails")}>+ e-pošta</button>
+            ) : null}
+          </div>
         </div>
 
         {showDebt ? (
@@ -202,24 +236,39 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
         <form className={styles.dlg} onSubmit={(e) => { e.preventDefault(); saveContact(); }}>
           <h2 id="kontakt-naslov">Kontakt kupca</h2>
           <p>Vidite ga Vi, vlasnik i kancelarija. Kupac ga ne vidi.</p>
+          <label className={styles.field}>
+            Kontakt osoba
+            <input type="text" value={form.contactName} placeholder="npr. Mika (vlasnik)" onChange={(e) => setForm({ ...form, contactName: e.target.value })} />
+          </label>
           {(
             [
-              ["contactName", "Kontakt osoba", "npr. Mika (vlasnik)", "text"],
-              ["phone", "Telefon", "npr. 063 123 4567", "tel"],
-              ["phoneAlt", "Drugi telefon (neobavezno)", "npr. 022 123 456", "tel"],
-              ["email", "E-pošta (neobavezno)", "", "email"],
-              ["note", "Napomena (neobavezno)", "npr. zvati posle 10h", "text"],
+              ["phones", "Telefon", "npr. 063 123 4567", "tel", "+ Dodaj telefon"],
+              ["emails", "E-pošta", "npr. kancelarija@firma.rs", "email", "+ Dodaj e-poštu"],
             ] as const
-          ).map(([k, l, ph, type]) => (
-            <label key={k} className={styles.field}>
-              {l}
-              <input type={type} value={form[k]} placeholder={ph} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
-            </label>
+          ).map(([k, l, ph, type, addLabel]) => (
+            <fieldset key={k} className={styles.multi}>
+              <legend>{l} (do {MAX_CONTACT_ITEMS})</legend>
+              {form[k].map((v, i) => (
+                <div key={i} className={styles.multiRow}>
+                  <input type={type} value={v} placeholder={i === 0 ? ph : ""} aria-label={`${l} ${i + 1}`} onChange={(e) => setItem(k, i, e.target.value)} />
+                  {form[k].length > 1 || v ? (
+                    <button type="button" className={styles.link} onClick={() => removeItem(k, i)} aria-label={`Ukloni: ${l} ${i + 1}`}>Ukloni</button>
+                  ) : null}
+                </div>
+              ))}
+              {form[k].length < MAX_CONTACT_ITEMS ? (
+                <button type="button" className={styles.link} onClick={() => addItem(k)}>{addLabel}</button>
+              ) : null}
+            </fieldset>
           ))}
-          {desk.emails.length || desk.accounts.length ? (
+          <label className={styles.field}>
+            Napomena (neobavezno)
+            <input type="text" value={form.note} placeholder="npr. zvati posle 10h" onChange={(e) => setForm({ ...form, note: e.target.value })} />
+          </label>
+          {desk.emails.length > desk.ownEmailCount || desk.accounts.length ? (
             <p className={styles.small}>
               {desk.accounts.length ? `Nalozi na sajtu: ${desk.accounts.join(", ")}. ` : ""}
-              {desk.emails.length ? `E-pošta iz evidencije: ${desk.emails.join(", ")}` : ""}
+              {desk.emails.length > desk.ownEmailCount ? `E-pošta iz evidencije: ${desk.emails.slice(desk.ownEmailCount).join(", ")}` : ""}
             </p>
           ) : null}
           {msg && !msg.ok ? <p className={`${styles.msg} ${styles.err}`} role="alert">{msg.text}</p> : null}

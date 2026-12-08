@@ -16,7 +16,7 @@ const MESECI = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgu
 const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 
 const PERIODI = [
-  { key: "sve", label: "Od početka" },
+  { key: "sve", label: "Od početka praćenja" },
   { key: "mesec", label: "Ovaj mesec" },
   { key: "prosli", label: "Prošli mesec" },
   { key: "30", label: "Poslednjih 30 dana" },
@@ -35,7 +35,8 @@ function range(key: Period, today: string, first: string) {
     from = d.toISOString().slice(0, 10);
     to = addDays(`${month}-01`, -1);
   }
-  return { from: from < first ? first : from, to };
+  // Pre prvog snimka tabele dugovanja portal ne zna uplate — period se skraćuje i to se kaže na ekranu.
+  return { from: from < first ? first : from, to, clipped: from < first || key === "sve" };
 }
 
 /**
@@ -78,7 +79,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
     );
   }
 
-  const { from, to } = range(key, today, data.firstDay);
+  const { from, to, clipped } = range(key, today, data.firstDay);
   const s = collectionsSummary(data.events, data.invoiced, { from, to });
   const months = collectionsByMonth(data.events, data.invoiced, data.firstDay, today).reverse();
   // Dug na početku (poslednji snimak PRE perioda, ili prvi snimak) i na kraju perioda.
@@ -96,6 +97,12 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
         <div className="portal-section-header">
           <div>
             <h2>{dm(from)}–{dm(to)}{to.slice(0, 4)}.</h2>
+            {clipped ? (
+              <p>
+                <strong>Portal prati uplate od {dm(data.firstDay)}{data.firstDay.slice(0, 4)}.</strong> — tog dana je prvi put povezana tabela
+                dugovanja kancelarije. Uplate pre toga nisu u ovom pregledu, pa „{key === "sve" ? "Od početka praćenja" : "period"}“ počinje tim danom.
+              </p>
+            ) : null}
             <p>
               Dan uplate je dan kada je kancelarija ažurirala tabelu (posle vikenda se skupi više dana). Nestanak fakture iz tabele
               može biti i storno ili ispravka — iz tabele se to ne razlikuje.

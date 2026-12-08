@@ -43,9 +43,9 @@ export async function addCallNoteAction(input: { customerId: string; outcome: st
   );
 }
 
-export async function saveContactAction(input: { customerId: string; contactName?: string; phone?: string; phoneAlt?: string; email?: string; note?: string }) {
+export async function saveContactAction(input: { customerId: string; contactName?: string; phones?: string[]; emails?: string[]; note?: string }) {
   const customerId = String(input.customerId);
-  return run(customerId, (user) => saveCustomerContact(user, customerId, { contactName: input.contactName, phone: input.phone, phoneAlt: input.phoneAlt, email: input.email, note: input.note }));
+  return run(customerId, (user) => saveCustomerContact(user, customerId, { contactName: input.contactName, phones: input.phones ?? [], emails: input.emails ?? [], note: input.note }));
 }
 
 export async function completeFollowUpAction(input: { customerId: string; noteId: string }) {

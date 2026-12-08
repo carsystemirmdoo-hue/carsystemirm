@@ -492,10 +492,10 @@ export async function countSignableAccounts(customerId: string): Promise<number>
  */
 export async function prepareAllCustomerAccounts(actor: AccountActor) {
   const rows = await getDb().execute<{ customer_id: string; name: string; email: string; contact_name: string | null }>(sql`
-    SELECT c.id AS customer_id, c.name, lower(btrim(k.email)) AS email, k.contact_name
+    SELECT c.id AS customer_id, c.name, lower(btrim(split_part(k.email, ',', 1))) AS email, k.contact_name
       FROM customer_sales_contacts k
       JOIN customers c ON c.id = k.customer_id
-     WHERE c.active AND k.email IS NOT NULL AND btrim(k.email) LIKE '%_@_%._%'
+     WHERE c.active AND k.email IS NOT NULL AND btrim(split_part(k.email, ',', 1)) LIKE '%_@_%._%'
        AND NOT EXISTS (SELECT 1 FROM customer_users u WHERE u.customer_id = c.id)
      ORDER BY c.name`);
   let created = 0;
@@ -531,7 +531,7 @@ export async function accountPreparationCounts() {
   const [r] = [
     ...(await getDb().execute<{ without: number; with_email: number }>(sql`
       SELECT count(*)::int AS without,
-             count(*) FILTER (WHERE EXISTS (SELECT 1 FROM customer_sales_contacts k WHERE k.customer_id = c.id AND k.email IS NOT NULL AND btrim(k.email) LIKE '%_@_%._%'))::int AS with_email
+             count(*) FILTER (WHERE EXISTS (SELECT 1 FROM customer_sales_contacts k WHERE k.customer_id = c.id AND k.email IS NOT NULL AND btrim(split_part(k.email, ',', 1)) LIKE '%_@_%._%'))::int AS with_email
         FROM customers c
        WHERE c.active AND NOT EXISTS (SELECT 1 FROM customer_users u WHERE u.customer_id = c.id)`)),
   ];

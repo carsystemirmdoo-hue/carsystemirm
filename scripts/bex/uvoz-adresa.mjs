@@ -16,7 +16,8 @@
  *  - --iskljuci <fajl>: „NAZIV“ ili „NAZIV|MESTO“ (red po red) koji se ne uvoze — pogrešna uparivanja;
  *  - --veze <fajl>: „BEX NAZIV|<id kupca>“ (red po red) — veze koje je potvrdio vlasnik; imaju prednost
  *    nad PIB-om i nazivom. Kupac mora postojati i biti aktivan. Naziv primaoca ostaje onaj iz BEX-a;
- *    adresa kupca iz šifarnika se ne menja;
+ *    adresa kupca iz šifarnika se ne menja. Treće polje „zameni“ (odluka vlasnika) postavlja ovu adresu
+ *    kao podrazumevanu i staru zadržava kao nepodrazumevanu, umesto da se kupac preskoči;
  *  - --apply upisuje sve u jednoj transakciji, izvor 'bex_portal'.
  */
 import fs from "node:fs";
@@ -40,12 +41,16 @@ const excluded = new Set(
 
 /** @type {Map<string, string>} BEX naziv (velikim slovima) → id kupca */
 const links = new Map();
+/** @type {Set<string>} id-jevi kupaca kojima se podrazumevana adresa menja */
+const replace = new Set();
 if (args.includes("--veze")) {
   for (const line of fs.readFileSync(args[args.indexOf("--veze") + 1], "utf8").split(/\r?\n/)) {
-    const [name, id] = line.split("|").map((x) => x?.trim());
+    const [name, id, mode] = line.split("|").map((x) => x?.trim());
     if (!name || name.startsWith("#")) continue;
     if (!/^[0-9a-f-]{36}$/i.test(id ?? "")) { console.error(`Neispravan red u --veze: ${line}`); process.exit(2); }
+    if (mode && mode !== "zameni") { console.error(`Nepoznato treće polje u --veze: ${line}`); process.exit(2); }
     links.set(name.toUpperCase(), id.toLowerCase());
+    if (mode === "zameni") replace.add(id.toLowerCase());
   }
 }
 
@@ -103,9 +108,10 @@ try {
     if (!/^\d{9}$/.test(k)) continue;
     byPib.set(k, [...(byPib.get(k) ?? []), { id: c.id, name: c.name }]);
   }
-  const withAddress = new Set(
-    (await sql`SELECT customer_id FROM customer_delivery_addresses WHERE is_default`).map((r) => r.customer_id),
-  );
+  const defaults = await sql`SELECT customer_id, street, house_number, place FROM customer_delivery_addresses WHERE is_default`;
+  const withAddress = new Set(defaults.map((r) => r.customer_id));
+  /** @type {Map<string, string>} kupac → „ulica broj, mesto“ podrazumevane adrese */
+  const currentAddress = new Map(defaults.map((r) => [r.customer_id, `${r.street} ${r.house_number}|${r.place}`.toUpperCase()]));
 
   /** @type {Record<string, number>} */
   const skipped = {};
@@ -141,7 +147,7 @@ try {
       skip(`uparivanje „${r.uparivanje || "—"}"`);
       continue;
     }
-    if (withAddress.has(c.id)) {
+    if (withAddress.has(c.id) && !(how === "veza" && replace.has(c.id))) {
       skip("kupac već ima adresu");
       if (how === "veza") unmatched.push(`${r.naziv} (${r.ulica}, ${r.mesto}) — ${c.name} već ima adresu za dostavu; ništa nije promenjeno`);
       continue;
@@ -150,6 +156,7 @@ try {
     const { street, houseNumber } = splitStreet(r.ulica);
     const item = {
       how,
+      replaces: withAddress.has(c.id),
       customerId: c.id,
       customerName: c.name,
       recipientName: clip(r.naziv, 50),
@@ -163,6 +170,10 @@ try {
       skip("nepotpuna adresa");
       continue;
     }
+    if (item.replaces && currentAddress.get(c.id) === `${item.street} ${item.houseNumber}|${item.place}`.toUpperCase()) {
+      skip("kupac već ima ovu adresu");
+      continue;
+    }
     seen.add(c.id);
     plan.push(item);
   }
@@ -170,7 +181,7 @@ try {
   console.log(`Redova u CSV-u: ${rows.length}; za upis: ${plan.length}${apply ? "" : " (samo prikaz)"}`);
   for (const [why, n] of Object.entries(skipped)) console.log(`  preskočeno — ${why}: ${n}`);
   for (const p of plan) {
-    console.log(`  ${p.how === "naziv" ? "[po nazivu] " : p.how === "veza" ? `[veza] ${p.recipientName} = ` : ""}${p.customerName} → ${p.street}${p.houseNumber ? ` ${p.houseNumber}` : ""}, ${p.place}`);
+    console.log(`  ${p.how === "naziv" ? "[po nazivu] " : p.how === "veza" ? `[veza] ${p.recipientName} = ` : ""}${p.customerName} → ${p.street}${p.houseNumber ? ` ${p.houseNumber}` : ""}, ${p.place}${p.replaces ? " (zamenjuje dosadašnju podrazumevanu; stara ostaje sačuvana)" : ""}`);
   }
 
   if (unmatched.length) {
@@ -181,6 +192,10 @@ try {
   if (apply && plan.length) {
     await sql.begin(async (tx) => {
       for (const p of plan) {
+        if (p.replaces) {
+          await tx`UPDATE customer_delivery_addresses SET is_default = false, updated_at = now()
+                   WHERE customer_id = ${p.customerId} AND is_default`;
+        }
         await tx`
           INSERT INTO customer_delivery_addresses
             (customer_id, recipient_name, place, street, house_number, phone, is_default, source, source_note)

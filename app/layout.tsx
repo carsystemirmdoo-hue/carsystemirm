@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, Geist, Geist_Mono, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import { PublicSiteChrome } from "@/components/layout/PublicSiteChrome";
 import { CompanionPanel } from "@/components/ordering/CompanionPanel";
 import { publicSiteOpen } from "@/lib/site-mode";
@@ -38,19 +38,9 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-// Geist je samo rezervni font iza Plex/Archivo; preload bi ga preuzimao pre prvog
-// prikaza i na sporoj mreži usporavao CSS (izmereno: FCP /katalog, spori 4G).
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  preload: false,
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  preload: false,
-});
+// Geist i Geist Mono se više ne učitavaju (2026-12-09): ceo sajt koristi Archivo,
+// IBM Plex Sans i IBM Plex Mono. `--font-geist-*` su u globals.css alijasi na Plex,
+// da stari CSS koji ih navodi ne padne na sistemski font.
 
 /*
  * `viewport-fit=cover` (2026-12-08): bez njega iOS vraća 0 za sve
@@ -128,7 +118,7 @@ export default function RootLayout({
       data-ds="a"
       data-scroll-behavior="smooth"
       data-route-transition="booting"
-      className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${archivo.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

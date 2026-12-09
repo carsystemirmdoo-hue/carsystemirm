@@ -125,8 +125,14 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted-foreground: var(--muted-foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-technical);
+}
+
+/* Geist se ne učitava (2026-12-09); stari nazivi vode na Plex. */
+:root {
+  --font-geist-sans: var(--font-body);
+  --font-geist-mono: var(--font-technical);
 }
 
 * {

@@ -20,7 +20,7 @@ export function SendMailButton({ orderId, disabled }: { orderId: string; disable
           })
         }
       >
-        {pending ? "Šaljem…" : "Pošalji mejl sada"}
+        {pending ? "Šaljem…" : "Pošaljite mejl sada"}
       </button>
       {msg ? (
         <span className={msg.ok ? "portal-form-ok" : "portal-login-error"} role="status">

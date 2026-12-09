@@ -249,7 +249,7 @@ export function buildOrderEmail(o: OrderDetail, baseUrl: string, variants: Email
     priced.length ? `Ukupno sa PDV-om: ${amount(o.grossTotal)} RSD` : "Iznos još nije utvrđen.",
     "",
     `Odštampaj porudžbinu: ${printUrl}`,
-    `Otvori u portalu: ${openUrl}`,
+    `Otvorite u portalu: ${openUrl}`,
   ].join("\n");
 
   return { subject, html, text, printUrl };
@@ -301,7 +301,7 @@ export async function sendOrderEmail(
   opts: { actor?: { id: string; name: string; role: string } | null; reason: "automatski" | "rucno" },
 ): Promise<OrderEmailResult> {
   const cfg = mailConfig();
-  if (!cfg.configured) return { ok: false, sent: 0, text: "Slanje mejla nije podešeno (SMTP_USER i SMTP_PASSWORD na serveru)." };
+  if (!cfg.configured) return { ok: false, sent: 0, text: "Slanje mejla još nije podešeno na serveru. Javite se vlasniku portala." };
   const o = await loadOrderForMail(orderId);
   if (!o) return { ok: false, sent: 0, text: "Porudžbina ne postoji." };
   const recipients = await orderEmailRecipients(o.customerId);

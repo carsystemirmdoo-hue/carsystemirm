@@ -95,7 +95,7 @@ function TalkRow({ item, showReps }: { item: Item; showReps: boolean }) {
         {s.lastPurchaseOn ? srDate(s.lastPurchaseOn) : "—"}
         {s.daysSinceLastPurchase !== null ? <small>pre {dana(s.daysSinceLastPurchase)}</small> : null}
       </td>
-      <td className="pk-open">Otvori →</td>
+      <td className="pk-open">Otvorite →</td>
     </tr>
   );
 }
@@ -256,7 +256,7 @@ export default async function TalkListPage({
                   <th scope="col">Stanje</th>
                   <th scope="col">Šta pomenuti</th>
                   <th scope="col">Poslednja kupovina</th>
-                  <th scope="col" aria-label="Otvori" />
+                  <th scope="col" aria-label="Otvaranje" />
                 </tr>
               </thead>
               <tbody>

@@ -10,7 +10,7 @@ const whole = (n: number) => n.toLocaleString("sr-Latn-RS", { maximumFractionDig
 const years = (a: string | null, b: string | null) => (!a ? "bez datuma" : a.slice(0, 4) === b?.slice(0, 4) ? a.slice(0, 4) : `${a.slice(0, 4)}–${(b ?? a).slice(0, 4)}`);
 const dm = (s: string) => `${Number(s.slice(8, 10))}.${Number(s.slice(5, 7))}.${s.slice(0, 4)}.`;
 
-/** „Stari dug“ (0068): izdvojeni nazivi iz tabela, sa dugmetom „Vrati u dug“ za vlasnika i kancelariju. */
+/** „Stari dug“ (0068): izdvojeni nazivi iz tabela, sa dugmetom „Vratite u dug“ za vlasnika i kancelariju. */
 export function OldDebtTable({ entries, canEdit }: { entries: Entry[]; canEdit: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -48,7 +48,7 @@ export function OldDebtTable({ entries, canEdit }: { entries: Entry[]; canEdit: 
               <td>{e.markedBy}<small className="portal-table-sub"> {dm(e.markedAt)}</small></td>
               {canEdit ? (
                 <td>
-                  <button type="button" className="portal-button" disabled={pending} onClick={() => back(e)}>Vrati u dug</button>
+                  <button type="button" className="portal-button" disabled={pending} onClick={() => back(e)}>Vratite u dug</button>
                   {msg[e.key] ? <small className="portal-table-sub"> {msg[e.key]}</small> : null}
                 </td>
               ) : null}

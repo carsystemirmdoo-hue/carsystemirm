@@ -82,10 +82,11 @@ test("1. sinhronizovani R-M zapisi su razvrstani na brend stranici", () => {
 
   const uno = products.filter((product) => cls(product.slug)?.system === "uno-hd");
   assert.equal(uno.filter((product) => syncedSlugs.has(product.slug)).length, 7);
-  // Ručne kartice (odluka vlasnika 2026-10-13): UNO HD razređivač i pasta za matiranje.
+  // Ručne kartice: UNO HD razređivač i pasta za matiranje (odluka vlasnika 2026-10-13)
+  // i brzi razređivač SC 820 (odluka vlasnika 2026-11-13).
   assert.deepEqual(
     uno.filter((product) => !syncedSlugs.has(product.slug)).map((product) => product.slug).sort(),
-    ["rm-sc-850-thinner-medium", "rm-sm-09-special-mat-09"],
+    ["rm-sc-820-thinner-fast", "rm-sc-850-thinner-medium", "rm-sm-09-special-mat-09"],
   );
 
   // Blenderi sa „A” oznakom su aditivi (kao potvrđeni zapisi iz arhive), ne bazne boje.

@@ -222,7 +222,7 @@ export function NewOrder({ today }: { today: string }) {
       <div className={styles.head}>
         <h2>{mode === "excel" ? "Potvrda porudžbine iz Excela" : "Ručni unos porudžbine"}</h2>
         <button type="button" className={styles.button} onClick={reset} disabled={pending}>
-          Odustani
+          Odustanite
         </button>
       </div>
       <div className={styles.form}>
@@ -260,7 +260,7 @@ export function NewOrder({ today }: { today: string }) {
         ) : null}
         {mode === "excel" ? (
           <button type="button" className={`${styles.button} ${styles.primary}`} disabled={pending || !file || !supplier} onClick={() => read(false)}>
-            {pending ? "Čitam…" : "Pročitaj"}
+            {pending ? "Čitam…" : "Pročitajte"}
           </button>
         ) : null}
       </div>
@@ -320,7 +320,7 @@ export function NewOrder({ today }: { today: string }) {
           <div className={styles.foot}>
             <span />
             <button type="button" className={`${styles.button} ${styles.primary}`} disabled={pending} onClick={() => read(true)}>
-              Pročitaj sa ovim kolonama
+              Pročitajte sa ovim kolonama
             </button>
           </div>
         </div>
@@ -335,14 +335,14 @@ export function NewOrder({ today }: { today: string }) {
                 <th scope="col">Stavka dobavljača</th>
                 <th scope="col">Naš artikal</th>
                 <th scope="col" className={styles.num}>Količina</th>
-                <th scope="col" aria-label="Ukloni" />
+                <th scope="col" aria-label="Uklanjanje" />
               </tr>
             </thead>
             <tbody>
               {lines.map((l) => (
                 <tr key={l.key} className={l.include ? undefined : styles.done}>
                   <td>
-                    <input type="checkbox" checked={l.include} onChange={(e) => update(l.key, { include: e.target.checked })} aria-label="Uključi stavku" />
+                    <input type="checkbox" checked={l.include} onChange={(e) => update(l.key, { include: e.target.checked })} aria-label="Uključite stavku" />
                   </td>
                   <td>
                     {l.supplierCode ? <span className={styles.code}>{l.supplierCode}</span> : null} {l.supplierName}
@@ -397,7 +397,7 @@ export function NewOrder({ today }: { today: string }) {
                   <td />
                   <td colSpan={4}>
                     <ArticleSearch
-                      placeholder="Dodaj artikal: naša šifra ili deo naziva…"
+                      placeholder="Dodajte artikal: naša šifra ili deo naziva…"
                       onPick={(a) =>
                         setLines((ls) => [
                           ...ls,
@@ -427,7 +427,7 @@ export function NewOrder({ today }: { today: string }) {
               : "")}
         </span>
         <button type="button" className={`${styles.button} ${styles.primary}`} disabled={pending || !included || !supplier || leadMax === ""} onClick={save}>
-          {pending ? "Čuvam…" : "Sačuvaj porudžbinu"}
+          {pending ? "Čuvam…" : "Sačuvajte porudžbinu"}
         </button>
       </div>
     </div>

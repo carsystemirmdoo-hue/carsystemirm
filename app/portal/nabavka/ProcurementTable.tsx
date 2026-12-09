@@ -259,7 +259,7 @@ export function ProcurementTable({
           <DateField name="do" label="do" value={to} onChange={(iso) => setTo(iso)} required />
         </div>
         <button type="submit" className={`${styles.button} ${periodDirty ? styles.primary : ""}`} disabled={navigating || !from || !to}>
-          {navigating ? "Učitavam…" : "Prikaži"}
+          {navigating ? "Učitavam…" : "Prikažite"}
         </button>
         <span className={styles.presets}>
           {presets(data.today).map((p) => {
@@ -374,11 +374,11 @@ export function ProcurementTable({
           {msg ? <span className={styles.msg} data-ok={String(msg.ok)}> · {msg.text}</span> : null}
         </span>
         <span className={styles.actions}>
-          <button type="button" className={styles.button} onClick={fillSuggested} disabled={!visible.some((r) => r.suggested > 0)}>Popuni prazna predlogom</button>
-          <button type="button" className={styles.button} onClick={clearBrand} disabled={!entered.length && !invalid}>Obriši upisano</button>
+          <button type="button" className={styles.button} onClick={fillSuggested} disabled={!visible.some((r) => r.suggested > 0)}>Popunite prazna predlogom</button>
+          <button type="button" className={styles.button} onClick={clearBrand} disabled={!entered.length && !invalid}>Obrišite upisano</button>
           {canExport ? (
             <button type="button" className={`${styles.button} ${styles.primary}`} onClick={download} disabled={pending || !entered.length || invalid > 0}>
-              {pending ? "Pravim fajl…" : "Preuzmi porudžbinu (Excel)"}
+              {pending ? "Pravim fajl…" : "Preuzmite porudžbinu (Excel)"}
             </button>
           ) : null}
           {canRecord && downloaded && entered.length ? (

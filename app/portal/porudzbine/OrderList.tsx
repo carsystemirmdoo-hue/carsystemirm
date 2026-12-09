@@ -19,7 +19,7 @@ function LinkArticle({ onPick }: { onPick: (id: string) => void }) {
       <input
         className={styles.pick}
         value={q}
-        placeholder="Poveži: naša šifra ili naziv…"
+        placeholder="Povežite: naša šifra ili naziv…"
         onChange={async (e) => {
           setQ(e.target.value);
           setRes(e.target.value.trim().length >= 2 ? await searchArticlesAction(e.target.value) : []);
@@ -151,7 +151,7 @@ function Order({ o, canEdit }: { o: IncomingOrder; canEdit: boolean }) {
                       </div>
                     ) : (
                       <button type="button" className={`${styles.button} ${styles.mini}`} disabled={pending} onClick={() => run(() => changeLineAction({ lineId: l.id, action: "vrati" }))}>
-                        Vrati na čekanje
+                        Vratite na čekanje
                       </button>
                     )}
                   </td>

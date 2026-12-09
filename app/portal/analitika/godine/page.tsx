@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DateField } from "@/components/portal/DateField";
 import { Delta, PageHeader } from "@/components/portal/PortalPrimitives";
 import { NoInvoicesYet } from "@/features/portal/SalesFilters";
 import { money, moneyRsd } from "@/features/portal/SalesAnalytics";
@@ -68,11 +69,9 @@ export default async function SalesByYearPage({
         description={`Neto prodaja (posle rabata, bez PDV-a) za ${presek} svake godine — ista dužina perioda, pa je poređenje pošteno i dok godina traje.`}
         actions={
           <form method="get" action="/portal/analitika/godine" className="portal-inline-form">
-            <label className="portal-field">
-              <span>Presek do dana</span>
-              <input type="date" name="do" defaultValue={cutoff} max={danas} min="2000-01-01" />
-            </label>
-            <button type="submit" className="portal-button">Prikaži</button>
+            {/* Datum posle današnjeg ili pre 2000. server vraća na danas (vidi `cutoff`). */}
+            <DateField name="do" label="Presek do dana" defaultValue={cutoff} required />
+            <button type="submit" className="portal-button">Prikažite</button>
             {cutoff !== danas ? <Link href="/portal/analitika/godine">Danas</Link> : null}
             <Link href="/portal/analitika/mesecni-izvestaj">Mesečni izveštaj</Link>
           </form>

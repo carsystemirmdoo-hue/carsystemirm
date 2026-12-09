@@ -124,7 +124,7 @@ export function KupciPregled({
                   {head("uskoro", "Uskoro", true)}
                   {debts ? <th scope="col" className="pk-num">Duguje</th> : null}
                   <th scope="col">Razgovor</th>
-                  <th scope="col" aria-label="Otvori" />
+                  <th scope="col" aria-label="Otvaranje" />
                 </tr>
               </thead>
               <tbody>
@@ -164,7 +164,7 @@ export function KupciPregled({
                         );
                       })()}
                     </td>
-                    <td className="pk-open">Otvori →</td>
+                    <td className="pk-open">Otvorite →</td>
                   </tr>
                 ))}
                 {shown.length === 0 ? (

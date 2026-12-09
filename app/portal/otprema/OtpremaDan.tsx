@@ -77,7 +77,7 @@ function AddressForm({ c, onDone }: { c: DayCustomer; onDone?: () => void }) {
       <input name="broj" defaultValue={a?.houseNumber ?? ""} placeholder="Broj" aria-label="Kućni broj" maxLength={20} style={{ maxWidth: "5rem" }} />
       <input name="telefon" defaultValue={a?.phone ?? ""} placeholder="Telefon" aria-label="Telefon" maxLength={50} required style={{ maxWidth: "10rem" }} />
       <input name="kontakt" defaultValue={a?.contactPerson ?? ""} placeholder="Kontakt osoba" aria-label="Kontakt osoba" maxLength={50} style={{ maxWidth: "10rem" }} />
-      <button type="submit" className="portal-button" disabled={pending}>{pending ? "Čuvam…" : "Sačuvaj adresu"}</button>
+      <button type="submit" className="portal-button" disabled={pending}>{pending ? "Čuvam…" : "Sačuvajte adresu"}</button>
       <Msg state={state} />
     </form>
   );
@@ -102,7 +102,7 @@ function DraftForm({ c, date, current }: { c: DayCustomer; date: string; current
       <input name="paketa" defaultValue={current ? String(current.packages) : ""} placeholder="paketa" aria-label="Broj paketa" inputMode="numeric" required style={{ maxWidth: "5.5rem" }} />
       <input name="napomena" defaultValue={current?.notePublic ?? ""} placeholder="Napomena na adresnici" aria-label="Napomena na adresnici" maxLength={255} />
       <button type="submit" className="portal-button" data-variant="primary" disabled={pending}>
-        {pending ? "Čuvam…" : current ? "Izmeni" : "Spremno za slanje"}
+        {pending ? "Čuvam…" : current ? "Izmenite" : "Spremno za slanje"}
       </button>
       <Msg state={state} />
     </form>
@@ -139,7 +139,7 @@ function ShipmentLine({ s, canShip }: { s: ShipmentView; canShip: boolean }) {
           <input type="hidden" name="posiljka" value={s.id} />
           <input type="hidden" name="razlog" value="" />
           <button type="submit" className="portal-button" data-variant="ghost" disabled={cancelling}>
-            {s.status === "najavljeno" ? "Otkaži u BEX-u" : "Ukloni"}
+            {s.status === "najavljeno" ? "Otkažite u BEX-u" : "Uklonite"}
           </button>
         </form>
       ) : null}

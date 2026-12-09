@@ -47,7 +47,7 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
   const [form, setForm] = useState(initialForm);
   const openContact = (add?: "phones" | "emails") => {
     const f = initialForm();
-    // „Dodaj“ otvara dijalog sa praznim poljem više (do 3).
+    // „Dodajte“ otvara dijalog sa praznim poljem više (do 3).
     if (add && f[add].length < MAX_CONTACT_ITEMS && f[add][f[add].length - 1] !== "") f[add] = [...f[add], ""];
     setForm(f);
     setMsg(null);
@@ -121,7 +121,7 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
           )}
           <div className={styles.contactLinks}>
             <button type="button" className={styles.link} onClick={() => openContact()}>
-              {c ? "Izmeni kontakt" : "Upišite kontakt"}
+              {c ? "Izmenite kontakt" : "Upišite kontakt"}
             </button>
             {(c?.phones.length ?? 0) < MAX_CONTACT_ITEMS ? (
               <button type="button" className={styles.link} onClick={() => openContact("phones")}>+ telefon</button>
@@ -178,7 +178,7 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
             <button type="button" className={styles.big} onClick={() => openNote()}>Zabeleži razgovor</button>
             {desk.notes.length > 1 ? (
               <button type="button" className={styles.link} onClick={() => setShowAll(!showAll)} aria-expanded={showAll}>
-                {showAll ? "Sakrij razgovore" : `Svi razgovori (${desk.notes.length})`}
+                {showAll ? "Sakrijte razgovore" : `Svi razgovori (${desk.notes.length})`}
               </button>
             ) : null}
           </div>
@@ -226,8 +226,8 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
           </div>
           {msg && !msg.ok ? <p className={`${styles.msg} ${styles.err}`} role="alert">{msg.text}</p> : null}
           <div className={styles.actions}>
-            <button type="button" className={styles.btn} onClick={() => noteDlg.current?.close()}>Odustani</button>
-            <button type="submit" className={`${styles.btn} ${styles.dark}`} disabled={pending || !outcome}>{pending ? "Čuvam…" : "Sačuvaj"}</button>
+            <button type="button" className={styles.btn} onClick={() => noteDlg.current?.close()}>Odustanite</button>
+            <button type="submit" className={`${styles.btn} ${styles.dark}`} disabled={pending || !outcome}>{pending ? "Čuvam…" : "Sačuvajte"}</button>
           </div>
         </form>
       </dialog>
@@ -252,7 +252,7 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
                 <div key={i} className={styles.multiRow}>
                   <input type={type} value={v} placeholder={i === 0 ? ph : ""} aria-label={`${l} ${i + 1}`} onChange={(e) => setItem(k, i, e.target.value)} />
                   {form[k].length > 1 || v ? (
-                    <button type="button" className={styles.link} onClick={() => removeItem(k, i)} aria-label={`Ukloni: ${l} ${i + 1}`}>Ukloni</button>
+                    <button type="button" className={styles.link} onClick={() => removeItem(k, i)} aria-label={`Uklonite: ${l} ${i + 1}`}>Uklonite</button>
                   ) : null}
                 </div>
               ))}
@@ -273,8 +273,8 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
           ) : null}
           {msg && !msg.ok ? <p className={`${styles.msg} ${styles.err}`} role="alert">{msg.text}</p> : null}
           <div className={styles.actions}>
-            <button type="button" className={styles.btn} onClick={() => contactDlg.current?.close()}>Odustani</button>
-            <button type="submit" className={`${styles.btn} ${styles.dark}`} disabled={pending}>{pending ? "Čuvam…" : "Sačuvaj"}</button>
+            <button type="button" className={styles.btn} onClick={() => contactDlg.current?.close()}>Odustanite</button>
+            <button type="submit" className={`${styles.btn} ${styles.dark}`} disabled={pending}>{pending ? "Čuvam…" : "Sačuvajte"}</button>
           </div>
         </form>
       </dialog>
@@ -310,7 +310,7 @@ export function CustomerDesk({ customerId, desk, showDebt }: { customerId: strin
               </table>
             </div>
             <div className={styles.actions}>
-              <button type="button" className={styles.btn} onClick={() => debtDlg.current?.close()}>Zatvori</button>
+              <button type="button" className={styles.btn} onClick={() => debtDlg.current?.close()}>Zatvorite</button>
             </div>
           </div>
         </dialog>

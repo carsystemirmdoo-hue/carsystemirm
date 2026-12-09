@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useCart } from "./CartProvider";
 import styles from "./Cart.module.css";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 /**
  * Korpa kao lista proizvoda za upit. Cena se ne prikazuje — javna cena ne
@@ -73,7 +74,7 @@ export function CartDrawer() {
           <h2>Lista za upit</h2>
           <span>{count} {count === 1 ? "stavka" : "stavki"}</span>
           <button ref={closeRef} type="button" onClick={closeCart} aria-label="Zatvorite korpu">
-            ✕
+            <CloseIcon />
           </button>
         </header>
 

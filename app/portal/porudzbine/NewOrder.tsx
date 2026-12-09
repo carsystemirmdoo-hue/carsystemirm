@@ -7,6 +7,7 @@ import type { ProposedLine } from "@/lib/procurement/incoming-service";
 import { leadFor, leadLabel, stavki, SUPPLIERS } from "@/lib/procurement/incoming.mjs";
 import { createOrderAction, previewOrderAction, searchArticlesAction } from "./actions";
 import styles from "./Porudzbine.module.css";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 /**
  * Nova porudžbina dobavljaču (2026-11-12): potvrda iz Excela ili ručni unos (npr. Carsystem šalje
@@ -385,8 +386,8 @@ export function NewOrder({ today }: { today: string }) {
                     <span className={styles.sub}>{l.unit ?? l.article?.unit ?? ""}</span>
                   </td>
                   <td>
-                    <button type="button" className={`${styles.button} ${styles.mini}`} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}>
-                      ×
+                    <button type="button" className={`${styles.button} ${styles.mini}`} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} aria-label="Uklonite stavku">
+                      <CloseIcon />
                     </button>
                   </td>
                 </tr>

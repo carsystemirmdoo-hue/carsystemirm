@@ -439,6 +439,32 @@
   }
 }
 
+.mobileLayer[data-closing] {
+  pointer-events: none;
+}
+
+.mobileLayer[data-closing] .mobileScrim {
+  opacity: 1;
+  animation: backdropOut 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.mobileLayer[data-closing] .mobilePanel {
+  animation: mobilePanelOut 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes backdropOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mobilePanelOut {
+  to {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
 @keyframes backdropIn {
   to {
     opacity: 1;

@@ -175,6 +175,11 @@
   cursor: default;
 }
 
+/* Trenutni brend nije link: na hover se ne podiže i ne menja izgled kao da se može kliknuti. */
+.control[aria-current="page"]:hover {
+  transform: none;
+}
+
 .logoFrame {
   display: grid;
   width: min(100%, 104px);

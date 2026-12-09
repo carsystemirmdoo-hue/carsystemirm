@@ -1,6 +1,8 @@
 .drawer { position: fixed; inset: 0 0 0 auto; width: min(100%, 520px); max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0 0 0 auto; padding: 0; border: 0; background: var(--background, oklch(0.98 0.005 250)); color: var(--foreground, oklch(0.22 0.01 250)); box-shadow: -16px 0 60px oklch(0.1 0.01 250 / 0.15); }
 .drawer[open] { animation: enter 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 .drawer::backdrop { background: oklch(0.15 0.01 250 / 0.45); }
+.drawer[open][data-closing] { animation: leave 180ms cubic-bezier(0.4, 0, 1, 1) forwards; pointer-events: none; }
+.drawer[data-closing]::backdrop { animation: backdropLeave 180ms linear forwards; }
 .panel { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px; border-bottom: 1px solid var(--border-soft, oklch(0.7 0.01 250 / 0.3)); }
 .header p { font-size: 12px; color: var(--text2); margin: 0 0 4px; }
@@ -35,5 +37,7 @@
 .drawer :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .drawer button:disabled { opacity: 0.5; cursor: wait; }
 @keyframes enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes leave { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes backdropLeave { from { opacity: 1; } to { opacity: 0; } }
 @media (max-width: 480px) { .header { padding: 16px; } .content { padding-inline: 16px; } .footer { padding: 12px 16px max(12px, env(safe-area-inset-bottom)); } .footer .note { font-size: 11px; } }
-@media (prefers-reduced-motion: reduce) { .drawer[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .drawer[open], .drawer[open][data-closing], .drawer[data-closing]::backdrop { animation: none; } }

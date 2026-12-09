@@ -46,10 +46,15 @@
 }
 
 .prose {
-  max-width: 68ch;
+  max-width: 45rem;
   color: var(--ds-c-text);
   font-size: 1rem;
   line-height: 1.65;
+}
+
+/* ~68 znakova po redu; tabele zadržavaju punu širinu (em, ne ch — vidi Saveti.module.css). */
+.prose > :is(p, ul, ol) {
+  max-width: 34em;
 }
 
 .prose h2 {

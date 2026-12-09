@@ -29,6 +29,7 @@ import {
   type PublicLocationCategory,
 } from "@/lib/partner-stores";
 import styles from "./StoresPage.module.css";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 function normalize(value: string) {
   return value
@@ -519,7 +520,7 @@ export function StoreLocator({ stores }: { stores: PartnerStore[] }) {
             onClick={clearCityFilter}
             type="button"
           >
-            Grad: {cityFilterLabel} <span aria-hidden="true">×</span>
+            Grad: {cityFilterLabel} <span aria-hidden="true"><CloseIcon /></span>
           </button>
         ) : null}
 
@@ -530,7 +531,7 @@ export function StoreLocator({ stores }: { stores: PartnerStore[] }) {
             onClick={clearPlace}
             type="button"
           >
-            Od mesta: {place.label} <span aria-hidden="true">×</span>
+            Od mesta: {place.label} <span aria-hidden="true"><CloseIcon /></span>
           </button>
         ) : null}
 

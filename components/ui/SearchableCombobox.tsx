@@ -12,6 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import styles from "./SearchableCombobox.module.css";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 export type ComboboxOption = {
   disabled?: boolean;
@@ -505,7 +506,7 @@ export function SearchableCombobox({
                     onClick={() => closeMenu(true)}
                     type="button"
                   >
-                    <span aria-hidden="true">×</span>
+                    <span aria-hidden="true"><CloseIcon /></span>
                   </button>
                 </div>
                 {searchable ? (

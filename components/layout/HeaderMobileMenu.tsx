@@ -33,6 +33,9 @@ export type HeaderMobileMenuProps = {
   onClose: () => void;
   onNavigate: () => void;
   onSearch: () => void;
+  /** Meni je zatvoren, ali se još prikazuje dok traje izlazna animacija. */
+  closing?: boolean;
+  onClosed?: () => void;
   pathname: string;
   active: Record<"product" | "brand" | "system" | "store", boolean>;
   /** Grupe menija „Saveti i podrška“ (bez „Saveti i vodiči“ dok nema objavljenog članka). */
@@ -49,12 +52,18 @@ export function HeaderMobileMenu({
   onClose,
   onNavigate,
   onSearch,
+  closing = false,
+  onClosed,
   pathname,
   active,
   supportGroups,
 }: HeaderMobileMenuProps) {
   return (
-    <div className={styles.mobileLayer}>
+    <div
+      className={styles.mobileLayer}
+      data-closing={closing ? "" : undefined}
+      inert={closing || undefined}
+    >
       <button
         type="button"
         className={styles.mobileScrim}
@@ -66,6 +75,9 @@ export function HeaderMobileMenu({
         ref={panelRef}
         id={panelId}
         className={styles.mobilePanel}
+        onAnimationEnd={(event) => {
+          if (closing && event.target === event.currentTarget) onClosed?.();
+        }}
         role="dialog"
         aria-modal="true"
         aria-label="Glavni meni"

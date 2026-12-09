@@ -123,6 +123,8 @@ export function Header() {
   const [desktopMenuSwitching, setDesktopMenuSwitching] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileLayerMounted, setMobileLayerMounted] = useState(false);
+  // Drži meni u DOM-u dok traje izlazna animacija posle zatvaranja.
+  const [mobileRendered, setMobileRendered] = useState(false);
   const [scrollHidden, setScrollHidden] = useState(false);
   const [mobileSection, setMobileSection] = useState<HeaderMenuKey | null>(
     "proizvodi",
@@ -198,6 +200,20 @@ export function Header() {
   useEffect(() => {
     setMobileLayerMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      setMobileRendered(true);
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setMobileRendered(false);
+      return;
+    }
+    // Rezerva ako animationend ne stigne (skrivena kartica, prekinuta animacija).
+    const timer = window.setTimeout(() => setMobileRendered(false), 400);
+    return () => window.clearTimeout(timer);
+  }, [mobileOpen]);
 
   useEffect(() => {
     const warm = () => warmBrandMenuLogos(BRAND_LINKS);
@@ -1083,7 +1099,7 @@ export function Header() {
         </div>
       </div>
 
-      {mobileLayerMounted && mobileOpen && createPortal(
+      {mobileLayerMounted && (mobileOpen || mobileRendered) && createPortal(
         <HeaderMobileMenu
           panelId={mobilePanelId}
           panelRef={mobilePanelRef}
@@ -1093,6 +1109,8 @@ export function Header() {
           onToggleSection={toggleMobileSection}
           onClose={closeMobileNav}
           onNavigate={closeMobileForNavigation}
+          closing={!mobileOpen}
+          onClosed={() => setMobileRendered(false)}
           onSearch={() => {
             handoffFocusRef.current = true;
             closeMobileNav();

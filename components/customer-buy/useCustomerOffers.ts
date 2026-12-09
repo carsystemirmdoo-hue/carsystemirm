@@ -43,7 +43,12 @@ function load(): Promise<OffersPayload | null> {
     .then((s) => (s?.signedIn ? fetch("/api/kupac/ponude", { cache: "no-store", credentials: "same-origin" }) : null))
     .then((r) => (r && r.ok ? r.json() : null))
     .then((body) => (body?.signedIn ? (body as OffersPayload) : null))
-    .catch(() => null);
+    .catch(() => null)
+    .then((payload) => {
+      // Bez cena na karticama (istekla prijava, poručivanje isključeno) rezervisano mesto se oslobađa.
+      if (!payload?.ordering.enabled) document.documentElement.removeAttribute("data-kupac-cene");
+      return payload;
+    });
   return shared;
 }
 

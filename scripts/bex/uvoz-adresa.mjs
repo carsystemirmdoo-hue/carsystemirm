@@ -14,6 +14,9 @@
  *  - --po-nazivu: redovi bez PIB-a („nema") traže kupca po nazivu i mestu; upisuje se samo kad je
  *    tačno jedan kandidat (svaka reč BEX naziva je u nazivu kupca, i mesto se poklapa);
  *  - --iskljuci <fajl>: „NAZIV“ ili „NAZIV|MESTO“ (red po red) koji se ne uvoze — pogrešna uparivanja;
+ *  - --veze <fajl>: „BEX NAZIV|<id kupca>“ (red po red) — veze koje je potvrdio vlasnik; imaju prednost
+ *    nad PIB-om i nazivom. Kupac mora postojati i biti aktivan. Naziv primaoca ostaje onaj iz BEX-a;
+ *    adresa kupca iz šifarnika se ne menja;
  *  - --apply upisuje sve u jednoj transakciji, izvor 'bex_portal'.
  */
 import fs from "node:fs";
@@ -34,6 +37,17 @@ const excludeFile = args.includes("--iskljuci") ? args[args.indexOf("--iskljuci"
 const excluded = new Set(
   excludeFile ? fs.readFileSync(excludeFile, "utf8").split(/\r?\n/).map((l) => l.trim().toUpperCase()).filter(Boolean) : [],
 );
+
+/** @type {Map<string, string>} BEX naziv (velikim slovima) → id kupca */
+const links = new Map();
+if (args.includes("--veze")) {
+  for (const line of fs.readFileSync(args[args.indexOf("--veze") + 1], "utf8").split(/\r?\n/)) {
+    const [name, id] = line.split("|").map((x) => x?.trim());
+    if (!name || name.startsWith("#")) continue;
+    if (!/^[0-9a-f-]{36}$/i.test(id ?? "")) { console.error(`Neispravan red u --veze: ${line}`); process.exit(2); }
+    links.set(name.toUpperCase(), id.toLowerCase());
+  }
+}
 
 const LEGAL = new Set(["DOO", "D", "O", "STR", "SZR", "SZTR", "STZR", "PR", "TR", "OD", "ZTR", "SPTZR", "AD", "DOOEL", "SR", "TZR", "T", "R"]);
 /** Reči naziva bez pravne forme i dijakritika: „AUTO ŠVABA d.o.o." → AUTO, SVABA. */
@@ -107,7 +121,14 @@ try {
     /** @type {{ id: string, name: string } | null} */
     let c = null;
     let how = "PIB";
-    if (allowed.has(r.uparivanje)) {
+    if (links.size && !links.has(key)) { skip("nije u spisku veza"); continue; }
+    if (links.has(key)) {
+      const id = links.get(key);
+      const hit = customers.find((x) => x.id === id);
+      if (!hit) { skip("kupac iz veze ne postoji ili nije aktivan"); unmatched.push(`${r.naziv} — kupac ${id} ne postoji ili nije aktivan`); continue; }
+      c = { id: hit.id, name: hit.name };
+      how = "veza";
+    } else if (allowed.has(r.uparivanje)) {
       const hits = byPib.get(r.kupac_pib) ?? [];
       if (hits.length !== 1) { skip(hits.length ? "PIB ima više kupaca" : "PIB nije u bazi"); continue; }
       c = hits[0];
@@ -120,7 +141,11 @@ try {
       skip(`uparivanje „${r.uparivanje || "—"}"`);
       continue;
     }
-    if (withAddress.has(c.id)) { skip("kupac već ima adresu"); continue; }
+    if (withAddress.has(c.id)) {
+      skip("kupac već ima adresu");
+      if (how === "veza") unmatched.push(`${r.naziv} (${r.ulica}, ${r.mesto}) — ${c.name} već ima adresu za dostavu; ništa nije promenjeno`);
+      continue;
+    }
     if (seen.has(c.id)) { skip("isti kupac dva puta u CSV-u"); continue; }
     const { street, houseNumber } = splitStreet(r.ulica);
     const item = {
@@ -145,11 +170,11 @@ try {
   console.log(`Redova u CSV-u: ${rows.length}; za upis: ${plan.length}${apply ? "" : " (samo prikaz)"}`);
   for (const [why, n] of Object.entries(skipped)) console.log(`  preskočeno — ${why}: ${n}`);
   for (const p of plan) {
-    console.log(`  ${p.how === "naziv" ? "[po nazivu] " : ""}${p.customerName} → ${p.street}${p.houseNumber ? ` ${p.houseNumber}` : ""}, ${p.place}`);
+    console.log(`  ${p.how === "naziv" ? "[po nazivu] " : p.how === "veza" ? `[veza] ${p.recipientName} = ` : ""}${p.customerName} → ${p.street}${p.houseNumber ? ` ${p.houseNumber}` : ""}, ${p.place}`);
   }
 
   if (unmatched.length) {
-    console.log("Bez kupca (adresa se upisuje ručno na ekranu Otprema):");
+    console.log(links.size ? "Nije upisano:" : "Bez kupca (adresa se upisuje ručno na ekranu Otprema):");
     for (const u of unmatched) console.log(`  ${u}`);
   }
 

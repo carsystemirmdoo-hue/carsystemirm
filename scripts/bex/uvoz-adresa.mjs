@@ -3,7 +3,7 @@
  * Uvoz adresa za dostavu iz BEX adresara (0069). Podrazumevano SAMO PRIKAZ — ništa ne upisuje.
  *
  *   node --env-file-if-exists=.env.local scripts/bex/uvoz-adresa.mjs --csv <adresar-upareno.csv>
- *        [--ukljuci-proveriti] [--apply]
+ *        [--ukljuci-proveriti] [--po-nazivu] [--iskljuci <fajl>] [--apply]
  *
  * CSV (;) je privatan i ne ulazi u repo: kolone naziv, ulica, mesto, telefon, izvor_adrese,
  * uparivanje (sigurno | proveriti | nema), kupac_pib.
@@ -11,6 +11,9 @@
  *  - kupac se nalazi samo po PIB-u (tačno 9 cifara, tačno jedan kupac);
  *  - podrazumevano samo „sigurno"; „proveriti" tek uz --ukljuci-proveriti;
  *  - kupac koji već ima podrazumevanu adresu se preskače (ručna adresa se ne gazi);
+ *  - --po-nazivu: redovi bez PIB-a („nema") traže kupca po nazivu i mestu; upisuje se samo kad je
+ *    tačno jedan kandidat (svaka reč BEX naziva je u nazivu kupca, i mesto se poklapa);
+ *  - --iskljuci <fajl>: „NAZIV“ ili „NAZIV|MESTO“ (red po red) koji se ne uvoze — pogrešna uparivanja;
  *  - --apply upisuje sve u jednoj transakciji, izvor 'bex_portal'.
  */
 import fs from "node:fs";
@@ -26,6 +29,23 @@ if (!args.includes("--csv") || !csvPath) {
 }
 const apply = flag("--apply");
 const allowed = new Set(flag("--ukljuci-proveriti") ? ["sigurno", "proveriti"] : ["sigurno"]);
+const byName = flag("--po-nazivu");
+const excludeFile = args.includes("--iskljuci") ? args[args.indexOf("--iskljuci") + 1] : null;
+const excluded = new Set(
+  excludeFile ? fs.readFileSync(excludeFile, "utf8").split(/\r?\n/).map((l) => l.trim().toUpperCase()).filter(Boolean) : [],
+);
+
+const LEGAL = new Set(["DOO", "D", "O", "STR", "SZR", "SZTR", "STZR", "PR", "TR", "OD", "ZTR", "SPTZR", "AD", "DOOEL", "SR", "TZR", "T", "R"]);
+/** Reči naziva bez pravne forme i dijakritika: „AUTO ŠVABA d.o.o." → AUTO, SVABA. */
+function words(/** @type {string | null | undefined} */ s) {
+  const plain = String(s ?? "")
+    .toUpperCase()
+    .replace(/Đ/g, "DJ")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Z0-9]+/g, " ");
+  return plain.split(" ").filter((w) => w && !LEGAL.has(w));
+}
 const url = process.env.DATABASE_URL;
 if (!url) {
   console.error("DATABASE_URL nije postavljen.");
@@ -49,7 +69,19 @@ const sql = postgres(url, { max: 1, onnotice: () => {} });
 try {
   const [{ ok }] = await sql`SELECT to_regclass('customer_delivery_addresses') IS NOT NULL AS ok`;
   if (!ok) throw new Error("Tabela customer_delivery_addresses ne postoji — prvo migracija 0069.");
-  const customers = await sql`SELECT id, pib, name FROM customers`;
+  const customers = await sql`SELECT id, pib, name, city FROM customers WHERE active`;
+  const customerWords = customers.map((c) => ({ id: c.id, name: c.name, words: new Set(words(c.name)), city: new Set(words(c.city)) }));
+  /** Jedinstven kupac po nazivu i mestu, ili razlog zašto nije. */
+  const matchByName = (/** @type {Record<string, string>} */ r) => {
+    const w = words(r.naziv).filter((x) => x.length >= 2);
+    if (!w.length || !w.some((x) => x.length >= 3)) return { hit: null, why: "naziv bez reči za poređenje" };
+    const place = words(r.mesto);
+    const cands = customerWords.filter(
+      (c) => w.every((x) => c.words.has(x)) && place.some((p) => p.length >= 3 && (c.city.has(p) || c.words.has(p))),
+    );
+    if (cands.length === 1) return { hit: { id: cands[0].id, name: cands[0].name }, why: "" };
+    return { hit: null, why: cands.length ? `više kandidata po nazivu (${cands.map((c) => c.name).join(" / ")})` : "nema kupca po nazivu i mestu" };
+  };
   /** @type {Map<string, {id: string, name: string}[]>} */
   const byPib = new Map();
   for (const c of customers) {
@@ -64,18 +96,35 @@ try {
   /** @type {Record<string, number>} */
   const skipped = {};
   const skip = (/** @type {string} */ why) => (skipped[why] = (skipped[why] ?? 0) + 1);
-  /** @type {{customerId: string, customerName: string, recipientName: string, place: string, street: string, houseNumber: string, phone: string, note: string}[]} */
+  /** @type {{how: string, customerId: string, customerName: string, recipientName: string, place: string, street: string, houseNumber: string, phone: string, note: string}[]} */
   const plan = [];
   const seen = new Set();
+  /** @type {string[]} */
+  const unmatched = [];
   for (const r of rows) {
-    if (!allowed.has(r.uparivanje)) { skip(`uparivanje „${r.uparivanje || "—"}"`); continue; }
-    const hits = byPib.get(r.kupac_pib) ?? [];
-    if (hits.length !== 1) { skip(hits.length ? "PIB ima više kupaca" : "PIB nije u bazi"); continue; }
-    const c = hits[0];
+    const key = r.naziv.trim().toUpperCase();
+    if (excluded.has(key) || excluded.has(`${key}|${r.mesto.trim().toUpperCase()}`)) { skip("isključeno (pogrešno uparivanje)"); continue; }
+    /** @type {{ id: string, name: string } | null} */
+    let c = null;
+    let how = "PIB";
+    if (allowed.has(r.uparivanje)) {
+      const hits = byPib.get(r.kupac_pib) ?? [];
+      if (hits.length !== 1) { skip(hits.length ? "PIB ima više kupaca" : "PIB nije u bazi"); continue; }
+      c = hits[0];
+    } else if (byName && r.uparivanje === "nema") {
+      const m = matchByName(r);
+      if (!m.hit) { skip(m.why.startsWith("više") ? "više kandidata po nazivu" : m.why); unmatched.push(`${r.naziv} (${r.mesto}) — ${m.why}`); continue; }
+      c = m.hit;
+      how = "naziv";
+    } else {
+      skip(`uparivanje „${r.uparivanje || "—"}"`);
+      continue;
+    }
     if (withAddress.has(c.id)) { skip("kupac već ima adresu"); continue; }
     if (seen.has(c.id)) { skip("isti kupac dva puta u CSV-u"); continue; }
     const { street, houseNumber } = splitStreet(r.ulica);
     const item = {
+      how,
       customerId: c.id,
       customerName: c.name,
       recipientName: clip(r.naziv, 50),
@@ -96,7 +145,12 @@ try {
   console.log(`Redova u CSV-u: ${rows.length}; za upis: ${plan.length}${apply ? "" : " (samo prikaz)"}`);
   for (const [why, n] of Object.entries(skipped)) console.log(`  preskočeno — ${why}: ${n}`);
   for (const p of plan) {
-    console.log(`  ${p.customerName} → ${p.street}${p.houseNumber ? ` ${p.houseNumber}` : ""}, ${p.place}`);
+    console.log(`  ${p.how === "naziv" ? "[po nazivu] " : ""}${p.customerName} → ${p.street}${p.houseNumber ? ` ${p.houseNumber}` : ""}, ${p.place}`);
+  }
+
+  if (unmatched.length) {
+    console.log("Bez kupca (adresa se upisuje ručno na ekranu Otprema):");
+    for (const u of unmatched) console.log(`  ${u}`);
   }
 
   if (apply && plan.length) {

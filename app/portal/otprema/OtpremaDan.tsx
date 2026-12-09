@@ -76,9 +76,9 @@ export function AddShipment({ date }: { date: string }) {
   return (
     <div style={{ display: "grid", gap: "0.5rem" }}>
       <form action={action} className="portal-inline-form" style={{ gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
-        <strong>Dodaj pošiljku</strong>
+        <strong>Dodajte pošiljku</strong>
         <input name="trazi" defaultValue={state.query} placeholder="Naziv kupca, mesto ili PIB" aria-label="Pretraga kupca" minLength={2} required style={{ minWidth: "16rem" }} />
-        <button type="submit" className="portal-button" disabled={pending}>{pending ? "Tražim…" : "Traži"}</button>
+        <button type="submit" className="portal-button" disabled={pending}>{pending ? "Tražim…" : "Tražite"}</button>
         <small className="portal-muted">za kupca čija otpremnica još nije stigla u portal</small>
       </form>
       {state.error ? <span className="portal-error">{state.error}</span> : null}
@@ -87,7 +87,7 @@ export function AddShipment({ date }: { date: string }) {
           {state.results.map((r) => (
             <li key={r.id} style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
               <Link className="portal-button" data-variant="ghost" href={`/portal/otprema?datum=${date}&dodaj=${r.id}`} scroll={false}>
-                Dodaj
+                Dodajte
               </Link>
               <span>
                 <strong>{r.name}</strong>
@@ -112,7 +112,7 @@ function LinkForm({ c, targets }: { c: DayCustomer; targets: DayCustomer["linkab
     `${t.bexShipmentId ? `BEX ${t.bexShipmentId}` : "spremna pošiljka"} · ${t.shipDate.slice(8, 10)}.${t.shipDate.slice(5, 7)}.`;
   return (
     <form action={action} className="portal-inline-form" style={{ flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
-      <span>Poveži otpremnicu sa pošiljkom:</span>
+      <span>Povežite otpremnicu sa pošiljkom:</span>
       {free.map((i) => (
         <label key={i.id} style={{ display: "inline-flex", gap: "0.3rem", alignItems: "center" }}>
           <input type="checkbox" name="otpremnica" value={i.id} defaultChecked />
@@ -129,7 +129,7 @@ function LinkForm({ c, targets }: { c: DayCustomer; targets: DayCustomer["linkab
           {targets.map((t) => <option key={t.id} value={t.id}>{label(t)}</option>)}
         </select>
       )}
-      <button type="submit" className="portal-button" disabled={pending}>{pending ? "Povezujem…" : "Poveži"}</button>
+      <button type="submit" className="portal-button" disabled={pending}>{pending ? "Povezujem…" : "Povežite"}</button>
       <Msg state={state} />
     </form>
   );

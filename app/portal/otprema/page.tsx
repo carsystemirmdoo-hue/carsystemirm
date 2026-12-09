@@ -89,7 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <Panel>
               <p className="portal-panel-body">
                 Za {dmy(date)} nema otpremnica u portalu. Otpremnice stižu sa kancelarijskog računara preko konektora, često
-                tek sledećeg dana — pošiljku zato možete dodati preko „Dodaj pošiljku“, a otpremnica se poveže kad stigne.
+                tek sledećeg dana — pošiljku zato možete dodati preko „Dodajte pošiljku“, a otpremnica se poveže kad stigne.
               </p>
             </Panel>
           )}

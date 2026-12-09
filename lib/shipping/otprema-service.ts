@@ -84,7 +84,7 @@ export type DayCustomer = {
   shipments: ShipmentView[];
   /** Pošiljke kupca (ovaj dan do +3 dana) sa kojima se otpremnica ovog dana može povezati naknadno. */
   linkable: { id: string; shipDate: string; status: string; bexShipmentId: number | null }[];
-  /** Kupac je ručno dodat na dan („Dodaj pošiljku"), bez otpremnice. */
+  /** Kupac je ručno dodat na dan („Dodajte pošiljku“), bez otpremnice. */
   added: boolean;
 };
 
@@ -352,7 +352,7 @@ export async function saveShipmentDraft(
   });
 }
 
-/** Kupci za „Dodaj pošiljku": pretraga po nazivu, gradu ili PIB-u. */
+/** Kupci za „Dodajte pošiljku“: pretraga po nazivu, gradu ili PIB-u. */
 export async function searchShipmentCustomers(user: PortalUser, query: string) {
   requireShipper(user);
   const q = query.trim().replace(/\s+/g, " ").slice(0, 60);

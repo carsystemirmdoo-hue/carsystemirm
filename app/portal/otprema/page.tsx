@@ -4,7 +4,7 @@ import { requireCapability } from "@/lib/authz/session";
 import { can } from "@/lib/authz/permissions.mjs";
 import { bexStatus, loadOtpremaDay } from "@/lib/shipping/otprema-service";
 import { belgradeToday, isIsoDate } from "@/lib/shipping/otpremaRules.mjs";
-import { AnnouncePanel, CustomerRow } from "./OtpremaDan";
+import { AddShipment, AnnouncePanel, CustomerRow } from "./OtpremaDan";
 
 export const metadata = { title: "Otprema" };
 export const dynamic = "force-dynamic";
@@ -26,9 +26,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const params = await searchParams;
   const today = belgradeToday();
   const date = params.datum && isIsoDate(params.datum) ? params.datum : today;
-  const day = await loadOtpremaDay(date);
+  const canShipNow = can(user, "shipments:create");
+  const day = await loadOtpremaDay(date, canShipNow ? params.dodaj : null);
   const bex = bexStatus();
-  const canShip = can(user, "shipments:create");
+  const canShip = canShipNow;
   const bexNote =
     bex.state === "ready"
       ? null
@@ -72,6 +73,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             </Panel>
           ) : null}
 
+          {canShip ? (
+            <Panel>
+              <AddShipment date={date} />
+            </Panel>
+          ) : null}
+
           {day.customers.length ? (
             <div style={{ display: "grid", gap: "0.6rem" }}>
               {day.customers.map((c) => (
@@ -81,8 +88,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           ) : (
             <Panel>
               <p className="portal-panel-body">
-                Za {dmy(date)} nema otpremnica u portalu. Otpremnice stižu sa kancelarijskog računara preko konektora — ako je
-                račun izdat, a ovde ga nema, sačekajte sledeće slanje konektora.
+                Za {dmy(date)} nema otpremnica u portalu. Otpremnice stižu sa kancelarijskog računara preko konektora, često
+                tek sledećeg dana — pošiljku zato možete dodati preko „Dodaj pošiljku“, a otpremnica se poveže kad stigne.
               </p>
             </Panel>
           )}

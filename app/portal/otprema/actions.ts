@@ -5,11 +5,13 @@ import { requireCapability } from "@/lib/authz/session";
 import {
   announceShipments,
   cancelShipment,
+  linkInvoicesToShipment,
   OtpremaError,
   refreshShipmentStatuses,
   resolveUnknownShipment,
   saveDeliveryAddress,
   saveShipmentDraft,
+  searchShipmentCustomers,
 } from "@/lib/shipping/otprema-service";
 import { parseKg, parsePackages } from "@/lib/shipping/otpremaRules.mjs";
 
@@ -95,5 +97,31 @@ export async function refreshStatusesAction(): Promise<OtpremaState> {
     const r = await refreshShipmentStatuses(user);
     if (!r.checked) return "Nema pošiljaka za proveru.";
     return `Provereno ${r.checked}, osveženo ${r.updated}${r.failed ? `, bez odgovora ${r.failed}` : ""}.`;
+  });
+}
+
+export type CustomerSearchState = {
+  query: string;
+  results: { id: string; name: string; city: string | null; pib: string | null; hasAddress: boolean }[];
+  error: string | null;
+};
+
+export async function searchCustomersAction(_prev: CustomerSearchState, form: FormData): Promise<CustomerSearchState> {
+  const user = await requireCapability("shipments:create", PATH);
+  const query = str(form, "trazi");
+  try {
+    const results = await searchShipmentCustomers(user, query);
+    return { query, results, error: query.trim().length < 2 ? "Upišite bar dva slova." : results.length ? null : "Nema kupca sa tim nazivom." };
+  } catch (e) {
+    if (e instanceof OtpremaError) return { query, results: [], error: e.message };
+    throw e;
+  }
+}
+
+export async function linkInvoicesAction(_prev: OtpremaState, form: FormData): Promise<OtpremaState> {
+  const user = await requireCapability("shipments:create", PATH);
+  return run(async () => {
+    const r = await linkInvoicesToShipment(user, { shipmentId: str(form, "posiljka"), invoiceIds: form.getAll("otpremnica").map(String) });
+    return r.linked === 1 ? "Otpremnica povezana sa pošiljkom." : `Povezano otpremnica: ${r.linked}.`;
   });
 }

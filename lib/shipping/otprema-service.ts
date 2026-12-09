@@ -82,6 +82,10 @@ export type DayCustomer = {
   address: DeliveryAddress | null;
   addressProblems: string[];
   shipments: ShipmentView[];
+  /** Pošiljke kupca (ovaj dan do +3 dana) sa kojima se otpremnica ovog dana može povezati naknadno. */
+  linkable: { id: string; shipDate: string; status: string; bexShipmentId: number | null }[];
+  /** Kupac je ručno dodat na dan („Dodaj pošiljku"), bez otpremnice. */
+  added: boolean;
 };
 
 export type OtpremaDay = {
@@ -91,7 +95,7 @@ export type OtpremaDay = {
   totals: { drafts: number; announced: number; unknown: number; failed: number; packages: number; weightKg: number };
 };
 
-export async function loadOtpremaDay(date: string): Promise<OtpremaDay> {
+export async function loadOtpremaDay(date: string, addCustomerId?: string | null): Promise<OtpremaDay> {
   if (!isIsoDate(date)) throw new OtpremaError("Neispravan datum.");
   const db = getDb();
   const empty = { drafts: 0, announced: 0, unknown: 0, failed: 0, packages: 0, weightKg: 0 };
@@ -123,7 +127,14 @@ export async function loadOtpremaDay(date: string): Promise<OtpremaDay> {
         OR s.id IN (SELECT l.shipment_id FROM bex_shipment_invoices l JOIN invoices i ON i.id = l.invoice_id WHERE i.issued_on = ${date}::date)
      ORDER BY s.created_at`))];
 
-  const customerIds = [...new Set([...invoices.map((i) => i.customer_id), ...shipments.map((s) => s.customer_id)])];
+  const extra =
+    addCustomerId && UUID.test(addCustomerId)
+      ? [...(await db.execute<{ id: string; name: string; city: string | null }>(sql`
+          SELECT id, name, city FROM customers WHERE id = ${addCustomerId}::uuid`))][0] ?? null
+      : null;
+  const customerIds = [
+    ...new Set([...invoices.map((i) => i.customer_id), ...shipments.map((s) => s.customer_id), ...(extra ? [extra.id] : [])]),
+  ];
   const addresses = customerIds.length
     ? [...(await db.execute<{
         id: string; customer_id: string; recipient_name: string; place: string; street: string; house_number: string;
@@ -143,7 +154,10 @@ export async function loadOtpremaDay(date: string): Promise<OtpremaDay> {
       const address: DeliveryAddress | null = a
         ? { id: a.id, recipientName: a.recipient_name, place: a.place, street: a.street, houseNumber: a.house_number, phone: a.phone, contactPerson: a.contact_person, source: a.source }
         : null;
-      c = { customerId: id, customerName: name, customerCity: city, invoices: [], address, addressProblems: addressProblems(address), shipments: [] };
+      c = {
+        customerId: id, customerName: name, customerCity: city, invoices: [], address, addressProblems: addressProblems(address),
+        shipments: [], linkable: [], added: false,
+      };
       byCustomer.set(id, c);
     }
     return c;
@@ -151,6 +165,24 @@ export async function loadOtpremaDay(date: string): Promise<OtpremaDay> {
   for (const i of invoices) {
     ensure(i.customer_id, i.customer_name, i.city).invoices.push({ id: i.id, number: i.number, total: Number(i.total), shipmentId: i.shipment_id });
   }
+  if (extra) ensure(extra.id, extra.name, extra.city).added = true;
+
+  // Otpremnica često stigne posle najave (konektor šalje kasnije): ponudi pošiljke tog kupca od ovog dana do +3 dana.
+  const freeCustomers = [...new Set(invoices.filter((i) => !i.shipment_id).map((i) => i.customer_id))];
+  if (freeCustomers.length) {
+    const rows = [...(await db.execute<{ id: string; customer_id: string; ship_date: string; status: string; bex_shipment_id: string | null }>(sql`
+      SELECT id, customer_id, ship_date::text, status, bex_shipment_id::text FROM bex_shipments
+       WHERE status IN ('nacrt', 'greska', 'najavljeno')
+         AND ship_date BETWEEN ${date}::date AND ${date}::date + 3
+         AND customer_id IN (${sql.join(freeCustomers.map((id) => sql`${id}::uuid`), sql`, `)})
+       ORDER BY ship_date, created_at`))];
+    for (const r of rows) {
+      byCustomer.get(r.customer_id)?.linkable.push({
+        id: r.id, shipDate: r.ship_date, status: r.status, bexShipmentId: r.bex_shipment_id === null ? null : Number(r.bex_shipment_id),
+      });
+    }
+  }
+
   const totals = { ...empty };
   for (const s of shipments) {
     const view: ShipmentView = {
@@ -317,6 +349,64 @@ export async function saveShipmentDraft(
       tx as never,
     );
     return { id };
+  });
+}
+
+/** Kupci za „Dodaj pošiljku": pretraga po nazivu, gradu ili PIB-u. */
+export async function searchShipmentCustomers(user: PortalUser, query: string) {
+  requireShipper(user);
+  const q = query.trim().replace(/\s+/g, " ").slice(0, 60);
+  if (q.length < 2) return [];
+  const like = `%${q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+  const db = getDb();
+  const ready = await hasTables(db);
+  const rows = [...(await db.execute<{ id: string; name: string; city: string | null; pib: string | null; has_address: boolean }>(sql`
+    SELECT c.id, c.name, c.city, c.pib,
+           ${ready ? sql`EXISTS (SELECT 1 FROM customer_delivery_addresses a WHERE a.customer_id = c.id AND a.is_default)` : sql`false`} AS has_address
+      FROM customers c
+     WHERE c.active AND (c.name ILIKE ${like} OR c.city ILIKE ${like} OR c.pib = ${q})
+     ORDER BY (c.name ILIKE ${`${q}%`}) DESC, c.name
+     LIMIT 15`))];
+  return rows.map((r) => ({ id: r.id, name: r.name, city: r.city, pib: r.pib, hasAddress: Boolean(r.has_address) }));
+}
+
+/**
+ * Naknadno povezivanje otpremnica sa već postojećom pošiljkom (i najavljenom): menja se samo veza
+ * u našoj bazi, BEX se ne zove. Otpremnica može biti u najviše jednoj pošiljci.
+ */
+export async function linkInvoicesToShipment(user: PortalUser, input: { shipmentId: string; invoiceIds: string[] }) {
+  requireShipper(user);
+  if (!UUID.test(input.shipmentId)) throw new OtpremaError("Neispravna pošiljka.");
+  const invoiceIds = [...new Set(input.invoiceIds.filter((id) => UUID.test(id)))].slice(0, 50);
+  if (!invoiceIds.length) throw new OtpremaError("Izaberite otpremnicu.");
+  return getDb().transaction(async (tx) => {
+    const [s] = [...(await tx.execute<{ customer_id: string; status: string; name: string; ship_date: string }>(sql`
+      SELECT s.customer_id, s.status, c.name, s.ship_date::text FROM bex_shipments s JOIN customers c ON c.id = s.customer_id
+       WHERE s.id = ${input.shipmentId}::uuid FOR UPDATE OF s`))];
+    if (!s) throw new OtpremaError("Pošiljka ne postoji.");
+    if (s.status === "otkazano") throw new OtpremaError("Pošiljka je otkazana.");
+    const own = [...(await tx.execute<{ id: string; number: string }>(sql`
+      SELECT id, number FROM invoices WHERE customer_id = ${s.customer_id}::uuid AND document_kind = 'faktura'
+         AND id IN (${sql.join(invoiceIds.map((id) => sql`${id}::uuid`), sql`, `)})`))];
+    if (own.length !== invoiceIds.length) throw new OtpremaError("Izabrana otpremnica ne pripada kupcu ove pošiljke.");
+    for (const invoiceId of invoiceIds) {
+      const taken = [...(await tx.execute<{ shipment_id: string }>(sql`
+        INSERT INTO bex_shipment_invoices (shipment_id, invoice_id) VALUES (${input.shipmentId}::uuid, ${invoiceId}::uuid)
+        ON CONFLICT (invoice_id) DO NOTHING RETURNING shipment_id`))];
+      if (!taken.length) throw new OtpremaError("Jedna od otpremnica je već u drugoj pošiljci.");
+    }
+    await recordAudit(
+      {
+        actor: actor(user),
+        action: AUDIT_ACTIONS.shipmentInvoicesLinked,
+        entityType: "Pošiljka",
+        entityId: input.shipmentId,
+        entityLabel: `${s.name} · ${s.ship_date}`,
+        after: { otpremnice: own.map((i) => i.number) },
+      },
+      tx as never,
+    );
+    return { linked: own.length };
   });
 }
 

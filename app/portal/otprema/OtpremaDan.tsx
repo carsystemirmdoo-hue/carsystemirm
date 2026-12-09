@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Badge, type Tone } from "@/components/portal/PortalPrimitives";
 import type { DayCustomer, ShipmentView } from "@/lib/shipping/otprema-service";
@@ -7,10 +8,13 @@ import { categoryLabel, SHIPMENT_STATUS } from "@/lib/shipping/otpremaRules.mjs"
 import {
   announceAction,
   cancelAction,
+  linkInvoicesAction,
   refreshStatusesAction,
   resolveUnknownAction,
   saveAddressAction,
   saveDraftAction,
+  searchCustomersAction,
+  type CustomerSearchState,
   type OtpremaState,
 } from "./actions";
 
@@ -56,6 +60,78 @@ export function AnnouncePanel({ date, drafts, bexReady, bexNote }: { date: strin
       <Msg state={state} />
       <Msg state={refresh} />
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ dodaj pošiljku bez otpremnice */
+
+const SEARCH_INIT: CustomerSearchState = { query: "", results: [], error: null };
+
+/**
+ * Roba često ide istog dana kad je račun izdat, a otpremnica u portal stiže tek sa konektorom.
+ * Zato se pošiljka može napraviti za bilo kog kupca; otpremnica se poveže kad stigne.
+ */
+export function AddShipment({ date }: { date: string }) {
+  const [state, action, pending] = useActionState(searchCustomersAction, SEARCH_INIT);
+  return (
+    <div style={{ display: "grid", gap: "0.5rem" }}>
+      <form action={action} className="portal-inline-form" style={{ gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+        <strong>Dodaj pošiljku</strong>
+        <input name="trazi" defaultValue={state.query} placeholder="Naziv kupca, mesto ili PIB" aria-label="Pretraga kupca" minLength={2} required style={{ minWidth: "16rem" }} />
+        <button type="submit" className="portal-button" disabled={pending}>{pending ? "Tražim…" : "Traži"}</button>
+        <small className="portal-muted">za kupca čija otpremnica još nije stigla u portal</small>
+      </form>
+      {state.error ? <span className="portal-error">{state.error}</span> : null}
+      {state.results.length ? (
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "0.3rem" }}>
+          {state.results.map((r) => (
+            <li key={r.id} style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
+              <Link className="portal-button" data-variant="ghost" href={`/portal/otprema?datum=${date}&dodaj=${r.id}`} scroll={false}>
+                Dodaj
+              </Link>
+              <span>
+                <strong>{r.name}</strong>
+                {r.city ? <span className="portal-muted"> · {r.city}</span> : null}
+                {r.pib ? <span className="portal-muted"> · PIB {r.pib}</span> : null}
+                {r.hasAddress ? null : <span className="portal-error"> · nema adresu za dostavu</span>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ naknadno povezivanje otpremnice */
+
+function LinkForm({ c, targets }: { c: DayCustomer; targets: DayCustomer["linkable"] }) {
+  const [state, action, pending] = useActionState(linkInvoicesAction, INIT);
+  const free = c.invoices.filter((i) => !i.shipmentId);
+  const label = (t: DayCustomer["linkable"][number]) =>
+    `${t.bexShipmentId ? `BEX ${t.bexShipmentId}` : "spremna pošiljka"} · ${t.shipDate.slice(8, 10)}.${t.shipDate.slice(5, 7)}.`;
+  return (
+    <form action={action} className="portal-inline-form" style={{ flexWrap: "wrap", gap: "0.5rem", alignItems: "center" }}>
+      <span>Poveži otpremnicu sa pošiljkom:</span>
+      {free.map((i) => (
+        <label key={i.id} style={{ display: "inline-flex", gap: "0.3rem", alignItems: "center" }}>
+          <input type="checkbox" name="otpremnica" value={i.id} defaultChecked />
+          {i.number} <small>({money.format(i.total)})</small>
+        </label>
+      ))}
+      {targets.length === 1 ? (
+        <>
+          <input type="hidden" name="posiljka" value={targets[0].id} />
+          <span className="portal-muted">{label(targets[0])}</span>
+        </>
+      ) : (
+        <select name="posiljka" aria-label="Pošiljka">
+          {targets.map((t) => <option key={t.id} value={t.id}>{label(t)}</option>)}
+        </select>
+      )}
+      <button type="submit" className="portal-button" disabled={pending}>{pending ? "Povezujem…" : "Poveži"}</button>
+      <Msg state={state} />
+    </form>
   );
 }
 
@@ -156,6 +232,12 @@ export function CustomerRow({ c, date, canShip }: { c: DayCustomer; date: string
   const locked = live.filter((s) => s.status !== "nacrt" && s.status !== "greska");
   const freeInvoices = c.invoices.filter((i) => !i.shipmentId || i.shipmentId === editable?.id);
   const needsAddress = c.addressProblems.length > 0;
+  const [separate, setSeparate] = useState(false);
+  const linkTargets = c.linkable.filter((t) => t.id !== editable?.id);
+  const hasFree = c.invoices.some((i) => !i.shipmentId);
+  const showLink = canShip && hasFree && linkTargets.length > 0;
+  const showDraft =
+    canShip && !needsAddress && (Boolean(editable) || (c.added && !live.length) || (freeInvoices.length > 0 && (!showLink || separate)));
   return (
     <article className="portal-panel" style={{ padding: "0.9rem 1rem", display: "grid", gap: "0.6rem" }}>
       <header style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem", alignItems: "baseline", justifyContent: "space-between" }}>
@@ -188,7 +270,15 @@ export function CustomerRow({ c, date, canShip }: { c: DayCustomer; date: string
       {locked.map((s) => <ShipmentLine key={s.id} s={s} canShip={canShip} />)}
       {editable ? <ShipmentLine s={editable} canShip={canShip} /> : null}
       {!canShip && needsAddress ? <p className="portal-error" style={{ margin: 0 }}>{c.addressProblems.join(" ")}</p> : null}
-      {canShip && !needsAddress && (editable || freeInvoices.length) ? <DraftForm c={c} date={date} current={editable} /> : null}
+      {showLink ? <LinkForm c={c} targets={linkTargets} /> : null}
+      {showLink && !editable && !separate && !needsAddress ? (
+        <div>
+          <button type="button" className="portal-button" data-variant="ghost" onClick={() => setSeparate(true)}>
+            + posebna pošiljka za ovu otpremnicu
+          </button>
+        </div>
+      ) : null}
+      {showDraft ? <DraftForm c={c} date={date} current={editable} /> : null}
     </article>
   );
 }

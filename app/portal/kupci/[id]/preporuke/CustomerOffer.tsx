@@ -131,7 +131,7 @@ export function CustomerOffer({
       }
       dialog.current?.close();
       setSel((s) => { const n = new Set(s); n.delete(r.articleCode); return n; });
-      setMsg({ ok: true, text: `${r.articleName} je skinut iz preporuka. Vidi se u delu „Ne kupuje više“.` });
+      setMsg({ ok: true, text: `${r.articleName} je skinut iz preporuka. Nalazi se u delu „Ne kupuje više“.` });
       router.refresh();
     });
   };
@@ -187,7 +187,7 @@ export function CustomerOffer({
             <button type="button" className={view === "ponuda" && !tile ? styles.on : undefined} aria-pressed={view === "ponuda" && !tile} onClick={() => { setView("ponuda"); setTile(null); }}>Za ponudu</button>
             <button type="button" className={view === "svi" && !tile ? styles.on : undefined} aria-pressed={view === "svi" && !tile} onClick={() => { setView("svi"); setTile(null); }}>Svi artikli</button>
           </div>
-          <button type="button" className={styles.button} onClick={() => setSel(new Set([...sel, ...visible.map((r) => r.articleCode)]))} disabled={!visible.length}>Označi sve prikazane</button>
+          <button type="button" className={styles.button} onClick={() => setSel(new Set([...sel, ...visible.map((r) => r.articleCode)]))} disabled={!visible.length}>Označite sve prikazane</button>
         </div>
 
         <div className={styles.tablewrap}>
@@ -316,10 +316,10 @@ export function CustomerOffer({
             Označeno: <b>{chosen.length}</b> · vrednost po poslednjim količinama i današnjim cenama <b>{cents(sum)}</b> RSD bez PDV-a
           </span>
           <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" className={`${styles.button} ${styles.clear}`} onClick={() => setSel(new Set())} disabled={!chosen.length}>Poništi izbor</button>
+            <button type="button" className={`${styles.button} ${styles.clear}`} onClick={() => setSel(new Set())} disabled={!chosen.length}>Poništite izbor</button>
             {canOrder ? (
               <button type="button" className={`${styles.button} ${styles.dark}`} onClick={() => setOrdering(true)} disabled={!chosen.some((r) => r.articleId)}>
-                Pošalji zahtev za kupca
+                Pošaljite zahtev za kupca
               </button>
             ) : null}
             {chosen.length ? (
@@ -352,7 +352,7 @@ export function CustomerOffer({
                   </td>
                   <td>{r.dismissal!.by}<span className={styles.sub}>{dmy(r.dismissal!.at)}</span></td>
                   <td>{dmy(r.rec.lastPurchaseOn)}</td>
-                  <td>{canEdit ? <button type="button" className={styles.link} onClick={() => restore(r)} disabled={pending}>Vrati u preporuke</button> : null}</td>
+                  <td>{canEdit ? <button type="button" className={styles.link} onClick={() => restore(r)} disabled={pending}>Vratite u preporuke</button> : null}</td>
                 </tr>
               ))}
               {gone.length === 0 ? <tr><td colSpan={5} className={styles.empty}>Nema. „Ne uzima više“ je u poslednjoj koloni tabele iznad.</td></tr> : null}
@@ -399,7 +399,7 @@ export function CustomerOffer({
           </label>
           {msg && !msg.ok ? <p className={`${styles.msg} ${styles.err}`} role="alert">{msg.text}</p> : null}
           <div className={styles.actions}>
-            <button type="button" className={styles.button} onClick={() => dialog.current?.close()}>Odustani</button>
+            <button type="button" className={styles.button} onClick={() => dialog.current?.close()}>Odustanite</button>
             <button type="submit" className={`${styles.button} ${styles.dark}`} disabled={pending}>{pending ? "Čuvam…" : "Skini iz preporuka"}</button>
           </div>
         </form>

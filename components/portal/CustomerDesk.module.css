@@ -111,7 +111,8 @@
 .btn.dark { background: var(--p-graphite); border-color: var(--p-graphite); color: #fff; }
 
 .box .link,
-.row .link {
+.row .link,
+.dlg .link {
   align-self: flex-start;
   padding: 2px 0;
   border: 0;
@@ -201,3 +202,24 @@
   .choices { grid-template-columns: 1fr 1fr; }
   .dlg { padding: 16px; }
 }
+
+/* Više e-adresa i telefona kupca (2026-12-08). */
+.mails { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
+.mail { color: var(--p-ink); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.mail:focus-visible { outline: 3px solid var(--p-ink); outline-offset: 2px; }
+.contactLinks { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; }
+.multi { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.multi legend { padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+.multiRow { display: flex; gap: 8px; align-items: center; }
+.multiRow input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--p-line-strong);
+  border-radius: 6px;
+  background: var(--p-surface);
+  color: var(--p-ink);
+}
+.multi > .link { justify-self: start; }

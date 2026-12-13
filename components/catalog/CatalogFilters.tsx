@@ -6,6 +6,7 @@ import type {
 } from "@/lib/carsystem-data";
 import { SearchableCombobox } from "@/components/ui/SearchableCombobox";
 import styles from "./CatalogPage.styles";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 export function CatalogFilters({
   activeModuleLabel,
@@ -103,7 +104,7 @@ export function CatalogFilters({
           <h2>Filteri</h2>
           {hasActiveFilters ? (
             <button className={styles.clearButton} type="button" data-cursor="button" onClick={clearAndRestoreFocus}>
-              <span aria-hidden="true">×</span>
+              <span aria-hidden="true"><CloseIcon /></span>
               Resetujte
             </button>
           ) : null}
@@ -128,7 +129,7 @@ export function CatalogFilters({
               data-motion-surface
               onClick={onMobileClose}
             >
-              <span aria-hidden="true">×</span>
+              <span aria-hidden="true"><CloseIcon /></span>
             </button>
           </div>
         </div>

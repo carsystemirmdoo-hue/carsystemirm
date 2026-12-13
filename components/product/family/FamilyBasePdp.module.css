@@ -222,7 +222,7 @@
   position: absolute; top: 0.5rem; right: 0.5rem; display: grid;
   width: 2.25rem; height: 2.25rem; place-items: center; border-radius: 8px;
   border: 1px solid var(--fam-border); background: var(--fam-surface-strong);
-  color: var(--fam-muted); cursor: pointer; transition: all 140ms ease;
+  color: var(--fam-muted); cursor: pointer; transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 .pickButton:hover { border-color: var(--fam-accent); color: var(--fam-accent-text); }
 .pickButton[data-picked] {

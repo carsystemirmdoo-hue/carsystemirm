@@ -27,6 +27,7 @@ import {
   uIso,
   uPrikaz,
 } from "@/lib/dates/dmy.mjs";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 type Ymd = { g: number; m: number; d: number };
 
@@ -235,7 +236,7 @@ export function DateField({
             aria-label={`Obrišite: ${label}`}
             title="Obrišite"
           >
-            ×
+            <CloseIcon />
           </button>
         ) : null}
         <button

@@ -79,6 +79,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             ? "Neplaćene i delimično plaćene fakture iz tabele kancelarije, po kupcu. Faktura koje nema u tabeli je plaćena."
             : "Neplaćene i delimično plaćene fakture Vaših kupaca. Kliknite na kupca da vidite fakture."
         }
+        actions={<Link href="/portal/dugovanja/starost" className="portal-button">Dug po starosti</Link>}
         meta={snap ? <span>Stanje iz tabele: provereno {stamp(snap.checkedAt)}{snap.source === "upload" ? ` (otpremljen fajl ${snap.sourceRef})` : ""}</span> : undefined}
       />
 
@@ -96,7 +97,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                   <li>Adresu tabele i ključ servisnog naloga upisuje vlasnik u podešavanja servera (Vercel).</li>
                   <li>Prvi red tabele treba da ima nazive kolona, npr. <i>Kupac, PIB, Broj fakture, Datum, Valuta, Iznos, Uplaćeno, Ostatak</i>.</li>
                 </ol>
-                {canUpload ? <p>Do tada tabelu možete otpremiti kao XLSX ili CSV (Google tabela: Datoteka → Preuzmi).</p> : null}
+                {canUpload ? <p>Do tada tabelu možete otpremiti kao XLSX ili CSV (u Google tabeli: meni Datoteka, stavka Preuzmi).</p> : null}
               </>
             ) : (
               <p>Kada kancelarija poveže svoju tabelu, ovde ćete videti dugovanja svojih kupaca.</p>
@@ -112,7 +113,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <div className="dg-metric"><span>Kupaca sa dugom</span><strong>{rows.length}</strong></div>
           </div>
 
-          <p className="portal-footnote">Ko je uplatio u poslednjih 5 dana i šta mu je ostalo: <Link href="/portal/placanja">Plaćanja →</Link></p>
+          <p className="portal-footnote">Ko je uplatio u poslednjih 5 dana i šta mu je ostalo: <Link href="/portal/placanja">Plaćanja →</Link> · Ko danas ne dobija robu bez dogovora: <Link href="/portal/dugovanja/stop-lista">Stop lista →</Link></p>
 
           <section className="portal-panel">
             <div className="dg-bar">
@@ -136,7 +137,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     {head("dospelo", "Dospelo", true)}
                     {head("fakture", "Fakture", true)}
                     {head("kasni", "Najduže kasni", true)}
-                    <th scope="col" aria-label="Otvori" />
+                    <th scope="col" aria-label="Otvaranje" />
                   </tr>
                 </thead>
                 <tbody>
@@ -149,7 +150,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       <td className="pk-num" data-label="Dospelo">{r.overdueTotal > 0 ? <span className="pk-late">{whole(r.overdueTotal)}</span> : "—"}</td>
                       <td className="pk-num" data-label="Fakture">{r.invoices}</td>
                       <td className="pk-num" data-label="Najduže kasni">{r.maxDaysOverdue ? `${r.maxDaysOverdue} d` : "—"}</td>
-                      <td className="pk-open">Otvori →</td>
+                      <td className="pk-open">Otvorite →</td>
                     </tr>
                   ))}
                   {shown.length === 0 ? (

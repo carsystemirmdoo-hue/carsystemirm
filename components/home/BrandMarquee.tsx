@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BrandLogoPlate, brandLogos, type BrandKey } from "./BrandLogoPlate";
 import styles from "./CarsystemHomePage.module.css";
+import { PlayPauseIcon } from "@/components/ui/PlayPauseIcon";
 
 /**
  * Traka logotipa na početnoj (2026-10-18): sporo, ravnomerno kruženje u
@@ -64,12 +65,11 @@ export function BrandMarquee({
       </div>
       <button
         aria-label={paused ? "Pokrenite kretanje trake brendova" : "Zaustavite kretanje trake brendova"}
-        aria-pressed={paused}
-        className={styles.marqueePause}
+                className={styles.marqueePause}
         onClick={() => setPaused((value) => !value)}
         type="button"
       >
-        <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>
+        <PlayPauseIcon playing={!paused} />
       </button>
     </div>
   );

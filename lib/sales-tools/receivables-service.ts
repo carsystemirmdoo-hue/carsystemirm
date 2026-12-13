@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
+import { AUDIT_ACTIONS, recordAudit } from "@/lib/audit/record";
 import type { PortalUser } from "@/lib/authz/user-repository";
 import { readXlsxCells, XlsxReadError } from "@/lib/import/xlsx/readXlsx.mjs";
 import { resolveLedgerScope } from "@/lib/ledger/effective-sales";
@@ -10,6 +11,8 @@ import { readSheets, SheetReadError, sheetConfig } from "@/lib/sales-tools/googl
 import { matchCustomer, repForSheet } from "@/lib/sales-tools/customerMatch.mjs";
 import { daysOverdue, nameKey, parseReceivables } from "@/lib/sales-tools/receivablesParse.mjs";
 import { paymentsByCustomer } from "@/lib/sales-tools/recentPayments.mjs";
+import { paymentEvents } from "@/lib/sales-tools/collections.mjs";
+import { notReversedCondition } from "@/lib/ledger/effective-invoice";
 import { CsvReadError, readCsvGrid } from "@/lib/stock/csvGrid.mjs";
 
 /**
@@ -241,6 +244,24 @@ export type CustomerDebt = {
 const EFFECTIVE = sql`coalesce(k.customer_id, l.customer_id)`;
 const LINKS = sql`LEFT JOIN receivable_customer_links k ON k.label_key = l.label_key`;
 
+/*
+ * „Stari dug“ (0068): nazivi koje je vlasnik/kancelarija izdvojila ne ulaze u zbirove dugovanja,
+ * „kasni“, naplatu, stop listu ni mesečni izveštaj. Dok migracija nije primenjena, filter je `true`.
+ * Postojanje tabele se pamti tek kad je potvrđeno, pa kod objavljen pre migracije radi i posle nje.
+ */
+let oldDebtTable = false;
+async function oldDebtReady() {
+  if (oldDebtTable) return true;
+  const [r] = [...(await getDb().execute<{ ok: boolean }>(sql`SELECT to_regclass('public.receivable_old_debt') IS NOT NULL AS ok`))];
+  oldDebtTable = Boolean(r?.ok);
+  return oldDebtTable;
+}
+/** Uslov „red nije stari dug“ za alias `l` (receivable_lines ili receivable_sheet_customers). */
+async function notOldDebt(alias = "l") {
+  if (!(await oldDebtReady())) return sql`true`;
+  return sql`NOT EXISTS (SELECT 1 FROM receivable_old_debt o WHERE o.label_key = ${sql.raw(alias)}.label_key)`;
+}
+
 /** Zbir po kupcu u opsegu korisnika (poslednji snimak). */
 export async function debtsByCustomer(viewer: PortalUser, today = belgradeDate(new Date())): Promise<CustomerDebt[]> {
   const scope = await resolveLedgerScope(viewer);
@@ -258,6 +279,7 @@ async function debtsInScope(customerIds: string[] | null, today: string): Promis
   const scope = { customerIds };
   if (scope.customerIds !== null && scope.customerIds.length === 0) return [];
   const inScope = scope.customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const notOld = await notOldDebt();
   const rows = await getDb().execute<{ id: string; name: string; n: number; total: string; od_total: string; od_n: number; max_od: number | null; oldest: string | null }>(sql`
     SELECT c.id, c.name, count(*)::int AS n, sum(l.remaining)::text AS total,
            coalesce(sum(l.remaining) FILTER (WHERE l.due_on < ${today}::date), 0)::text AS od_total,
@@ -265,7 +287,7 @@ async function debtsInScope(customerIds: string[] | null, today: string): Promis
            max(${today}::date - l.due_on) FILTER (WHERE l.due_on < ${today}::date) AS max_od,
            min(l.issued_on)::text AS oldest
       FROM receivable_lines l ${LINKS} JOIN customers c ON c.id = ${EFFECTIVE}
-     WHERE l.snapshot_id = ${last.id}::uuid AND ${inScope}
+     WHERE l.snapshot_id = ${last.id}::uuid AND ${inScope} AND ${notOld}
      GROUP BY c.id, c.name`);
   return [...rows].map((r) => ({
     customerId: r.id,
@@ -296,10 +318,11 @@ const toLine = (r: { inv: string | null; issued: string | null; due: string | nu
 export async function customerDebtLines(customerId: string, today = belgradeDate(new Date())) {
   const last = await latestSnapshot();
   if (!last) return { snapshot: null, lines: [] as DebtLine[] };
+  const notOld = await notOldDebt();
   const rows = await getDb().execute<{ inv: string | null; issued: string | null; due: string | null; amount: string | null; paid: string | null; rem: string; note: string | null }>(sql`
     SELECT l.invoice_number AS inv, l.issued_on::text AS issued, l.due_on::text AS due, l.amount::text, l.paid::text, l.remaining::text AS rem, l.note
       FROM receivable_lines l ${LINKS}
-     WHERE l.snapshot_id = ${last.id}::uuid AND ${EFFECTIVE} = ${customerId}::uuid
+     WHERE l.snapshot_id = ${last.id}::uuid AND ${EFFECTIVE} = ${customerId}::uuid AND ${notOld}
      ORDER BY l.due_on NULLS LAST, l.issued_on NULLS LAST, l.row_number`);
   return { snapshot: last, lines: [...rows].map((r) => toLine(r, today)) };
 }
@@ -311,16 +334,17 @@ export async function customerDebtLines(customerId: string, today = belgradeDate
 export async function unmatchedDebtLines() {
   const last = await latestSnapshot();
   if (!last) return [];
+  const [notOldL, notOldR] = [await notOldDebt("l"), await notOldDebt("r")];
   const rows = await getDb().execute<{ key: string; label: string; sheet: string | null; n: number; total: string | null }>(sql`
     WITH names AS (
       SELECT l.label_key AS key, min(l.customer_label) AS label, min(l.source_label) AS sheet, count(*)::int AS n, sum(l.remaining) AS total
         FROM receivable_lines l ${LINKS}
-       WHERE l.snapshot_id = ${last.id}::uuid AND ${EFFECTIVE} IS NULL AND l.label_key IS NOT NULL
+       WHERE l.snapshot_id = ${last.id}::uuid AND ${EFFECTIVE} IS NULL AND l.label_key IS NOT NULL AND ${notOldL}
        GROUP BY l.label_key
       UNION ALL
       SELECT r.label_key, min(r.customer_label), min(r.source_label), 0, NULL
         FROM receivable_sheet_customers r LEFT JOIN receivable_customer_links k ON k.label_key = r.label_key
-       WHERE r.snapshot_id = ${last.id}::uuid AND coalesce(k.customer_id, r.customer_id) IS NULL
+       WHERE r.snapshot_id = ${last.id}::uuid AND coalesce(k.customer_id, r.customer_id) IS NULL AND ${notOldR}
        GROUP BY r.label_key
     )
     SELECT key, min(label) AS label, min(sheet) AS sheet, max(n)::int AS n, max(total)::text AS total
@@ -351,6 +375,72 @@ export async function linkSheetLabel(actor: Pick<PortalUser, "id">, input: { key
     INSERT INTO receivable_customer_links (label_key, customer_id, label_example, created_by)
     VALUES (${key}, ${c.id}::uuid, ${example?.label ?? key}, ${actor.id}::uuid)
     ON CONFLICT (label_key) DO UPDATE SET customer_id = EXCLUDED.customer_id, created_by = EXCLUDED.created_by, created_at = now()`);
+}
+
+export type OldDebtEntry = {
+  key: string;
+  label: string;
+  sheet: string | null;
+  invoices: number;
+  total: number;
+  firstIssued: string | null;
+  lastIssued: string | null;
+  note: string | null;
+  markedAt: string;
+  markedBy: string;
+};
+
+/** Nazivi označeni kao „stari dug“ sa stanjem iz poslednjeg snimka (0 = više nisu u tabeli). */
+export async function oldDebtList(): Promise<OldDebtEntry[]> {
+  if (!(await oldDebtReady())) return [];
+  const last = await latestSnapshot();
+  const rows = await getDb().execute<{ key: string; label: string; sheet: string | null; n: number; total: string; first: string | null; lastd: string | null; note: string | null; at: string; by: string }>(sql`
+    SELECT o.label_key AS key, coalesce(min(l.customer_label), o.label_example) AS label, min(l.source_label) AS sheet,
+           count(l.row_number)::int AS n, coalesce(sum(l.remaining), 0)::text AS total,
+           min(l.issued_on)::text AS first, max(l.issued_on)::text AS lastd, o.note, o.created_at::text AS at, u.name AS by
+      FROM receivable_old_debt o JOIN users u ON u.id = o.created_by
+      LEFT JOIN receivable_lines l ON l.label_key = o.label_key AND l.snapshot_id = ${last?.id ?? null}::uuid
+     GROUP BY o.label_key, o.label_example, o.note, o.created_at, u.name
+     ORDER BY coalesce(sum(l.remaining), 0) DESC, o.label_example`);
+  return [...rows].map((r) => ({ key: r.key, label: r.label, sheet: r.sheet, invoices: r.n, total: Number(r.total), firstIssued: r.first, lastIssued: r.lastd, note: r.note, markedAt: r.at, markedBy: r.by }));
+}
+
+const auditActorOf = (a: Pick<PortalUser, "id" | "name" | "role">) => ({ id: a.id, name: a.name, role: a.role });
+
+/** Označi naziv iz tabele kao „stari dug“ (vlasnik i kancelarija; proverava pozivalac). */
+export async function markOldDebt(actor: Pick<PortalUser, "id" | "name" | "role">, input: { key: string; note?: string | null }) {
+  const key = String(input.key ?? "").trim().slice(0, 200);
+  if (!key) throw new ReceivablesError("Nedostaje naziv iz tabele.");
+  if (!(await oldDebtReady())) throw new ReceivablesError("„Stari dug“ još nije uključen u bazi (migracija 0068).");
+  const note = input.note ? String(input.note).trim().slice(0, 500) || null : null;
+  const last = await latestSnapshot();
+  const db = getDb();
+  const [ex] = last
+    ? [...(await db.execute<{ label: string; total: string; n: number }>(sql`
+        SELECT min(customer_label) AS label, coalesce(sum(remaining), 0)::text AS total, count(*)::int AS n
+          FROM receivable_lines WHERE snapshot_id = ${last.id}::uuid AND label_key = ${key}`))]
+    : [];
+  const label = ex?.label ?? key;
+  await db.transaction(async (tx) => {
+    const inserted = await tx.execute<{ key: string }>(sql`
+      INSERT INTO receivable_old_debt (label_key, label_example, note, created_by)
+      VALUES (${key}, ${label}, ${note}, ${actor.id}::uuid)
+      ON CONFLICT (label_key) DO NOTHING RETURNING label_key AS key`);
+    if (![...inserted].length) return;
+    await recordAudit({ actor: auditActorOf(actor), action: AUDIT_ACTIONS.oldDebtMarked, entityType: "Dugovanja", entityLabel: label, after: { iznos: Number(ex?.total ?? 0), faktura: ex?.n ?? 0 }, reason: note }, tx);
+  });
+}
+
+/** Vrati naziv u dug (skida oznaku „stari dug“). */
+export async function unmarkOldDebt(actor: Pick<PortalUser, "id" | "name" | "role">, input: { key: string }) {
+  const key = String(input.key ?? "").trim().slice(0, 200);
+  if (!key || !(await oldDebtReady())) return;
+  await getDb().transaction(async (tx) => {
+    const removed = await tx.execute<{ label: string }>(sql`DELETE FROM receivable_old_debt WHERE label_key = ${key} RETURNING label_example AS label`);
+    const [r] = [...removed];
+    if (!r) return;
+    await recordAudit({ actor: auditActorOf(actor), action: AUDIT_ACTIONS.oldDebtUnmarked, entityType: "Dugovanja", entityLabel: r.label, reason: null }, tx);
+  });
 }
 
 export type SheetAssignment = {
@@ -432,7 +522,7 @@ export async function recentPayments(viewer: PortalUser, days = 5, now = new Dat
   const rows = await db.execute<{ snapshot_id: string; customer_id: string; source_label: string | null; inv: string | null; issued: string | null; due: string | null; amount: string | null; rem: string }>(sql`
     SELECT l.snapshot_id, ${EFFECTIVE} AS customer_id, l.source_label, l.invoice_number AS inv, l.issued_on::text AS issued, l.due_on::text AS due, l.amount::text, l.remaining::text AS rem
       FROM receivable_lines l ${LINKS}
-     WHERE l.snapshot_id IN (${sql.join(snaps.map((s) => sql`${s.id}::uuid`), sql`, `)}) AND ${EFFECTIVE} IS NOT NULL AND ${inScope}`);
+     WHERE l.snapshot_id IN (${sql.join(snaps.map((s) => sql`${s.id}::uuid`), sql`, `)}) AND ${EFFECTIVE} IS NOT NULL AND ${inScope} AND ${await notOldDebt()}`);
   const bySnap = new Map<string, Parameters<typeof paymentsByCustomer>[0]["before"]>();
   for (const r of rows) {
     const list = bySnap.get(r.snapshot_id) ?? [];
@@ -473,4 +563,128 @@ export async function recentPayments(viewer: PortalUser, days = 5, now = new Dat
   });
   payments.sort((a, b) => String(b.paid[0]?.seenOn ?? "").localeCompare(String(a.paid[0]?.seenOn ?? "")) || b.paidTotal - a.paidTotal);
   return { since: snaps[0].created_at, payments };
+}
+
+/**
+ * Stavke poslednjeg snimka za starost duga (2026-12-01): komercijalista = tabela iz koje je
+ * stavka. Ko ne vidi sve kupce dobija samo stavke svojih (povezanih) kupaca; vlasnik i
+ * kancelarija i nepovezane redove, pod nazivom iz tabele.
+ */
+export async function agingLines(viewer: PortalUser) {
+  const last = await latestSnapshot();
+  if (!last) return { snapshot: null, lines: [] as AgingLine[] };
+  const rows = await snapshotAgingRows(viewer, sql`l.snapshot_id = ${last.id}::uuid`);
+  return { snapshot: last, lines: rows.map((r) => ({ rep: r.rep, customerKey: r.customerKey, customerName: r.customerName, customerId: r.customerId, dueOn: r.dueOn, remaining: r.remaining })) };
+}
+
+export type AgingLine = { rep: string; customerKey: string; customerName: string; customerId: string | null; dueOn: string | null; remaining: number };
+
+async function snapshotAgingRows(viewer: PortalUser, where: ReturnType<typeof sql>) {
+  const scope = await resolveLedgerScope(viewer);
+  if (scope.customerIds !== null && scope.customerIds.length === 0) return [];
+  const inScope = scope.customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const rows = await getDb().execute<{ sid: string; created: string; day: string; rep: string | null; cid: string | null; cname: string | null; label: string; lkey: string | null; due: string | null; rem: string }>(sql`
+    SELECT s.id AS sid, s.created_at::text AS created, (s.created_at AT TIME ZONE 'Europe/Belgrade')::date::text AS day, l.source_label AS rep, c.id AS cid, c.name AS cname,
+           l.customer_label AS label, l.label_key AS lkey, l.due_on::text AS due, l.remaining::text AS rem
+      FROM receivable_lines l ${LINKS} LEFT JOIN customers c ON c.id = ${EFFECTIVE}
+      JOIN receivable_snapshots s ON s.id = l.snapshot_id
+     WHERE ${where} AND ${inScope} AND ${await notOldDebt()}`);
+  return [...rows].map((r) => ({
+    snapshotId: r.sid,
+    createdAt: r.created,
+    day: r.day,
+    rep: r.rep ?? "Tabela",
+    customerKey: r.cid ?? `n:${r.lkey ?? r.label}`,
+    customerName: r.cname ?? r.label,
+    customerId: r.cid,
+    dueOn: r.due,
+    remaining: Number(r.rem),
+  }));
+}
+
+/**
+ * Svi snimci u opsegu korisnika, po danu (Beograd): za svaki dan poslednji snimak tog dana.
+ * Za kretanje duga (`debtTrend`).
+ */
+export async function agingSnapshots(viewer: PortalUser) {
+  const rows = await snapshotAgingRows(viewer, sql`true`);
+  const snaps = new Map<string, { day: string; createdAt: string; lines: { dueOn: string | null; remaining: number }[] }>();
+  for (const r of rows) {
+    let e = snaps.get(r.snapshotId);
+    if (!e) snaps.set(r.snapshotId, (e = { day: r.day, createdAt: r.createdAt, lines: [] }));
+    e.lines.push({ dueOn: r.dueOn, remaining: r.remaining });
+  }
+  const byDay = new Map<string, { createdAt: string; lines: { dueOn: string | null; remaining: number }[] }>();
+  for (const s of snaps.values()) {
+    const cur = byDay.get(s.day);
+    if (!cur || cur.createdAt < s.createdAt) byDay.set(s.day, s);
+  }
+  return [...byDay.entries()].map(([day, s]) => ({ day, lines: s.lines }));
+}
+
+/**
+ * Naplata (2026-12-01): sve uplate viđene kroz snimke tabela (`paymentEvents`) i fakturisano
+ * (sa PDV-om, kao u tabelama) po danu i komercijalisti. Komercijalista fakture = tabela u kojoj
+ * je kupac u poslednjem snimku; kupac kog nema ni u jednoj tabeli ide pod „Van tabela“.
+ * Komercijalista vidi samo svoje (povezane) kupce.
+ */
+export async function collectionsData(viewer: PortalUser) {
+  const scope = await resolveLedgerScope(viewer);
+  const empty = { firstDay: null, events: [], invoiced: [], debtByDay: [] as { day: string; total: number }[] };
+  if (scope.customerIds !== null && scope.customerIds.length === 0) return empty;
+  const db = getDb();
+  const snapRows = [
+    ...(await db.execute<{ id: string; created: string; day: string }>(sql`
+      SELECT id, created_at::text AS created, (created_at AT TIME ZONE 'Europe/Belgrade')::date::text AS day
+        FROM receivable_snapshots ORDER BY created_at, id`)),
+  ];
+  if (!snapRows.length) return empty;
+  const inScope = scope.customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const [lines, labels] = await Promise.all([
+    db.execute<{ sid: string; cid: string | null; cname: string | null; label: string; lkey: string | null; rep: string | null; inv: string | null; issued: string | null; amount: string | null; rem: string }>(sql`
+      SELECT l.snapshot_id AS sid, c.id AS cid, c.name AS cname, l.customer_label AS label, l.label_key AS lkey, l.source_label AS rep,
+             l.invoice_number AS inv, l.issued_on::text AS issued, l.amount::text, l.remaining::text AS rem
+        FROM receivable_lines l ${LINKS} LEFT JOIN customers c ON c.id = ${EFFECTIVE}
+       WHERE ${inScope} AND ${await notOldDebt()}`),
+    // Tabele pročitane u svakom snimku — za CEO snimak, ne samo opseg (inače bi „tabela nedostaje“ bila lažna).
+    db.execute<{ sid: string; rep: string }>(sql`SELECT DISTINCT snapshot_id AS sid, source_label AS rep FROM receivable_lines WHERE source_label IS NOT NULL`),
+  ]);
+  const snaps = new Map(snapRows.map((s) => [s.id, { id: s.id, day: s.day, createdAt: s.created, lines: [] as Parameters<typeof paymentEvents>[0][number]["lines"], labels: [] as string[] }]));
+  for (const r of labels) snaps.get(r.sid)?.labels.push(r.rep);
+  for (const r of lines) {
+    snaps.get(r.sid)?.lines.push({
+      customerId: r.cid,
+      customerKey: r.cid ?? `n:${r.lkey ?? r.label}`,
+      customerName: r.cname ?? r.label,
+      sourceLabel: r.rep,
+      invoiceNumber: r.inv,
+      issuedOn: r.issued,
+      amount: r.amount === null ? null : Number(r.amount),
+      remaining: Number(r.rem),
+    });
+  }
+  const events = paymentEvents([...snaps.values()]);
+  const firstDay = snapRows[0].day;
+  // Stanje duga (u opsegu) po danu: poslednji snimak tog dana.
+  const debtByDay = new Map<string, number>();
+  for (const sn of snaps.values()) debtByDay.set(sn.day, Math.round(sn.lines.reduce((t, l) => t + l.remaining, 0) * 100) / 100);
+  const last = snapRows[snapRows.length - 1].id;
+
+  const invScope = scope.customerIds === null ? sql`true` : sql`i.customer_id IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const invoiced = [
+    ...(await db.execute<{ day: string; rep: string; amount: string }>(sql`
+      WITH sheet AS (
+        SELECT DISTINCT ON (customer_id) customer_id, source_label FROM (
+          SELECT ${EFFECTIVE} AS customer_id, l.source_label FROM receivable_lines l ${LINKS} WHERE l.snapshot_id = ${last}::uuid
+          UNION ALL
+          SELECT coalesce(k.customer_id, l.customer_id), l.source_label FROM receivable_sheet_customers l ${LINKS} WHERE l.snapshot_id = ${last}::uuid
+        ) x WHERE customer_id IS NOT NULL ORDER BY customer_id, source_label
+      )
+      SELECT i.issued_on::text AS day, coalesce(sh.source_label, 'Van tabela') AS rep, sum(i.total_amount)::text AS amount
+        FROM invoices i LEFT JOIN sheet sh ON sh.customer_id = i.customer_id
+       WHERE i.issued_on >= ${firstDay}::date AND ${invScope} AND ${notReversedCondition("i")}
+         AND NOT EXISTS (SELECT 1 FROM source_documents sd WHERE sd.invoice_id = i.id AND NOT (sd.revision_status = 'original' AND sd.manual_review <> 'pending'))
+       GROUP BY 1, 2`)),
+  ].map((r) => ({ day: r.day, rep: r.rep, amount: Number(r.amount) }));
+  return { firstDay, events, invoiced, debtByDay: [...debtByDay.entries()].map(([day, total]) => ({ day, total })) };
 }

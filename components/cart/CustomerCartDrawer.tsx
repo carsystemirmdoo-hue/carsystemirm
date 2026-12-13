@@ -8,17 +8,27 @@ import { removeFromCartAction, setRequestPacksAction } from "@/app/kupac/korpa/a
 import { money, percent, quantity } from "@/lib/ordering/panelFormat.mjs";
 import type { CustomerCartPreview } from "@/lib/cart/customer-cart";
 import styles from "./CustomerCartDrawer.module.css";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 export function CustomerCartDrawer({ publicSiteOpen }: { publicSiteOpen: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [cart, setCart] = useState<CustomerCartPreview | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const request = useRef<AbortController | null>(null);
-  const close = useCallback(() => setOpen(false), []);
+  const openRef = useRef(false);
+  openRef.current = open;
+  const finishClose = useCallback(() => { setClosing(false); setOpen(false); }, []);
+  /** Zatvaranje sa izlaznom animacijom; bez nje (smanjeni pokreti) odmah. */
+  const close = useCallback(() => {
+    if (!openRef.current) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) finishClose();
+    else setClosing(true);
+  }, [finishClose]);
   /**
    * `background` osvežava prikazanu korpu bez praznjenja i bez stanja učitavanja
    * (povratak na karticu ili aplikaciju). Prikaz ostaje dok ne stigne nov odgovor;
@@ -52,11 +62,17 @@ export function CustomerCartDrawer({ publicSiteOpen }: { publicSiteOpen: boolean
   }, []);
 
   useEffect(() => {
-    const show = () => { setCart(null); setOpen(true); };
+    const show = () => { setCart(null); setClosing(false); setOpen(true); };
     window.addEventListener("cs-open-cart", show);
     return () => window.removeEventListener("cs-open-cart", show);
   }, []);
-  useEffect(close, [pathname, close]);
+  useEffect(finishClose, [pathname, finishClose]);
+  useEffect(() => {
+    if (!closing) return;
+    // Rezerva ako animationend ne stigne (skrivena kartica, prekinuta animacija).
+    const timer = window.setTimeout(finishClose, 400);
+    return () => window.clearTimeout(timer);
+  }, [closing, finishClose]);
   useEffect(() => {
     if (!open) return;
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -94,7 +110,9 @@ export function CustomerCartDrawer({ publicSiteOpen }: { publicSiteOpen: boolean
 
   if (!open) return null;
   return createPortal(
-    <dialog ref={dialog} className={styles.drawer} aria-labelledby="customer-cart-title" onKeyDown={(event) => {
+    <dialog ref={dialog} className={styles.drawer} data-closing={closing ? "" : undefined} onAnimationEnd={(event) => {
+      if (closing && event.target === event.currentTarget) finishClose();
+    }} aria-labelledby="customer-cart-title" onKeyDown={(event) => {
       if (event.key !== "Tab") return;
       const controls = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), input:not(:disabled), [tabindex="0"]'));
       const first = controls[0];
@@ -106,11 +124,11 @@ export function CustomerCartDrawer({ publicSiteOpen }: { publicSiteOpen: boolean
         event.preventDefault();
         first?.focus();
       }
-    }} onCancel={close} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+    }} onCancel={(event) => { event.preventDefault(); close(); }} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
       <div className={styles.panel}>
         <header className={styles.header}>
           <div><p>Vaša porudžbina</p><h2 id="customer-cart-title">Korpa{cart ? <span> ({cart.lines.length})</span> : null}</h2></div>
-          <button type="button" className={styles.close} onClick={close} aria-label="Zatvorite korpu" autoFocus>×</button>
+          <button type="button" className={styles.close} onClick={close} aria-label="Zatvorite korpu" autoFocus><CloseIcon /></button>
         </header>
         <div className={styles.content} aria-busy={loading || busy}>
           {error ? <div role="alert" className={styles.error}><p>{error}</p><button type="button" onClick={() => void load()} disabled={loading}>Pokušajte ponovo</button><Link href="/kupac/korpa" onClick={close}>Otvorite pregled korpe</Link></div> : null}
@@ -136,7 +154,7 @@ export function CustomerCartDrawer({ publicSiteOpen }: { publicSiteOpen: boolean
             <div className={styles.total}><span>{cart.incomplete ? "Zbir poznatih cena" : "Ukupno sa PDV-om"}</span><strong>{cart.lines.every((line) => line.total === null) ? "Na upit" : money(cart.totals.gross)}</strong></div>
             {cart.incomplete ? <p className={styles.note}>Stavke bez potvrđenog iznosa nisu uračunate u zbir.</p> : null}
             <Link href="/kupac/korpa" className={`${styles.primary} cs-cta`} data-cta-on="theme" onClick={close}>Pregled i slanje →</Link>
-            <p className={styles.note}>U sledećem koraku izmenite količine, izaberite plaćanje i dopunite podatke za isporuku.</p>
+            <p className={styles.note}>U sledećem koraku izmenite količine, izaberite plaćanje i dopunite podatke za isporuku. Poštarinu plaća primalac kada je ukupan iznos porudžbine (posle rabata, sa PDV-om) ispod 10.000 RSD.</p>
           </> : null}
           <button type="button" className={styles.continue} onClick={close}>← Nastavite kupovinu</button>
           {publicSiteOpen ? <nav className={styles.links} aria-label="Nastavite pregled sajta"><Link href="/" onClick={close}>Početna</Link><Link href="/katalog" onClick={close}>Svi proizvodi</Link></nav> : null}

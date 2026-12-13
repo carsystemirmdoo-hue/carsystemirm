@@ -2,11 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { assignFromSheetAction, linkSheetLabelAction } from "./actions";
+import { assignFromSheetAction, linkSheetLabelAction, markOldDebtAction } from "./actions";
 
 /**
  * Tabele kancelarije (2026-11-10):
- *  - „Poveži“: naziv iz tabele koji portal nije prepoznao → kupac (pamti se zauvek);
+ *  - „Povežite“: naziv iz tabele koji portal nije prepoznao → kupac (pamti se zauvek);
  *  - „Čiji je kupac“: kupac je u tabeli komercijaliste, a u portalu nije njemu dodeljen.
  */
 
@@ -34,6 +34,14 @@ export function SheetMatching({ unmatched, customers, suggestions, canAssign }: 
       if (r?.ok) router.refresh();
     });
   };
+  const markOld = (u: Unmatched) => {
+    if (!window.confirm(`„${u.label}“ izdvojiti kao stari dug? Neće ulaziti u ukupan dug, „kasni“, naplatu ni stop listu; vidi se odvojeno na „Dug po starosti“.`)) return;
+    start(async () => {
+      const r = await markOldDebtAction({ key: u.key });
+      setMsg({ ...msg, [u.key]: r ?? { ok: false, text: "Greška." } });
+      if (r?.ok) router.refresh();
+    });
+  };
   const assign = (s: Suggestion, mode: "prebaci" | "dodaj") =>
     start(async () => {
       const r = await assignFromSheetAction({ customerId: s.customerId, repId: s.repId, mode });
@@ -54,15 +62,15 @@ export function SheetMatching({ unmatched, customers, suggestions, canAssign }: 
         <section className="portal-panel">
           <div className="portal-section-header">
             <div>
-              <h2>Poveži kupce iz tabela ({unmatched.length})</h2>
+              <h2>Povežite kupce iz tabela ({unmatched.length})</h2>
               <p>
-                Ove nazive portal nije sigurno prepoznao. Upišite deo imena, izaberite kupca i kliknite „Poveži“ — veza se pamti i važi i za
-                sledeća čitanja. {withDebt.length ? `${withDebt.length} ima otvoren dug (prikazani prvi).` : ""}
+                Ove nazive portal nije sigurno prepoznao. Upišite deo imena, izaberite kupca i kliknite „Povežite“ — veza se pamti i važi i za
+                sledeća čitanja. „Stari dug“ izdvaja naziv iz zbirova (kupac više ne kupuje). {withDebt.length ? `${withDebt.length} ima otvoren dug (prikazani prvi).` : ""}
               </p>
             </div>
             {unmatched.length > shown.length || showAll ? (
               <button type="button" className="dg-btn dg-btn--light" onClick={() => setShowAll(!showAll)}>
-                {showAll ? "Samo sa dugom" : `Prikaži sve (${unmatched.length})`}
+                {showAll ? "Samo sa dugom" : `Prikažite sve (${unmatched.length})`}
               </button>
             ) : null}
           </div>
@@ -88,7 +96,14 @@ export function SheetMatching({ unmatched, customers, suggestions, canAssign }: 
                       />
                       {msg[u.key] ? <span className={`dg-inline ${msg[u.key].ok ? "" : "dg-inline--err"}`}>{msg[u.key].text}</span> : null}
                     </td>
-                    <td><button type="button" className="dg-btn" disabled={pending} onClick={() => link(u)}>Poveži</button></td>
+                    <td>
+                      <span className="dg-actions">
+                        <button type="button" className="dg-btn" disabled={pending} onClick={() => link(u)}>Povežite</button>
+                        {u.total > 0 ? (
+                          <button type="button" className="dg-btn dg-btn--light" disabled={pending} onClick={() => markOld(u)} title="Kupac više ne kupuje — izdvoj iz zbirova duga">Stari dug</button>
+                        ) : null}
+                      </span>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -103,7 +118,7 @@ export function SheetMatching({ unmatched, customers, suggestions, canAssign }: 
             <div>
               <h2>Čiji je kupac — po tabelama ({suggestions.length})</h2>
               <p>
-                Kupac je u tabeli komercijaliste, a u portalu nije dodeljen njemu. „Prebaci“ ostavlja kupca samo kod tog komercijaliste, „Dodaj“
+                Kupac je u tabeli komercijaliste, a u portalu nije dodeljen njemu. „Prebacite“ ostavlja kupca samo kod tog komercijaliste, „Dodajte“
                 ga dodaje uz postojeće. {canAssign ? "" : "Dodelu potvrđuje vlasnik."}
               </p>
             </div>
@@ -124,9 +139,9 @@ export function SheetMatching({ unmatched, customers, suggestions, canAssign }: 
                       <td>
                         {canAssign ? (
                           <span className="dg-actions">
-                            <button type="button" className="dg-btn" disabled={pending} onClick={() => assign(s, "prebaci")}>Prebaci</button>
+                            <button type="button" className="dg-btn" disabled={pending} onClick={() => assign(s, "prebaci")}>Prebacite</button>
                             {s.current.length ? (
-                              <button type="button" className="dg-btn dg-btn--light" disabled={pending} onClick={() => assign(s, "dodaj")}>Dodaj</button>
+                              <button type="button" className="dg-btn dg-btn--light" disabled={pending} onClick={() => assign(s, "dodaj")}>Dodajte</button>
                             ) : null}
                           </span>
                         ) : null}

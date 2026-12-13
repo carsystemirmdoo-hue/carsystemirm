@@ -4,7 +4,7 @@ import { getDb } from "@/db/client";
 import type { PortalUser } from "@/lib/authz/user-repository";
 import { resolveLedgerScope } from "@/lib/ledger/effective-sales";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
-import { outcomeLabel, parseCallNote, parseContact, splitPhones } from "@/lib/sales-tools/customerDesk.mjs";
+import { outcomeLabel, parseCallNote, parseContact, splitEmails, splitPhones } from "@/lib/sales-tools/customerDesk.mjs";
 import { customerDebtLines } from "@/lib/sales-tools/receivables-service";
 
 /**
@@ -64,10 +64,19 @@ export async function loadCustomerDesk(viewer: PortalUser, customerId: string) {
   return {
     today,
     contact: own
-      ? { contactName: own.contact_name, phone: own.phone, phoneAlt: own.phone_alt, email: own.email, note: own.note, updatedBy: own.by, updatedAt: own.at }
+      ? {
+          contactName: own.contact_name,
+          phones: [...splitPhones(own.phone), ...splitPhones(own.phone_alt)],
+          emails: splitEmails(own.email),
+          note: own.note,
+          updatedBy: own.by,
+          updatedAt: own.at,
+        }
       : null,
     phones,
-    emails: [...new Set([own?.email, ...[...partnerRows].map((p) => p.email), ...[...accountRows].map((a) => a.email)].filter((e): e is string => Boolean(e)))].slice(0, 4),
+    // Svoje (upisane) adrese prve, pa BizniSoft kartica i nalozi na sajtu.
+    emails: emailList([own?.email, ...[...partnerRows].map((p) => p.email), ...[...accountRows].map((a) => a.email)]).slice(0, 6),
+    ownEmailCount: splitEmails(own?.email).length,
     accounts: [...accountRows].map((a) => a.name),
     notes,
     openFollowUp: notes.find((n) => n.followUpOn && !n.done) ?? null,
@@ -79,6 +88,12 @@ export async function loadCustomerDesk(viewer: PortalUser, customerId: string) {
       maxDaysOverdue: overdue.length ? Math.max(...overdue.map((l) => l.daysOverdue ?? 0)) : null,
     },
   };
+}
+
+function emailList(raw: (string | null | undefined)[]) {
+  const out: string[] = [];
+  for (const r of raw) for (const e of splitEmails(r)) if (!out.some((x) => x.toLowerCase() === e.toLowerCase())) out.push(e);
+  return out;
 }
 
 export type CustomerDesk = Awaited<ReturnType<typeof loadCustomerDesk>>;

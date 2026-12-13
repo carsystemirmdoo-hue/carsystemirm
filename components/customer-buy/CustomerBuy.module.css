@@ -342,6 +342,24 @@
   line-height: 1.55;
 }
 
+/* Mesto za cenu na kartici: <html data-kupac-cene> postavlja ThemeScript pre prvog iscrtavanja
+   kada postoji marker prijave kupca; visina = jedan red cene + red pakovanja. */
+.cardPriceSlot {
+  display: block;
+}
+
+.cardPriceSlot > .cardPrice {
+  margin-top: 0;
+}
+
+:global(:root[data-kupac-cene]) .cardPriceSlot {
+  min-height: calc(0.35rem + 0.9375rem * 1.35 + 0.1rem + var(--ds-font-legal) * 1.35);
+}
+
+.cardPriceSlot:not(:empty) {
+  padding-top: 0.35rem;
+}
+
 .cardPrice {
   display: grid;
   gap: 0.1rem;

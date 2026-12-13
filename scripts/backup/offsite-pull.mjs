@@ -5,12 +5,15 @@
  *   GH_BACKUP_TOKEN=… BACKUP_REPO=vlasnik/repo node scripts/backup/offsite-pull.mjs --dest <fascikla> [--izvestaj <izvestaj.json>]
  *   node scripts/backup/offsite-pull.mjs --from-dir <raspakovan artefakt> --dest <fascikla>   (proba, bez mreže)
  *
+ *   node scripts/backup/offsite-pull.mjs --samo-ciscenje --dest <fascikla> [--suvi-prolaz]   (samo rok čuvanja, bez preuzimanja)
+ *
  *   (opciono: --dnevnih 7 --nedeljnih 4 --mesecnih 3 — ograničeno čuvanje)
  *
  * Koraci: poslednji artefakt `carsystem-db-*` → raspakivanje u privremenu
  * fasciklu → provera SHA-256 svakog `.age` fajla prema `status.json` →
- * premeštanje u `<dest>/<datum>/` → politika čuvanja (14 dnevnih, 8 nedeljnih,
- * 12 mesečnih) → izveštaj za portal (`--izvestaj`, samo brojevi i otisci).
+ * premeštanje u `<dest>/<datum>/` → politika čuvanja (rok 12 meseci; unutar
+ * roka 14 dnevnih, 8 nedeljnih, 12 mesečnih) → izveštaj za portal
+ * (`--izvestaj`, samo brojevi i otisci).
  *
  * Ovaj računar NEMA pristup bazi. Izveštaj potpisuje i šalje konektor
  * (`prijavi-kopiju`), a portal ga prihvata samo ako se otisak poklapa sa
@@ -30,7 +33,7 @@ import { installAbortHandlers, isAborting, onAbort } from "../../lib/backup/abor
 import { checkDeviceBackupReport } from "../../lib/backup/deviceReport.mjs";
 import { publicStatusProblems } from "../../lib/backup/publicStatus.mjs";
 import { makeLogger } from "../../lib/backup/redact.mjs";
-import { DEFAULT_RETENTION, planRetention } from "../../lib/backup/retention.mjs";
+import { DEFAULT_RETENTION, MAX_AGE_MONTHS, planRetention } from "../../lib/backup/retention.mjs";
 
 const log = makeLogger(undefined, () => [process.env.GH_BACKUP_TOKEN].filter(Boolean));
 
@@ -145,17 +148,51 @@ export async function checkAccess(fetchImpl = fetch) {
 }
 
 /**
- * Ograničeno čuvanje (`--dnevnih`, `--nedeljnih`, `--mesecnih`, svako 1–60).
- * Bez njih važi DEFAULT_RETENTION. Najnovija kopija se nikad ne briše.
+ * Ograničeno čuvanje (`--dnevnih`, `--nedeljnih` 1–60, `--mesecnih` 1–12).
+ * Bez njih važi DEFAULT_RETENTION. Rok od 12 meseci se ne podešava: kopija
+ * starija od roka se briše uvek; najnovija kopija u roku se nikad ne briše.
  */
 export function retentionPolicy(o = {}) {
-  const n = (k, d) => {
+  const n = (k, d, max = 60) => {
     if (o[k] === undefined) return d;
     const v = Number(o[k]);
-    if (!Number.isInteger(v) || v < 1 || v > 60) throw new Error(`--${k} mora biti ceo broj 1–60.`);
+    if (!Number.isInteger(v) || v < 1 || v > max) throw new Error(`--${k} mora biti ceo broj 1–${max}.`);
     return v;
   };
-  return { daily: n("dnevnih", DEFAULT_RETENTION.daily), weekly: n("nedeljnih", DEFAULT_RETENTION.weekly), monthly: n("mesecnih", DEFAULT_RETENTION.monthly) };
+  return {
+    daily: n("dnevnih", DEFAULT_RETENTION.daily),
+    weekly: n("nedeljnih", DEFAULT_RETENTION.weekly),
+    monthly: n("mesecnih", DEFAULT_RETENTION.monthly, MAX_AGE_MONTHS),
+    maxAgeMonths: MAX_AGE_MONTHS,
+  };
+}
+
+/** Fascikle kopija u `dest` (ime = vreme kopije, `20261009T011700Z`). */
+export function listCopies(dest) {
+  return readdirSync(dest)
+    .filter((d) => /^\d{8}T\d{6}Z$/.test(d))
+    .map((d) => ({ id: d, createdAt: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}T${d.slice(9, 11)}:${d.slice(11, 13)}:${d.slice(13, 15)}Z` }));
+}
+
+/**
+ * Politika čuvanja nad fasciklama kopija. `dryRun` ništa ne briše, samo vraća plan.
+ */
+export function applyRetention(dest, policy, { now = new Date(), dryRun = false } = {}) {
+  const plan = planRetention(listCopies(dest), policy, now);
+  if (!dryRun) for (const id of plan.remove) rmSync(join(dest, id), { recursive: true, force: true });
+  return plan;
+}
+
+/** `--samo-ciscenje`: samo politika čuvanja nad postojećom fasciklom, bez mreže. */
+export function pruneOnly(o) {
+  if (!o.dest) throw new Error("--dest je obavezan.");
+  const dest = resolve(o.dest);
+  if (!existsSync(dest)) throw new Error("Fascikla kopija ne postoji.");
+  const dryRun = o["suvi-prolaz"] === true;
+  const plan = applyRetention(dest, retentionPolicy(o), { dryRun });
+  const what = `čuva se ${plan.keep.length}, ${dryRun ? "bilo bi obrisano" : "obrisano"} ${plan.remove.length} (od toga starije od roka ${plan.expired.length}; granica ${plan.cutoff})`;
+  log(dryRun ? `SUVI PROLAZ (ništa nije obrisano): ${what}${plan.remove.length ? `: ${plan.remove.join(", ")}` : ""}` : what);
+  return plan;
 }
 
 export async function pull(o) {
@@ -199,12 +236,8 @@ export async function pull(o) {
     }
 
     // Politika čuvanja nad fasciklama kopija.
-    const copies = readdirSync(dest)
-      .filter((d) => /^\d{8}T\d{6}Z$/.test(d))
-      .map((d) => ({ id: d, createdAt: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}T${d.slice(9, 11)}:${d.slice(11, 13)}:${d.slice(13, 15)}Z` }));
-    const plan = planRetention(copies, policy);
-    for (const id of plan.remove) rmSync(join(dest, id), { recursive: true, force: true });
-    log(`čuva se ${plan.keep.length} kopija, uklonjeno po politici ${plan.remove.length}`);
+    const plan = applyRetention(dest, policy);
+    log(`čuva se ${plan.keep.length} kopija, uklonjeno po politici ${plan.remove.length} (starijih od 12 meseci ${plan.expired.length})`);
 
     // Izveštaj za potpisanu potvrdu (konektor `prijavi-kopiju`). Otisak je onaj
     // šifrovane kopije baze koji je GitHub prolaz upisao kao proveren.
@@ -235,7 +268,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const o = args();
   const run = o["samo-provera"]
     ? checkAccess().then((r) => log(`GitHub pristup u redu: ${r.artifacts} važećih artefakata; najnoviji ${r.newest} (nastao ${r.createdAt}, ističe ${r.expiresAt}).`))
-    : pull(o);
+    : o["samo-ciscenje"]
+      ? Promise.resolve().then(() => pruneOnly(o))
+      : pull(o);
   run.catch((e) => {
     if (isAborting()) return; // čišćenje posle prekida samo završava proces (130/143)
     log(`GREŠKA${e?.code ? ` [${e.code}]` : ""}: ${e?.message ?? e}`);

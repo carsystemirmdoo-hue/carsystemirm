@@ -13,6 +13,7 @@ import { classifyCustomer, COVERAGE_RULES, segmentPair } from "@/lib/pricing/reb
 import { assertDecisionScope, notifyOwnerOfDecision } from "@/lib/pricing/owner-oversight";
 import { resolvePricingScope } from "@/lib/pricing/pricing-scope";
 import { proposePriceRule, transitionPriceRule } from "@/lib/pricing/rule-service";
+import { cachedByInputVersion, scopeKey } from "@/lib/cache/input-version-cache";
 
 const APPROVED = ["approved_pending_biznisoft", "office_recorded", "confirmed"];
 const PENDING = ["draft", "pending_approval"];
@@ -58,14 +59,15 @@ export async function rebateCoverage(viewer: PortalUser, asOf: string, onlyCusto
   const only = onlyCustomerId ? sql`ril.customer_id = ${onlyCustomerId}::uuid` : sql`true`;
   const db = getDb();
   const [lines, rules, customers, reps, lastSold, out] = await Promise.all([
-    db.execute<{ c: string; a: string; n: string; inv: string; lbl: string; d: string; p: string }>(sql`
+    // Stavke faktura se keširaju dok se ulaz ne promeni — vidi `lib/cache/input-version-cache.ts`.
+    cachedByInputVersion(`rebate-coverage|${scopeKey(ids)}|${onlyCustomerId ?? "*"}|${asOf}`, async () => [...(await db.execute<{ c: string; a: string; n: string; inv: string; lbl: string; d: string; p: string }>(sql`
       SELECT ril.customer_id AS c, il.article_id AS a, coalesce(a.name, ril.article_name) AS n, ril.invoice_id AS inv,
              i.number || '/' || i.year AS lbl, ril.issued_on::text AS d, il.discount_percent::text AS p
         FROM recommendation_input_lines ril
         JOIN invoice_lines il ON il.id = ril.invoice_line_id
         JOIN invoices i ON i.id = ril.invoice_id
         JOIN articles a ON a.id = il.article_id
-       WHERE ${inScope(sql.raw("ril.customer_id"))} AND ${only} AND ril.issued_on <= ${asOf}::date`),
+       WHERE ${inScope(sql.raw("ril.customer_id"))} AND ${only} AND ril.issued_on <= ${asOf}::date`))]),
     db.execute<{ c: string; a: string; p: string; s: string }>(sql`
       SELECT customer_id AS c, article_id AS a, discount_percent::text AS p, status::text AS s
         FROM price_rules
@@ -79,10 +81,10 @@ export async function rebateCoverage(viewer: PortalUser, asOf: string, onlyCusto
       SELECT ca.customer_id, u.name FROM customer_assignments ca JOIN users u ON u.id = ca.user_id
        WHERE ${inScope(sql.raw("ca.customer_id"))} ORDER BY u.name`),
     // Prodaja artikla bilo kome (za „aktuelni artikal“) — samo datum, bez kupca.
-    db.execute<{ a: string; d: string }>(sql`
+    cachedByInputVersion(`rebate-coverage-last-sold|${asOf}`, async () => [...(await db.execute<{ a: string; d: string }>(sql`
       SELECT il.article_id AS a, max(ril.issued_on)::text AS d
         FROM recommendation_input_lines ril JOIN invoice_lines il ON il.id = ril.invoice_line_id
-       WHERE il.article_id IS NOT NULL AND ril.issued_on <= ${asOf}::date GROUP BY 1`),
+       WHERE il.article_id IS NOT NULL AND ril.issued_on <= ${asOf}::date GROUP BY 1`))]),
     outOfProgrammeArticles(),
   ]);
   const statuses = await commercialStatuses();

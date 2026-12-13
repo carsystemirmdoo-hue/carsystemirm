@@ -1,9 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "git": {
     "deploymentEnabled": {
       "integration/**": false
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/stop-lista",
+      "schedule": "15 6 * * 1-5"
+    },
+    {
+      "path": "/api/cron/mesecni-izvestaj",
+      "schedule": "0 6 1 * *"
+    }
+  ]
 }

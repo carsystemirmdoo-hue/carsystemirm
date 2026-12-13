@@ -125,8 +125,14 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted-foreground: var(--muted-foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-technical);
+}
+
+/* Geist se ne učitava (2026-12-09); stari nazivi vode na Plex. */
+:root {
+  --font-geist-sans: var(--font-body);
+  --font-geist-mono: var(--font-technical);
 }
 
 * {
@@ -147,7 +153,11 @@ html {
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    /* Kašnjenja se poništavaju (2026-12-08): inače stavke ostaju skrivene do
+       ~270 ms i pri smanjenim pokretima, pa se pojave „naglo kasno“. */
+    animation-delay: 0s !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }
@@ -272,9 +282,8 @@ body {
     oklch(0.58 0.22 27 / 0.35),
     rgb(255 76 165 / 0.5) var(--chapter-mix)
   );
-  --cs-orb-halo: oklch(0.24 0.028 250 / 0.11);
-  --cs-orb-ring: oklch(0.24 0.028 250 / 0.34);
-  --cs-orb-ring-strong: oklch(0.24 0.028 250 / 0.48);
+  /* Prstenovi (--cs-orb-halo/-ring/-ring-strong) dolaze iz bloka sa rezervom gore;
+     ovde su bili duplikat iste oklch vrednosti bez rezerve (Chrome 109). */
 }
 
 :root.dark {
@@ -288,9 +297,8 @@ body {
     oklch(0.62 0.22 27 / 0.48),
     rgb(255 76 165 / 0.5) var(--chapter-mix)
   );
-  --cs-orb-halo: oklch(0.98 0.004 250 / 0.075);
-  --cs-orb-ring: oklch(0.98 0.004 250 / 0.34);
-  --cs-orb-ring-strong: oklch(0.98 0.004 250 / 0.58);
+  /* Prstenovi (--cs-orb-halo/-ring/-ring-strong) dolaze iz bloka sa rezervom gore;
+     ovde su bili duplikat iste oklch vrednosti bez rezerve (Chrome 109). */
 }
 
 .cs-pigment-cursor {
@@ -2391,5 +2399,35 @@ html.dark [data-cta-on="theme"] {
   .cs-cta,
   .cs-cta::before {
     transition: none;
+  }
+}
+
+/* „Preskočite na sadržaj“ (components/layout/SkipToContent.tsx): skriven dok ne
+   dobije fokus tastaturom, tada iznad zaglavlja i zavese prelaza. */
+.cs-skip-link {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  z-index: 2147483000;
+  padding: 12px 16px;
+  color: var(--ds-c-on-accent, #fff);
+  background: var(--ds-c-accent, #c8102e);
+  border-radius: 2px;
+  font: 600 14px/1.2 var(--font-body), system-ui, sans-serif;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 24px));
+}
+.cs-skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid var(--ds-c-on-accent, #fff);
+  outline-offset: -4px;
+}
+
+/* Bez „udovica“ (2026-12-08): poslednji red pasusa i naslova ne ostaje sa
+   jednom rečju. `pretty` menja samo kraj teksta, pa raspored ostaje isti;
+   postojeća lokalna `balance` pravila imaju prednost (sloj base). */
+@layer base {
+  :where(p, li, dd, figcaption, blockquote, h1, h2, h3, h4, h5, h6) {
+    text-wrap: pretty;
   }
 }

@@ -47,17 +47,23 @@ export function CartForm({ view }: { view: CartView }) {
   const [password, setPassword] = useState("");
   const money = (n: number | null) => (n === null ? "—" : `${fmt.format(n)} ${view.currency}`);
 
-  const update = (articleId: string, quantity: string) =>
+  /*
+   * 2026-12-08: polje se po grešci vraća na količinu sa servera (ranije je
+   * ostajala ukucana, neprihvaćena vrednost), a neuspelo uklanjanje se javlja
+   * (ranije se poruka tiho brisala).
+   */
+  const update = (articleId: string, quantity: string, input: HTMLInputElement, saved: number) =>
     start(async () => {
       const r = await setCartQuantityAction({ articleId, quantity });
+      if (!r.ok) input.value = String(saved);
       setMessage(r.ok ? null : { tone: "error", text: r.message });
       router.refresh();
     });
 
   const remove = (articleId: string) =>
     start(async () => {
-      await removeFromCartAction(articleId);
-      setMessage(null);
+      const r = await removeFromCartAction(articleId);
+      setMessage(r.ok ? null : { tone: "error", text: r.message });
       router.refresh();
     });
 
@@ -149,8 +155,11 @@ export function CartForm({ view }: { view: CartView }) {
                 step={l.step}
                 defaultValue={l.quantity}
                 aria-label={`Količina, ${l.name}`}
-                disabled={pending}
-                onBlur={(e) => Number(e.currentTarget.value) !== l.quantity && update(l.articleId, e.currentTarget.value)}
+                /* readOnly umesto disabled: disabled polje gubi fokus, pa je Tab iz
+                   jednog polja količine u sledeće bacao fokus na početak strane. */
+                readOnly={pending}
+                aria-busy={pending || undefined}
+                onBlur={(e) => Number(e.currentTarget.value) !== l.quantity && update(l.articleId, e.currentTarget.value, e.currentTarget, l.quantity)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     e.preventDefault();

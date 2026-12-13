@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
+import { cachedByInputVersion } from "@/lib/cache/input-version-cache";
 import { getCarsystemProductBySlug, getProductCompatibleProducts } from "@/lib/carsystem-data";
 import { loadArticleIdentities, type ArticleIdentity } from "@/lib/ordering/ordering-service";
 import { dataSufficiency, suggestFromCatalog, suggestFromPeers } from "@/lib/recommendations/crossSell.mjs";
@@ -36,9 +37,12 @@ export async function loadCrossSell(customerIds: string[], now = new Date()): Pr
   const db = getDb();
   const since = belgradeDate(new Date(now.getTime() - 365 * 86400000));
   const [basketRows, mappedRows] = await Promise.all([
-    db.execute<{ customer_id: string; codes: string[] }>(sql`
-      SELECT customer_id, array_agg(DISTINCT article_code) AS codes
-        FROM recommendation_input_lines WHERE issued_on >= ${since}::date GROUP BY customer_id`),
+    // Korpe SVIH kupaca (~300 KB) — ista za svaku karticu kupca dok ne stigne nov ulaz.
+    cachedByInputVersion(`cross-sell-baskets|${since}`, async () => [
+      ...(await db.execute<{ customer_id: string; codes: string[] }>(sql`
+        SELECT customer_id, array_agg(DISTINCT article_code) AS codes
+          FROM recommendation_input_lines WHERE issued_on >= ${since}::date GROUP BY customer_id`)),
+    ]),
     db.execute<{ code: string; slug: string }>(sql`
       SELECT a.code, m.catalog_product_slug AS slug
         FROM article_catalog_mappings m JOIN articles a ON a.id = m.article_id

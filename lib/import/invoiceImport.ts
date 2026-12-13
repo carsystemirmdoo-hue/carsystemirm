@@ -12,6 +12,7 @@ import {
   salespeople,
 } from "@/db/schema";
 import { AUDIT_ACTIONS, recordAudit } from "@/lib/audit/record";
+import { normalizeArticleName } from "@/lib/catalog/articleName.mjs";
 import {
   holdBackIncompleteInvoices,
   missingRequiredColumns,
@@ -260,18 +261,20 @@ export async function importInvoiceFile(
         await tx.delete(invoiceLines).where(eq(invoiceLines.invoiceId, invoice.id));
 
         for (const line of lines) {
+          // „40-405L“ → „40-40 5L“: BizniSoft lepi šifru za litražu (vlasnik 2026-12-08).
+          const articleName = normalizeArticleName(line.articleName) || line.articleName;
           const [article] = await tx
             .insert(articles)
             .values({
               code: line.articleCode,
-              name: line.articleName,
+              name: articleName,
               productGroup: line.productGroup,
               brand: line.brand,
               unit: line.unit,
             })
             .onConflictDoUpdate({
               target: articles.code,
-              set: { name: line.articleName, updatedAt: sql`now()` },
+              set: { name: articleName, updatedAt: sql`now()` },
             })
             .returning({ id: articles.id });
 

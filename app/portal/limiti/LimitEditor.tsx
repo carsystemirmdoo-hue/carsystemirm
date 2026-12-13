@@ -63,8 +63,8 @@ export function LimitEditor({
         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="npr. dogovoren rok 60 dana" />
       </label>
       <div className="lm-actions">
-        <button type="button" className="lm-btn lm-btn-primary" onClick={save} disabled={pending}>{pending ? "Čuvam…" : "Sačuvaj"}</button>
-        <button type="button" className="lm-btn" onClick={() => { setOpen(false); setMsg(null); }} disabled={pending}>Odustani</button>
+        <button type="button" className="lm-btn lm-btn-primary" onClick={save} disabled={pending}>{pending ? "Čuvam…" : "Sačuvajte"}</button>
+        <button type="button" className="lm-btn" onClick={() => { setOpen(false); setMsg(null); }} disabled={pending}>Odustanite</button>
         {msg && !msg.ok ? <span className="lm-err" role="alert">{msg.text}</span> : null}
       </div>
     </div>
@@ -82,7 +82,7 @@ export function DefaultPercentForm({ value }: { value: number }) {
           <span>% prosečne mesečne kupovine</span>
         </span>
       </label>
-      <button type="submit" className="lm-btn" disabled={pending}>{pending ? "Čuvam…" : "Sačuvaj"}</button>
+      <button type="submit" className="lm-btn" disabled={pending}>{pending ? "Čuvam…" : "Sačuvajte"}</button>
       {state ? <span className={state.ok ? "lm-ok" : "lm-err"} role="status">{state.text}</span> : null}
     </form>
   );

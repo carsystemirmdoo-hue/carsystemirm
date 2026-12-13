@@ -22,7 +22,7 @@ export async function sendInvitationEmail(
   options: { reason?: string } = {},
 ): Promise<InvitationEmailResult> {
   const cfg = mailConfig();
-  if (!cfg.configured) return { ok: false, text: "Slanje mejla nije podešeno na serveru (SMTP_USER / SMTP_PASSWORD)." };
+  if (!cfg.configured) return { ok: false, text: "Slanje mejla još nije podešeno na serveru. Javite se vlasniku portala." };
 
   const db = getDb();
   const [acc] = [

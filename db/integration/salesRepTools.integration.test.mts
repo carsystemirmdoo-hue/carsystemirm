@@ -122,6 +122,30 @@ test("beleška razgovora: podsetnik, zatvaranje novom beleškom, zaštita od izm
   await assert.rejects(db.sql`DELETE FROM customer_call_notes`, /ne briše/);
 });
 
+test("kontakt: do 3 telefona i 3 e-adrese u postojećim kolonama; nalog za kupca uzima prvu adresu", async (t) => {
+  if (guard(t)) return;
+  const desk = await import("@/lib/sales-tools/customer-desk-service");
+  const milan = await user("milan");
+  await desk.saveCustomerContact(milan, custA, {
+    contactName: "Mika",
+    phones: ["063 111 2222", "022 123 456", "064 555 6666"],
+    emails: ["prva@firma.rs", "druga@firma.rs", "treca@firma.rs"],
+  });
+  const d = await desk.loadCustomerDesk(milan, custA);
+  assert.deepEqual(d.contact?.phones, ["063 111 2222", "022 123 456", "064 555 6666"]);
+  assert.deepEqual(d.contact?.emails, ["prva@firma.rs", "druga@firma.rs", "treca@firma.rs"]);
+  assert.deepEqual(d.phones.slice(0, 3).map((p) => p.number), ["063 111 2222", "022 123 456", "064 555 6666"]);
+  assert.deepEqual(d.emails.slice(0, 3), ["prva@firma.rs", "druga@firma.rs", "treca@firma.rs"]);
+  const [row] = await db.sql<{ first: string }[]>`SELECT lower(btrim(split_part(email, ',', 1))) AS first FROM customer_sales_contacts WHERE customer_id = ${custA}::uuid`;
+  assert.equal(row.first, "prva@firma.rs");
+  await assert.rejects(desk.saveCustomerContact(milan, custA, { phones: ["063 1111", "063 2222", "063 3333", "063 4444"] }), /Najviše 3/);
+  // Uklanjanje: prazna lista briše telefone, kontakt osoba ostaje.
+  await desk.saveCustomerContact(milan, custA, { contactName: "Mika", phones: ["063 111 2222"], emails: [] });
+  const after = await desk.loadCustomerDesk(milan, custA);
+  assert.deepEqual(after.contact?.phones, ["063 111 2222"]);
+  assert.deepEqual(after.contact?.emails, []);
+});
+
 test("zahtev u ime kupca: poslat, pripremio komercijalista, isti ključ ne pravi drugi; tuđ kupac odbijen", async (t) => {
   if (guard(t)) return;
   const svc = await import("@/lib/ordering/request-service");

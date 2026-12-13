@@ -420,6 +420,10 @@ export function RequestCartForm({ view }: { view: RequestCartView }) {
                 <input id="korpa-telefon" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} inputMode="tel" autoComplete="tel" />
               </div>
             </div>
+            {/* Pravilo vlasnika 2026-12-08; trošak isporuke se ranije nigde nije navodio. */}
+            <p className="pn-help" style={{ marginTop: 12 }}>
+              Poštarinu plaća primalac kada je ukupan iznos porudžbine (posle rabata, sa PDV-om) ispod 10.000 RSD.
+            </p>
           </section>
         </div>
 
@@ -477,6 +481,7 @@ export function RequestCartForm({ view }: { view: RequestCartView }) {
             ) : null}
             <p id="korpa-sta-je" className="pn-small pn-muted">
               Zahtev nije porudžbina, faktura ni rezervacija. Kancelarija proverava raspoloživost, cene i isporuku i potvrđuje ga.
+              Slanjem zahteva prihvatate <Link href="/uslovi-koriscenja">uslove prodaje</Link>.
             </p>
             {result && !result.ok ? (
               <div className="pn-note" data-tone="danger" role="alert">

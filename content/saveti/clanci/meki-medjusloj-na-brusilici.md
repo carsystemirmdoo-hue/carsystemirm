@@ -21,7 +21,6 @@ poreklopitanja:
     - https://festoolownersgroup.com/threads/sander-pad-differences.51
 brendovi:
   - carsystem
-  - carfit
   - rm
   - baslac
 proizvodi:
@@ -29,7 +28,6 @@ proizvodi:
   - carsystem-soft-interface-pad
   - carsystem-proflex-interface-pad-150-mm-15-holes
   - carsystem-excenter-back-pad-t-19
-  - carfit-soft-interface-pads-micro
 povezani:
   - SV-0073
   - SV-0071
@@ -57,12 +55,6 @@ izvori:
     verzija: "V02, 07/2019"
     pristupljeno: 2026-10-08
     tip: tehnicki-list
-  - id: carfit-katalog-2026
-    naziv: "C.A.R.FIT (August Handel GmbH), Car Refinish Consumables katalog 2026, Soft Interface Pads"
-    dokument: /documents/carfit/catalogs/carfit-catalogue-2026.pdf
-    verzija: "2026"
-    pristupljeno: 2026-10-08
-    tip: katalog-proizvodjaca
   - id: baslac-blend-51k
     naziv: "baslac, Technical Information Mazda Rhodium White Met, Color 51K for Basecoat — Blend in repair process on the adjacent panel"
     url: https://techinfo.baslac.com/en/Mazda51K_chart_blend_in_process_1.pdf
@@ -109,7 +101,6 @@ Međuslojevi se razlikuju po debljini i tvrdoći, a od toga zavisi odnos snage b
 | Carsystem Interface Pad, 150 mm, 25 rupa | 5 mm i 10 mm[^cs-interface-pad-tds] | različita debljina podešava agresivnost i prilagođavanje krivinama; finiji trag brušenja[^cs-interface-pad-tds] |
 | Carsystem Soft Interface Pad, 150 mm | 10 mm[^cs-katalog-2026] | univerzalni međusloj za krivine, zaobljenja i ivice[^cs-katalog-2026] |
 | Carsystem ProFlex Interface Pad, 150 mm, 15 rupa | meki i srednji 10 mm, tvrdi 5 mm[^cs-katalog-2026] | meki: najfiniji trag za završno brušenje; tvrdi: najveća snaga brušenja[^cs-katalog-2026] |
-| C.A.R.FIT Soft Interface Pads Micro, 150 mm | 5 mm i 10 mm[^carfit-katalog-2026] | mekši rezultat i bez tragova kruženja[^carfit-katalog-2026] |
 
 Iz tabele se vidi opšte pravilo: deblji i mekši međusloj se bolje prilagođava i daje finiji trag, a tanji i tvrđi zadržava više snage brušenja. Isti princip Carsystem opisuje i za podlošku T.19: meka ima najmanju snagu brušenja i najveću fleksibilnost, tvrda obrnuto[^cs-katalog-2026].
 

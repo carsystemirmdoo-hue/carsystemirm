@@ -37,6 +37,7 @@ import {
 } from "@/lib/catalog-constants";
 import type { CarsystemBrand, ProgramGroup, RefinishPhase } from "@/lib/carsystem-data";
 import styles from "./CatalogPage.styles";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 type CatalogModule = {
   key: string;
@@ -1249,7 +1250,7 @@ export function CatalogExplorer({
             onClick={() => selectBrand(offeredBrand.offeredWithin ?? "")}
           >
             <span>Proizvođač: {offeredBrand.name}</span>
-            <span aria-hidden="true">×</span>
+            <span aria-hidden="true"><CloseIcon /></span>
             <span className="sr-only">Prikažite ceo {brandBySlug.get(offeredBrand.offeredWithin)?.name ?? ""} program</span>
           </button>
           <p className={styles.activeCategoryHint}>
@@ -1268,7 +1269,7 @@ export function CatalogExplorer({
             onClick={() => setCategorySlug("")}
           >
             <span>Kategorija: {activeCategory.label}</span>
-            <span aria-hidden="true">×</span>
+            <span aria-hidden="true"><CloseIcon /></span>
             <span className="sr-only">Uklonite filter kategorije</span>
           </button>
           <p className={styles.activeCategoryHint}>{activeCategory.description}</p>
@@ -1290,7 +1291,7 @@ export function CatalogExplorer({
             onClick={() => selectBrand("")}
           >
             <span>Prikažite sve proizvođače</span>
-            <span aria-hidden="true">×</span>
+            <span aria-hidden="true"><CloseIcon /></span>
           </button>
           <p className={styles.activeCategoryHint}>
             {brandBySlug.get(parentBrandSlug)?.name ?? "Izabrani proizvođač"} nema proizvoda

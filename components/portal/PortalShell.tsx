@@ -10,6 +10,7 @@ import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "rea
 import { AutoSortTables } from "./AutoSortTables";
 import { NotificationBell } from "./NotificationBell";
 import { PortalNavProgress } from "./PortalNavProgress";
+import { SkipToContent } from "@/components/layout/SkipToContent";
 import { PortalIcon, type PortalIconName } from "./PortalIcon";
 import {
   sidebarCookieValue,
@@ -70,6 +71,11 @@ const CRUMB_LABELS: Record<string, string> = {
   prodaja: "Prodaja",
   povrati: "Povrati i minus fakture",
   dugovanja: "Dugovanja",
+  "stop-lista": "Stop lista",
+  starost: "Dug po starosti",
+  naplata: "Naplata",
+  godine: "Prodaja po godinama",
+  "mesecni-izvestaj": "Mesečni izveštaj",
   limiti: "Kreditni limiti",
   zalihe: "Zalihe",
   nabavka: "Nabavka",
@@ -265,6 +271,7 @@ export function PortalShell({
 
   return (
     <div className="portal-root" data-sidebar={collapsed ? "collapsed" : "expanded"}>
+      <SkipToContent />
       <div
         className="portal-mobile-scrim"
         data-open={mobileOpen}

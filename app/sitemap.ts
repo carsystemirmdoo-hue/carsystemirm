@@ -23,6 +23,9 @@ const staticRoutes = [
   "/kontakt",
   "/dokumentacija",
   "/b2b-saradnja",
+  "/politika-privatnosti",
+  "/uslovi-koriscenja",
+  "/reklamacije",
 ];
 
 /*

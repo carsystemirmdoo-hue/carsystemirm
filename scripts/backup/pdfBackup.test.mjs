@@ -63,3 +63,56 @@ test("PDF kopija: nov, promenjen i obrisan fajl; ništa se ne briše iz skladiš
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("PDF rok čuvanja: suvi prolaz ništa ne briše; pravi briše objekte i snimke indeksa starije od 12 meseci", { skip: hasAge ? false : "age nije instaliran" }, async () => {
+  const { pruneOnly } = await import("./pdf-backup.mjs");
+  const root = mkdtempSync(join(tmpdir(), "pdf-rok-"));
+  const src = join(root, "izvor"), dest = join(root, "skladiste"), state = join(root, "stanje.json");
+  mkdirSync(src, { recursive: true });
+  spawnSync("age-keygen", ["-o", join(root, "k.key")]);
+  writeFileSync(join(root, "k.pub"), spawnSync("age-keygen", ["-y", join(root, "k.key")]).stdout);
+  const opts = { source: src, dest, state, recipients: join(root, "k.pub") };
+  const objects = () => readdirSync(join(dest, "objects"), { recursive: true }).filter((f) => String(f).endsWith(".age")).length;
+  try {
+    writeFileSync(join(src, "stari.pdf"), "%PDF-stari");
+    writeFileSync(join(src, "zivi.pdf"), "%PDF-zivi");
+    await runBackup(opts);
+    unlinkSync(join(src, "stari.pdf"));
+    await new Promise((r) => setTimeout(r, 1100));
+    await runBackup(opts);
+    assert.equal(objects(), 2);
+    // Pomeri vremena u stanju unazad: stari.pdf obrisan pre 13 meseci, sve sačuvano pre 2 godine.
+    const st = JSON.parse(readFileSync(state, "utf8"));
+    const longAgo = new Date(Date.now() - 2 * 365 * 86400000).toISOString();
+    st.files["stari.pdf"].missingSince = new Date(Date.now() - 400 * 86400000).toISOString();
+    for (const o of Object.values(st.objects)) o.storedAt = longAgo;
+    writeFileSync(state, JSON.stringify(st));
+    writeFileSync(join(dest, "index", "20200101T000000Z.json.age"), "stari snimak");
+    const snapsBefore = readdirSync(join(dest, "index")).length;
+
+    const dry = await pruneOnly({ dest, state, "suvi-prolaz": true });
+    assert.deepEqual([dry.objekata, dry.zapisaFajlova, dry.snimakaIndeksa], [1, 1, 1]);
+    assert.equal(objects(), 2, "suvi prolaz ništa ne briše");
+    assert.equal(readdirSync(join(dest, "index")).length, snapsBefore);
+    assert.ok(JSON.parse(readFileSync(state, "utf8")).files["stari.pdf"], "suvi prolaz ne menja stanje");
+    await assert.rejects(pruneOnly({ dest, state }), /--recipients/);
+    await assert.rejects(pruneOnly({ dest, state, "suvi-prolaz": true, sada: "2999-01-01T00:00:00Z" }), /budućnosti/);
+
+    // Dnevni prolaz sam primenjuje rok.
+    const s = await runBackup(opts);
+    assert.equal(s.obrisanoPoRoku, 1);
+    assert.equal(objects(), 1);
+    assert.ok(!readdirSync(join(dest, "index")).includes("20200101T000000Z.json.age"));
+    const after = JSON.parse(readFileSync(state, "utf8"));
+    assert.equal(after.files["stari.pdf"], undefined);
+    assert.ok(after.files["zivi.pdf"], "živa kopija ostaje iako je sačuvana pre 2 godine");
+
+    // Vraćanje iz najnovijeg indeksa i dalje radi.
+    const out = join(root, "vraceno");
+    const newest = readdirSync(join(dest, "index")).sort().at(-1);
+    const r = await restorePdfs({ dest, index: join(dest, "index", newest), identity: join(root, "k.key"), out });
+    assert.deepEqual([r.restored, r.problems.length], [1, 0]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

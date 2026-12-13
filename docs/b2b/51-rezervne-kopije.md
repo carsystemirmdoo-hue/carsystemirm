@@ -6,7 +6,7 @@ kancelarijskog računara posle konektora 0.3.12 i migracije 0037. Ovaj dokument 
 lozinke ni ključeve.
 
 Kancelarijski računar čuva kopije baze **lokalno**, uz ograničeno čuvanje (KANC-01: 7 dnevnih, 4 nedeljne,
-3 mesečne). `offsite_stored` znači „sačuvano na firminom računaru (van GitHub-a)“ — **ne** kopija u oblaku:
+3 mesečne) i rok od najviše 12 meseci za sve kopije (vidi „Rok čuvanja“). `offsite_stored` znači „sačuvano na firminom računaru (van GitHub-a)“ — **ne** kopija u oblaku:
 Google Drive se otprema ručno i portal ga ne prati. PDF kopija je opciona i trenutno isključena (dokumenti su
 u BizniSoftu; nezavisna kopija BizniSoft baze još nije potvrđena).
 
@@ -14,11 +14,38 @@ u BizniSoftu; nezavisna kopija BizniSoft baze još nije potvrđena).
 
 | Zapis (`backup_runs.kind`) | Šta dokazuje | Upozorenje |
 |---|---|---|
-| `db_verified` | kopija iz jednog snimka vraćena u praznu bazu; manifest se poklopio | posle 30 h |
+| `db_verified` | kopija iz jednog snimka vraćena u praznu bazu; manifest se poklopio | posle 42 radna sata (vikend se ne računa) |
 | `offsite_stored` | šifrovana kopija preuzeta, otisak proveren, sačuvana VAN GitHub-a | posle 36 h |
 | `pdf_backup` | dnevna inkrementalna šifrovana kopija izvornih PDF-ova | posle 36 h |
 
 Proverena kopija nije isto što i kopija van GitHub-a — prikaz to izričito kaže.
+
+## Rok čuvanja: 12 meseci (od 8. 12. 2026)
+
+Politika privatnosti (`app/politika-privatnosti/page.tsx`, odeljak 4) obećava: **rezervne kopije se čuvaju
+12 meseci**. Granica je isti trenutak 12 kalendarskih meseci ranije (`retentionCutoff` u
+`lib/backup/retention.mjs`; 31. u mesecu → poslednji dan kraćeg meseca). Rok se ne podešava.
+
+| Gde | Šta se briše | Ko briše |
+|---|---|---|
+| GitHub artefakt (privatni repo) | sve posle 7 dana | GitHub (`retention-days: 7`) |
+| Kopije baze na firminom računaru | svaka kopija starija od 12 meseci — **bez izuzetka**, ni mesečna ni najnovija ne ostaju posle roka; unutar roka važe dnevna/nedeljna/mesečna pravila | `offsite-pull.mjs` posle svakog preuzimanja |
+| PDF objekti | objekat koji 12 meseci **nije trenutna verzija nijednog postojećeg originala** (rok teče od zamene novom verzijom, `replacedAt`, ili od brisanja originala, `missingSince`) | `pdf-backup.mjs run` na kraju svakog prolaza |
+| Šifrovani snimci PDF indeksa (`index/*.json.age`) | stariji od 12 meseci, osim najnovijeg | isto |
+| Google Drive (ručno otpremanje) | fascikle kopija starije od 12 meseci | **ručno** — portal Drive ne vidi; proveriti jednom mesečno |
+
+PDF objekat koji je trenutni sadržaj postojećeg originala je živa kopija tog originala i ostaje dok original
+postoji, ma koliko star bio. Za stari indeks bez `replacedAt` vreme zamene je `storedAt` sledeće verzije; kada
+ni to ne postoji, objekat se ne briše automatski (ne može se dokazati da je istekao).
+
+Suvi prolaz (ništa ne briše, ne menja stanje, bez mreže):
+
+- kopije baze: `node scripts/backup/offsite-pull.mjs --samo-ciscenje --suvi-prolaz --dest <fascikla>`;
+- PDF: `node scripts/backup/pdf-backup.mjs ciscenje --suvi-prolaz --dest <skladište> --state <stanje.json>`;
+- na KANC-01 oba odjednom: `.\windows\kopije.ps1 -Akcija SuviProlaz`.
+
+Izveštaj suvog prolaza PDF-a nosi samo brojeve (putanje mogu sadržati nazive kupaca). Brisanje počinje tek kada
+se na računar instalira paket kopija sa ovom izmenom.
 
 ## Kopija baze (`scripts/backup/db-backup.mjs`)
 
@@ -45,13 +72,15 @@ manifestu (`scripts/backup/app-check.mjs`) → brisanje vraćene baze.
 
 Skladište adresirano sadržajem (`objects/ab/<sha256>.pdf.age`): nov i promenjen
 fajl → nov objekat, stara verzija ostaje; obrisan original → `missingSince` u
-indeksu, objekat ostaje. Ništa se automatski ne briše. Indeks u skladištu je
-šifrovan; stanje sa putanjama ostaje na računaru gde su PDF-ovi.
+indeksu, objekat ostaje — do isteka roka od 12 meseci (vidi „Rok čuvanja“). Objekti
+se brišu pre upisa novog stanja, pa prekinut prolaz sledeći put završi isto brisanje.
+Indeks u skladištu je šifrovan; stanje sa putanjama ostaje na računaru gde su PDF-ovi.
 
 ## Van GitHub-a (`scripts/backup/offsite-pull.mjs`)
 
 Poslednji artefakt → provera SHA-256 → `<dest>/<vreme>/` → politika čuvanja
-(14 dnevnih, 8 nedeljnih, 12 mesečnih; `lib/backup/retention.mjs`) → izveštaj (`--izvestaj`).
+(rok 12 meseci; unutar roka 14 dnevnih, 8 nedeljnih, 12 mesečnih — KANC-01 7/4/3;
+`--mesecnih` najviše 12; `lib/backup/retention.mjs`) → izveštaj (`--izvestaj`).
 Privatni ključ nije potreban na tom računaru, a ni lozinka baze.
 
 ## Potpisana potvrda sa računara (0037, konektor 0.3.12)
@@ -68,8 +97,10 @@ upis ide samo kroz `record_device_backup` (SECURITY DEFINER, EXECUTE samo za `ca
 
 ## Tokovi (privatni repo, ne ovaj)
 
-`Kopija baze` (dnevno 01:17 UTC) i `Nadzor kopije` (pada ako je poslednja uspešna
-starija od 30 h). Fiksirane verzije: akcije po punom SHA, `postgres:17.11-bookworm`
+`Kopija baze` (utorak–subota 01:17 UTC, tj. za rad od ponedeljka do petka; od
+2026-11-30, jer je dnevni izvoz trošio mesečnu kvotu prenosa Neon Free plana) i
+`Nadzor kopije` (pada ako je poslednja uspešna starija od 30 h, a od 80 h kada je
+poslednja bila subotnja). Fiksirane verzije: akcije po punom SHA, `postgres:17.11-bookworm`
 po digestu, `age` v1.3.2 po SHA-256. Dozvole: globalno nijedna; posao kopije
 `contents: read`; nadzor `actions: read`. Artefakt 7 dana, samo `.age`, status, otisci.
 

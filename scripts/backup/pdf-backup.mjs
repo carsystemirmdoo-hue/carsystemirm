@@ -4,11 +4,15 @@
  *
  *   node scripts/backup/pdf-backup.mjs run --source <fascikla> --dest <skladište> --state <stanje.json> --recipients <age.pub> [--izvestaj <izvestaj.json>]
  *   node scripts/backup/pdf-backup.mjs restore --dest <skladište> --index <index.json.age> --identity <age.key> --out <fascikla> [--prefix 2026/]
+ *   node scripts/backup/pdf-backup.mjs ciscenje --dest <skladište> --state <stanje.json> --recipients <age.pub> [--suvi-prolaz]
  *
  * - Izvor se samo čita; ništa se ne pomera ni ne briše.
  * - Skladište je adresirano sadržajem (`objects/ab/<sha256>.pdf.age`): promenjen
  *   fajl dobija nov objekat, stari ostaje; obrisan original se samo beleži.
- *   Ovaj alat NIKAD ne briše objekat iz skladišta.
+ * - Rok čuvanja 12 meseci (politika privatnosti, odeljak 4): na kraju svakog
+ *   `run` prolaza brišu se objekti koji 12 meseci nisu trenutna verzija nijednog
+ *   postojećeg originala i snimci indeksa stariji od 12 meseci (najnoviji ostaje).
+ *   `ciscenje --suvi-prolaz` samo pokazuje koliko bi bilo obrisano.
  * - Stanje (`--state`) je lokalno, na istom računaru gde su PDF-ovi (600).
  *   U skladište ide samo ŠIFROVAN indeks (`index/<vreme>.json.age`), jer
  *   putanje mogu sadržati nazive kupaca.
@@ -21,7 +25,8 @@ import { chmodSync, createReadStream, existsSync, mkdirSync, readdirSync, readFi
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { installAbortHandlers, isAborting, killOnAbort, onAbort } from "../../lib/backup/abort.mjs";
 import { checkDeviceBackupReport } from "../../lib/backup/deviceReport.mjs";
-import { applyScan, emptyIndex, markStored, objectPath, planScan } from "../../lib/backup/pdfIndex.mjs";
+import { applyScan, emptyIndex, markStored, objectPath, planPdfRetention, planScan } from "../../lib/backup/pdfIndex.mjs";
+import { retentionCutoff } from "../../lib/backup/retention.mjs";
 import { pathToFileURL } from "node:url";
 import { makeLogger, redact } from "../../lib/backup/redact.mjs";
 
@@ -94,6 +99,76 @@ export function cleanupStale(dest, statePath) {
   return removed;
 }
 
+/**
+ * Rok čuvanja nad skladištem. Objekti se brišu PRE upisa novog stanja: ako se
+ * prolaz prekine između, sledeći prolaz napravi isti plan i završi brisanje
+ * (u suprotnom bi obrisan zapis ostavio objekat koji niko više ne prati).
+ * Izveštaj ne nosi putanje (mogu sadržati nazive kupaca), samo brojeve.
+ */
+export function pruneStore(dest, index, { now = new Date(), dryRun = false } = {}) {
+  const cutoff = retentionCutoff(now);
+  const snapshots = existsSync(join(dest, "index")) ? readdirSync(join(dest, "index")) : [];
+  const plan = planPdfRetention(index, cutoff, snapshots);
+  if (!dryRun) {
+    for (const sha of plan.removeObjects) rmSync(join(dest, objectPath(sha)), { force: true });
+    for (const name of plan.removeSnapshots) rmSync(join(dest, "index", name), { force: true });
+  }
+  return {
+    index: plan.index,
+    summary: {
+      granica: cutoff,
+      objekata: plan.removeObjects.length,
+      zapisaFajlova: plan.removedFiles.length,
+      snimakaIndeksa: plan.removeSnapshots.length,
+      ostajeObjekata: Object.keys(plan.index.objects).length,
+    },
+  };
+}
+
+async function writeIndex(dest, statePath, recipients, index, now) {
+  const plainIndex = join(dirname(resolve(statePath)), `.indeks-${randomBytes(4).toString("hex")}.json`);
+  const offPlain = onAbort(() => rmSync(plainIndex, { force: true }));
+  writeFileSync(plainIndex, JSON.stringify(index), { mode: 0o600 });
+  const indexOut = join(dest, "index", `${now.replace(/[-:]/g, "").replace(/\..+/, "Z")}.json.age`);
+  const offIdx = onAbort(() => rmSync(indexOut, { force: true }));
+  try {
+    await age(["--encrypt", "--recipients-file", recipients, "--output", indexOut, plainIndex]);
+  } finally {
+    rmSync(plainIndex, { force: true });
+    offPlain();
+    offIdx();
+  }
+  writeFileSync(statePath, JSON.stringify(index, null, 1), { mode: 0o600 });
+  chmodSync(statePath, 0o600);
+}
+
+/** Merni trenutak roka; `--sada` (proba) sme samo u prošlost — nikad ne skraćuje rok. */
+function pruneNow(o, fallback = new Date()) {
+  if (!o.sada) return fallback;
+  const t = new Date(o.sada);
+  if (Number.isNaN(t.getTime()) || t.getTime() > Date.now()) throw new Error("--sada mora biti ispravno vreme, ne u budućnosti.");
+  return t;
+}
+
+/** `ciscenje`: samo rok čuvanja, bez kopiranja. `--suvi-prolaz` ništa ne briše ni ne upisuje. */
+export async function pruneOnly(o) {
+  for (const k of ["dest", "state"]) if (!o[k]) throw new Error(`ciscenje traži --${k}.`);
+  const dryRun = o["suvi-prolaz"] === true;
+  if (!dryRun && !o.recipients) throw new Error("ciscenje bez --suvi-prolaz traži --recipients (novi šifrovan indeks).");
+  if (!existsSync(o.state)) throw new Error("Stanje PDF kopije ne postoji — nema šta da se čisti.");
+  const dest = resolve(o.dest);
+  const index = JSON.parse(readFileSync(o.state, "utf8"));
+  const pruned = pruneStore(dest, index, { dryRun, now: pruneNow(o) });
+  if (dryRun) {
+    log(`SUVI PROLAZ (ništa nije obrisano): po roku bi se obrisalo ${JSON.stringify(pruned.summary)}`);
+    return pruned.summary;
+  }
+  const changed = pruned.summary.objekata || pruned.summary.zapisaFajlova;
+  if (changed) await writeIndex(dest, o.state, o.recipients, pruned.index, new Date().toISOString());
+  log(`PDF rok čuvanja: ${JSON.stringify(pruned.summary)}`);
+  return pruned.summary;
+}
+
 export async function runBackup(o) {
   for (const k of ["source", "dest", "state", "recipients"]) if (!o[k]) throw new Error(`run traži --${k}.`);
   const source = resolve(o.source);
@@ -136,21 +211,10 @@ export async function runBackup(o) {
     stored += 1;
   }
 
-  // Indeks: šifrovan u skladište, otvoren samo lokalno.
-  const plainIndex = join(dirname(resolve(o.state)), `.indeks-${randomBytes(4).toString("hex")}.json`);
-  const offPlain = onAbort(() => rmSync(plainIndex, { force: true }));
-  writeFileSync(plainIndex, JSON.stringify(index), { mode: 0o600 });
-  const indexOut = join(dest, "index", `${now.replace(/[-:]/g, "").replace(/\..+/, "Z")}.json.age`);
-  const offIdx = onAbort(() => rmSync(indexOut, { force: true }));
-  try {
-    await age(["--encrypt", "--recipients-file", o.recipients, "--output", indexOut, plainIndex]);
-  } finally {
-    rmSync(plainIndex, { force: true });
-    offPlain();
-    offIdx();
-  }
-  writeFileSync(o.state, JSON.stringify(index, null, 1), { mode: 0o600 });
-  chmodSync(o.state, 0o600);
+  // Rok čuvanja (12 meseci), pa indeks: šifrovan u skladište, otvoren samo lokalno.
+  const pruned = pruneStore(dest, index, { now: pruneNow(o, new Date(now)) });
+  index = pruned.index;
+  await writeIndex(dest, o.state, o.recipients, index, now);
 
   const summary = {
     pregledano: scan.length,
@@ -160,6 +224,7 @@ export async function runBackup(o) {
     nestalihUIzvoru: applied.missing.length,
     novihObjekata: stored,
     ukupnoObjekata: Object.keys(index.objects).length,
+    obrisanoPoRoku: pruned.summary.objekata,
   };
   log(`PDF kopija: ${JSON.stringify(summary)}`);
   if (o.izvestaj) {
@@ -210,9 +275,9 @@ export async function restorePdfs(o) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   installAbortHandlers(log);
   const o = args();
-  const fn = { run: runBackup, restore: restorePdfs }[o._];
+  const fn = { run: runBackup, restore: restorePdfs, ciscenje: pruneOnly }[o._];
   if (!fn) {
-    log("Komande: run, restore");
+    log("Komande: run, restore, ciscenje");
     process.exit(2);
   }
   fn(o).catch((e) => {

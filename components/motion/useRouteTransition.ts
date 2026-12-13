@@ -24,6 +24,14 @@ const REVEAL_DURATION = 320;
 const VISUAL_EVENT_GRACE = 80;
 const ROUTE_FALLBACK_DURATION = 5_500;
 /**
+ * Najduže držanje zavese pri PUNOM učitavanju (2026-12-08, revizija kvaliteta).
+ * Ranije je i prvo učitavanje čekalo do 5,5 s na fontove i slike, a za to vreme
+ * stranica nije primala klik, skrol ni Tab. Fontovi imaju `display: swap` sa
+ * usklađenom zamenom, pa posle ovog roka strana se otkriva i ako nešto kasni.
+ * Pri smanjenim pokretima zavesa se ne drži zbog fontova i slika uopšte.
+ */
+const BOOT_FALLBACK_DURATION = 1_200;
+/**
  * Najduže dodatno čekanje na slike prvog ekrana nove strane dok je zavesa
  * spuštena (2026-11-04). Brze slike se tako pojave zajedno sa stranom umesto
  * da „dolaze" posle nje; spora slika ne zadržava prelaz duže od ovoga.
@@ -527,7 +535,16 @@ export function useRouteTransition() {
 
   useEffect(() => {
     function blockKeyboardNavigation(event: KeyboardEvent) {
-      if (event.key === "Tab" && machineRef.current.phase !== "idle") {
+      /*
+       * Tab se zadržava samo dok se stara strana menja novom (zatvaranje,
+       * pokriveno, učitavanje rute) — fokus bi inače otišao na element koji
+       * upravo nestaje. Pri prvom učitavanju i otkrivanju tastatura radi.
+       */
+      const phase = machineRef.current.phase;
+      const swapping =
+        machineRef.current.kind !== "boot" &&
+        (phase === "closing" || phase === "covered" || phase === "navigating");
+      if (event.key === "Tab" && swapping) {
         event.preventDefault();
       }
     }
@@ -564,9 +581,14 @@ export function useRouteTransition() {
 
     syncDocumentPhase("booting");
     clearTimers();
-    scheduleRouteFallback(machineRef.current.token);
+    if (prefersReducedMotionNow()) {
+      beginOpening(machineRef.current.token);
+      return;
+    }
+    scheduleRouteFallback(machineRef.current.token, BOOT_FALLBACK_DURATION);
     void revealWhenReady(machineRef.current.token, routeKey);
   }, [
+    beginOpening,
     clearTimers,
     commitMachine,
     revealWhenReady,

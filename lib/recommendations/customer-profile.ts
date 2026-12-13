@@ -17,6 +17,7 @@ import {
 import { freshnessOf } from "@/lib/recommendations/freshness.mjs";
 import { rankSuggestions } from "@/lib/recommendations/suggestionRanking.mjs";
 import { recommendationRows, type RecommendationRow } from "@/lib/recommendations/query";
+import { cachedByInputVersion, scopeKey } from "@/lib/cache/input-version-cache";
 
 /**
  * Profili kupaca za karticu i radnu listu „Za razgovor".
@@ -39,7 +40,20 @@ function inScope(column: SQL, scope: LedgerScope): SQL {
   return sql`${column} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
 }
 
+/**
+ * Profili za listu „Za razgovor“ čitaju sve potvrđene stavke u opsegu (za
+ * vlasnika ~82.000 redova + ceo aktivan obračun, ~10 MB po otvaranju). Za više
+ * kupaca se zato keširaju dok se ulaz ne promeni (`lib/cache/input-version-cache.ts`);
+ * pojedinačan kupac (kartica kupca) se čita sveže. Rezultat se ne sme menjati.
+ */
 export async function loadCustomerProfiles(scope: LedgerScope, now: Date = new Date()) {
+  if (scope.customerIds !== null && scope.customerIds.length <= 1) return loadCustomerProfilesFresh(scope, now);
+  return cachedByInputVersion(`customer-profiles|${scopeKey(scope.customerIds)}|${belgradeDate(now)}`, () =>
+    loadCustomerProfilesFresh(scope, now),
+  );
+}
+
+async function loadCustomerProfilesFresh(scope: LedgerScope, now: Date) {
   const db = getDb();
   const today = belgradeDate(now);
 

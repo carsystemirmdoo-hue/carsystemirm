@@ -153,8 +153,8 @@ export function RebateChangePanel({
 
       {mode === "grupa" && family ? (
         <div className="rr-field">
-          <span>Grupa</span>
-          <select value={groupKey} onChange={(e) => { setGroupKey(e.target.value); reset(); }}>
+          <span id="rc-grupa-oznaka">Grupa</span>
+          <select aria-labelledby="rc-grupa-oznaka" value={groupKey} onChange={(e) => { setGroupKey(e.target.value); reset(); }}>
             {families.map((f) => (
               <option key={f.key} value={f.key}>
                 „{f.key}“ · sada {pct(f.percent)} · {countOf(f.members.length, ARTIKAL)}
@@ -181,7 +181,7 @@ export function RebateChangePanel({
       {mode === "vise" ? (
         <div className="rr-field">
           <span>Artikli ({picked.size} izabrano)</span>
-          <input placeholder="Pretraga po šifri ili nazivu" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          <input aria-label="Pretraga artikala po šifri ili nazivu" placeholder="Pretraga po šifri ili nazivu" value={filter} onChange={(e) => setFilter(e.target.value)} />
           <div className="rc-pick">
             {shown.slice(0, 300).map((a) => (
               <label key={a.articleId}>

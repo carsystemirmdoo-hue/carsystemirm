@@ -49008,7 +49008,6 @@
    },
    "brendovi": [
     "carsystem",
-    "carfit",
     "rm",
     "baslac"
    ],
@@ -49016,8 +49015,7 @@
     "carsystem-interface-pad",
     "carsystem-soft-interface-pad",
     "carsystem-proflex-interface-pad-150-mm-15-holes",
-    "carsystem-excenter-back-pad-t-19",
-    "carfit-soft-interface-pads-micro"
+    "carsystem-excenter-back-pad-t-19"
    ],
    "povezani": [
     "SV-0073",
@@ -49052,14 +49050,6 @@
      "verzija": "V02, 07/2019",
      "pristupljeno": "2026-10-08",
      "tip": "tehnicki-list"
-    },
-    {
-     "id": "carfit-katalog-2026",
-     "naziv": "C.A.R.FIT (August Handel GmbH), Car Refinish Consumables katalog 2026, Soft Interface Pads",
-     "dokument": "/documents/carfit/catalogs/carfit-catalogue-2026.pdf",
-     "verzija": "2026",
-     "pristupljeno": "2026-10-08",
-     "tip": "katalog-proizvodjaca"
     },
     {
      "id": "baslac-blend-51k",
@@ -49103,8 +49093,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 618,
-   "otisak": "4f46d7116d1348fdd3f9",
+   "reci": 600,
+   "otisak": "662e165de4fe2fad0896",
    "blocks": [
     {
      "t": "p",
@@ -49376,34 +49366,6 @@
         {
          "t": "cite",
          "id": "cs-katalog-2026"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "t": "text",
-         "v": "C.A.R.FIT Soft Interface Pads Micro, 150 mm"
-        }
-       ],
-       [
-        {
-         "t": "text",
-         "v": "5 mm i 10 mm"
-        },
-        {
-         "t": "cite",
-         "id": "carfit-katalog-2026"
-        }
-       ],
-       [
-        {
-         "t": "text",
-         "v": "mekši rezultat i bez tragova kruženja"
-        },
-        {
-         "t": "cite",
-         "id": "carfit-katalog-2026"
         }
        ]
       ]

@@ -89,7 +89,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                 <option value="svi">Svi kupci sa kupovinom</option>
               </select>
             </label>
-            <button type="submit">Prikaži</button>
+            <button type="submit">Prikažite</button>
           </form>
         </div>
         <div className="portal-table-wrap">

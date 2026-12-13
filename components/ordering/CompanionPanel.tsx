@@ -8,6 +8,7 @@ import {
 } from "@/app/kupac/naruci/actions";
 import type { CompanionSuggestion } from "@/lib/ordering/companions";
 import styles from "./CompanionPanel.module.css";
+import { CloseIcon } from "@/components/ui/CloseIcon";
 
 /** Događaj posle uspešnog dodavanja artikla u korpu (Izbor robe i katalog). */
 export const PICKED_EVENT = "cs-izabrano";
@@ -160,7 +161,7 @@ export function CompanionPanel() {
           onClick={close}
           aria-label="Zatvorite predlog"
         >
-          ×
+          <CloseIcon />
         </button>
       </div>
       {lids.length ? (

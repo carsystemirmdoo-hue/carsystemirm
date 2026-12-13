@@ -51,7 +51,7 @@ export function TrazenoList({ rows, canResolve }: { rows: StockRequestRow[]; can
               <tr key={r.id}>
                 {canResolve ? (
                   <td>
-                    <input type="checkbox" name="id" value={r.id} aria-label={`Označi ${r.code}`} />
+                    <input type="checkbox" name="id" value={r.id} aria-label={`Označite ${r.code}`} />
                   </td>
                 ) : null}
                 <td>{dmy(r.createdAt)}</td>
@@ -73,7 +73,7 @@ export function TrazenoList({ rows, canResolve }: { rows: StockRequestRow[]; can
         <div className="portal-inline-form" style={{ marginTop: "0.75rem" }}>
           <input name="resenje" placeholder="Kako je rešeno (poručeno, stiglo…)" aria-label="Kako je rešeno" maxLength={200} required />
           <button type="submit" className="portal-button" disabled={pending}>
-            {pending ? "Upisujem…" : "Označi označene kao rešeno"}
+            {pending ? "Upisujem…" : "Označene upišite kao rešene"}
           </button>
           {state.ok ? <span role="status">{state.ok}</span> : null}
           {state.error ? <span role="alert" className="portal-error">{state.error}</span> : null}

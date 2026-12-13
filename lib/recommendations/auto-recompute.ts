@@ -93,7 +93,7 @@ export type ProcessResult = { processed: number; succeeded: number; failed: numb
  * procesa: zahtev se preuzima pod zaključavanjem, a jedan obračun u isto
  * vreme čuva i `recommendation_runs_one_running`.
  */
-export async function processRecomputeQueue(options: { now?: Date; recompute?: Recompute; maxRounds?: number } = {}): Promise<ProcessResult> {
+export async function processRecomputeQueue(options: { now?: Date; recompute?: Recompute; maxRounds?: number; quietMs?: number } = {}): Promise<ProcessResult> {
   const result: ProcessResult = { processed: 0, succeeded: 0, failed: 0, deferred: false };
   if (!isAutoRecomputeEnabled()) return result;
   const db = getDb();
@@ -111,7 +111,9 @@ export async function processRecomputeQueue(options: { now?: Date; recompute?: R
       const [r] = [
         ...(await tx.execute<{ id: string }>(sql`
           SELECT id FROM recommendation_recompute_requests
-           WHERE status = 'pending' ORDER BY requested_at LIMIT 1 FOR UPDATE SKIP LOCKED`)),
+           WHERE status = 'pending'
+             AND updated_at <= now() - ${`${Math.max(0, Math.floor((options.quietMs ?? 0) / 1000))} seconds`}::interval
+           ORDER BY requested_at LIMIT 1 FOR UPDATE SKIP LOCKED`)),
       ];
       if (!r) return null;
       const [busy] = [...(await tx.execute<{ id: string }>(sql`SELECT id FROM recommendation_recompute_requests WHERE status = 'running' LIMIT 1`))];
@@ -174,14 +176,26 @@ export async function processRecomputeQueue(options: { now?: Date; recompute?: R
 }
 
 /**
+ * Mirovanje posle poslednjeg dokumenta sa konektora pre nego što uvoz SAM
+ * pokrene obračun. Obično obračun pokreće heartbeat na kraju ciklusa (posle
+ * svih dokumenata); ovo je rezerva ako heartbeat ne stigne.
+ *
+ * Zašto: svaki dokument je pokretao obradu odmah, pa je ciklus od 5 dokumenata
+ * davao 5 obračuna u 16 s (2026-12-01). Svaki obračun čita ~16 MB ulaza iz
+ * baze, a mesečna kvota prenosa Neon Free plana je 5 GB.
+ */
+export const DEVICE_RECOMPUTE_QUIET_MS = 10 * 60 * 1000;
+
+/**
  * Pokreće obradu POSLE odgovora na zahtev (uvoz ne čeka obračun). Van
  * Next.js zahteva (testovi, skripte) ne radi ništa — pozivalac tada sam
- * poziva `processRecomputeQueue`.
+ * poziva `processRecomputeQueue`. `quietMs`: obrađuje se samo zahtev koji
+ * toliko dugo nije osvežen (novi dokumenti ga osvežavaju).
  */
-export function scheduleRecomputeProcessing() {
+export function scheduleRecomputeProcessing(options: { quietMs?: number } = {}) {
   if (!isAutoRecomputeEnabled()) return;
   try {
-    after(() => processRecomputeQueue().then(() => undefined).catch(() => undefined));
+    after(() => processRecomputeQueue({ quietMs: options.quietMs }).then(() => undefined).catch(() => undefined));
   } catch {
     // Izvan zahteva: nema šta da se odloži.
   }

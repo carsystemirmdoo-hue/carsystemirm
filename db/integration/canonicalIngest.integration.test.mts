@@ -456,6 +456,8 @@ test("nijedna API ruta ne postoji van izričito dozvoljenog spiska", async (t) =
      */
     "portal/lager-lista/izvoz/route.ts",
     "portal/obavestenja/broj/route.ts",
+    /** Adresnica BEX pošiljke (0069): samo GET, `labels:print`. */
+    "portal/otprema/adresnica/[id]/route.ts",
     "portal/podesavanja/navigacija/route.ts",
     // P2: prijem sa uređaja, iza feature gate-a koji je podrazumevano isključen.
     "sync/heartbeat/route.ts",
@@ -484,6 +486,12 @@ test("nijedna API ruta ne postoji van izričito dozvoljenog spiska", async (t) =
      * tajnom 401; ne čita bazu ni sesiju, ništa ne upisuje — samo revalidatePath i
      * izveštaj o terminima iz repozitorijuma. Cron u vercel.json još nije uključen.
      */
+    /**
+     * Vercel Cron (stop lista, mesečni izveštaj): samo GET sa `Authorization: Bearer
+     * <CRON_SECRET>` (timingSafeEqual); bez tajne od 16+ znakova uvek 401 (fail-closed).
+     */
+    "cron/mesecni-izvestaj/route.ts",
+    "cron/stop-lista/route.ts",
     "saveti/objava/route.ts",
     /*
      * Automatsko osvežavanje zahteva: vraćaju samo otisak (md5 oznaka verzija),

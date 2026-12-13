@@ -93,13 +93,13 @@ export function RepOrderDialog({ customerId, items, phone, onClose }: { customer
               Zahtev <b>{sent.requestNumber}</b> je kod kancelarije. Kupac ga vidi među svojim zahtevima, a kancelarija ga obrađuje kao svaki drugi.
             </p>
             <div className={styles.actions}>
-              <Link className={styles.button} href={`/portal/zahtevi/${sent.orderId}`} style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Otvori zahtev</Link>
+              <Link className={styles.button} href={`/portal/zahtevi/${sent.orderId}`} style={{ display: "inline-flex", alignItems: "center", textDecoration: "none" }}>Otvorite zahtev</Link>
               <button type="button" className={`${styles.button} ${styles.dark}`} onClick={() => dlg.current?.close()}>Gotovo</button>
             </div>
           </>
         ) : (
           <>
-            <h2 id="zahtev-naslov">Pošalji zahtev za kupca</h2>
+            <h2 id="zahtev-naslov">Pošaljite zahtev za kupca</h2>
             <p>Unesite količine koje je kupac tražio. Cene su one koje kupac dobija danas.</p>
             <div className={styles.orderLines}>
               {items.map((i) => {
@@ -154,8 +154,8 @@ export function RepOrderDialog({ customerId, items, phone, onClose }: { customer
             {problems.length ? <p className={`${styles.msg} ${styles.err}`} role="alert">{problems.join(" · ")}</p> : null}
             {error ? <p className={`${styles.msg} ${styles.err}`} role="alert">{error}</p> : null}
             <div className={styles.actions}>
-              <button type="button" className={styles.button} onClick={() => dlg.current?.close()}>Odustani</button>
-              <button type="button" className={`${styles.button} ${styles.primary}`} onClick={send} disabled={!canSend}>{pending ? "Šaljem…" : "Pošalji kancelariji"}</button>
+              <button type="button" className={styles.button} onClick={() => dlg.current?.close()}>Odustanite</button>
+              <button type="button" className={`${styles.button} ${styles.primary}`} onClick={send} disabled={!canSend}>{pending ? "Šaljem…" : "Pošaljite kancelariji"}</button>
             </div>
           </>
         )}

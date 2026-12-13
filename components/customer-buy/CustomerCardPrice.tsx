@@ -10,6 +10,11 @@ import styles from "./CustomerBuy.module.css";
  * proizvoda). Anonimno: ništa.
  */
 export function CustomerCardPrice({ cardKey }: { cardKey: string }) {
+  // Uvek isti omotač: kod prijavljenog kupca CSS mu unapred daje visinu cene (bez pomeranja kartice).
+  return <span className={styles.cardPriceSlot}><CardPriceContent cardKey={cardKey} /></span>;
+}
+
+function CardPriceContent({ cardKey }: { cardKey: string }) {
   const data = useCustomerOffers();
   if (!data || !data.ordering.enabled) return null;
   const mine = data.offers.filter((o) => o.cardKeys.includes(cardKey));

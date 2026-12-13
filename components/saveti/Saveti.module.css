@@ -374,6 +374,7 @@
   margin-top: 22px;
   font-size: clamp(17px, 1.6vw, 19px);
   line-height: 1.6;
+  max-width: 33em;
   color: var(--foreground);
 }
 
@@ -449,6 +450,13 @@
 
 .prose > * + * {
   margin-top: 1.05em;
+}
+
+/* Dužina reda: tekst do ~68 znakova; tabele i napomene zadržavaju punu širinu stuba.
+   U em, ne u ch: „0“ (osnova za ch) je u ovom fontu ~0,66em, a prosečan znak teksta ~0,5em,
+   pa bi 68ch dalo ~90 znakova. 34em ≈ 68 znakova (izmereno 2026-12-09). */
+.prose > :is(p, ul, ol, blockquote) {
+  max-width: 34em;
 }
 
 .prose h2 {

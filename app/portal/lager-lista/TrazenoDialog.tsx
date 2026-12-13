@@ -114,7 +114,7 @@ export function TrazenoDialog({
           ) : null}
           <div className={styles.dlgActions}>
             <button type="button" className="portal-button" onClick={onClose} disabled={pending}>
-              Odustani
+              Odustanite
             </button>
             <button type="submit" className="portal-button" data-variant="primary" disabled={pending}>
               {pending ? "Beležim…" : "Zabeleži"}

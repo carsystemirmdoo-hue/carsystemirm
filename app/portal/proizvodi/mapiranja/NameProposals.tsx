@@ -63,7 +63,7 @@ function NoteField({ p }: { p: NameProposal }) {
             })
           }
         >
-          Sačuvaj opis
+          Sačuvajte opis
         </button>
         {state ? <small className={state.ok ? "np-ok-inline" : "np-err-inline"}>{state.text}</small> : p.ownerNote && !dirty ? <small>{p.ownerNote.by}, {p.ownerNote.at.slice(8, 10)}.{p.ownerNote.at.slice(5, 7)}.</small> : null}
       </div>
@@ -102,11 +102,11 @@ export function NameProposals({ proposals, includeInactive }: { proposals: NameP
           <h2>Predlozi po nazivu ({proposals.length})</h2>
           <p>
             Artikli {includeInactive ? "bez veze" : "koji se prodaju (12 meseci), a nemaju vezu"}, bez artikala van programa. Predlog nije veza: artikal se
-            povezuje tek kada kliknete „Potvrdi“, a svaka potvrda se beleži u Aktivnostima kao Vaša.
+            povezuje tek kada kliknete „Potvrdite“, a svaka potvrda se beleži u Aktivnostima kao Vaša.
           </p>
         </div>
         <Link className="np-toggle" href={includeInactive ? "/portal/proizvodi/mapiranja" : "/portal/proizvodi/mapiranja?predlozi=svi"}>
-          {includeInactive ? "Samo artikli koji se prodaju" : "Prikaži i artikle bez prodaje"}
+          {includeInactive ? "Samo artikli koji se prodaju" : "Prikažite i artikle bez prodaje"}
         </Link>
       </div>
       {msg ? <p className={msg.ok ? "np-ok" : "np-err"} role="status">{msg.text}</p> : null}
@@ -123,7 +123,7 @@ export function NameProposals({ proposals, includeInactive }: { proposals: NameP
                 if (window.confirm(`Potvrditi ${list.length} sigurnih veza za ${BRAND[b] ?? b}?`)) confirm(list.map((p) => ({ articleId: p.articleId, slug: p.candidates[0].slug, variant: p.candidates[0].variant })));
               }}
             >
-              Potvrdi sve sigurne — {BRAND[b] ?? b} ({list.length})
+              Potvrdite sve sigurne — {BRAND[b] ?? b} ({list.length})
             </button>
           ))}
         </div>
@@ -189,7 +189,7 @@ export function NameProposals({ proposals, includeInactive }: { proposals: NameP
                         <td>
                           {c ? (
                             <button type="button" className="np-btn" disabled={pending} onClick={() => confirm([{ articleId: p.articleId, slug: c.slug, variant: c.variant }])}>
-                              Potvrdi
+                              Potvrdite
                             </button>
                           ) : null}
                         </td>

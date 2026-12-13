@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireCapability } from "@/lib/authz/session";
 import { seesAllCustomers } from "@/lib/authz/permissions.mjs";
 import { AssignmentError, assignCustomer, listCustomerAssignees, removeAssignment } from "@/lib/partners/assignment-service";
-import { importReceivablesFile, linkSheetLabel, ReceivablesError, refreshFromGoogle } from "@/lib/sales-tools/receivables-service";
+import { importReceivablesFile, linkSheetLabel, markOldDebt, ReceivablesError, refreshFromGoogle, unmarkOldDebt } from "@/lib/sales-tools/receivables-service";
 
 export type DebtActionResult = { ok: boolean; text: string } | null;
 
@@ -13,6 +13,9 @@ const describe = (r: { changed: boolean; lines: number; warnings: number }) =>
 
 function done() {
   revalidatePath("/portal/dugovanja");
+  revalidatePath("/portal/dugovanja/starost");
+  revalidatePath("/portal/dugovanja/stop-lista");
+  revalidatePath("/portal/placanja/naplata");
   revalidatePath("/portal");
 }
 
@@ -58,6 +61,29 @@ export async function linkSheetLabelAction(input: { key: string; customerId: str
   done();
   revalidatePath("/portal/preporuke");
   return { ok: true, text: "Povezano." };
+}
+
+/** „Stari dug“ (0068): naziv iz tabele izlazi iz zbirova dugovanja (vlasnik i kancelarija). */
+export async function markOldDebtAction(input: { key: string; note?: string }): Promise<DebtActionResult> {
+  const user = await requireCapability("view:dugovanja", "/portal/dugovanja");
+  if (!seesAllCustomers(user)) return { ok: false, text: "Stari dug označavaju vlasnik i kancelarija." };
+  try {
+    await markOldDebt(user, { key: String(input.key ?? ""), note: input.note ?? null });
+  } catch (error) {
+    if (error instanceof ReceivablesError) return { ok: false, text: error.message };
+    throw error;
+  }
+  done();
+  return { ok: true, text: "Izdvojeno kao stari dug." };
+}
+
+/** Vraća naziv iz „starog duga“ u dugovanja. */
+export async function unmarkOldDebtAction(input: { key: string }): Promise<DebtActionResult> {
+  const user = await requireCapability("view:dugovanja", "/portal/dugovanja");
+  if (!seesAllCustomers(user)) return { ok: false, text: "Stari dug menjaju vlasnik i kancelarija." };
+  await unmarkOldDebt(user, { key: String(input.key ?? "") });
+  done();
+  return { ok: true, text: "Vraćeno u dug." };
 }
 
 /**

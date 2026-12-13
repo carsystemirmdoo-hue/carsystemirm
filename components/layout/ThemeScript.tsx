@@ -16,6 +16,10 @@ const THEME_SCRIPT = `
     document.documentElement.dataset.theme = theme;
     if (theme === "dark") document.documentElement.classList.add("dark");
     else document.documentElement.classList.remove("dark");
+    // Prijavljen kupac (marker cs_kupac): mesto za cenu na kartici kataloga se
+    // rezerviše pre prvog iscrtavanja, da kartica ne naraste kad cena stigne.
+    // Uklanja ga useCustomerOffers ako cene ipak nema (components/customer-buy).
+    if (/(?:^|;\s*)cs_kupac=1/.test(document.cookie)) document.documentElement.setAttribute("data-kupac-cene", "");
   } catch (e) {}
 })();
 `;

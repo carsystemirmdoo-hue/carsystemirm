@@ -1,5 +1,6 @@
 import { parseHeartbeatBody, recordCycleReport } from "@/lib/sync/device/cycle-report";
 import { syncJson, withAuthenticatedDevice } from "@/lib/sync/http/handler";
+import { scheduleRecomputeProcessing } from "@/lib/recommendations/auto-recompute";
 
 /**
  * Potpisan „javljam se“ sa uređaja.
@@ -32,6 +33,13 @@ export async function POST(request: Request): Promise<Response> {
     }
     const cycle =
       parsed.kind === "cycle" ? await recordCycleReport(device.deviceId, parsed.report) : null;
+
+    /*
+     * Heartbeat stiže POSLE svih dokumenata ciklusa: tada se obrađuje zahtev za
+     * obračun preporuka koji su dokumenti tog ciklusa spojili — jedan obračun
+     * po ciklusu, ne po dokumentu. Bez zahteva koji čeka ne radi ništa.
+     */
+    scheduleRecomputeProcessing();
 
     return syncJson(200, {
       ok: true,

@@ -6,6 +6,7 @@ import { resolveLedgerScope } from "@/lib/ledger/effective-sales";
 import { analyzeRebates, conflictWithExisting, proposalReason } from "@/lib/pricing/rebateEvidence.mjs";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { proposePriceRule } from "@/lib/pricing/rule-service";
+import { cachedByInputVersion, scopeKey } from "@/lib/cache/input-version-cache";
 
 /**
  * Rabati po grupama iz faktura — ulaz, dokazi i poređenje sa postojećim uslovima.
@@ -32,7 +33,8 @@ export async function loadRebateEvidence(viewer: PortalUser) {
   const db = getDb();
 
   const [lines, corrections, rules, terms] = await Promise.all([
-    db.execute<{
+    // Stavke faktura (~82.000 redova) se keširaju dok se ulaz ne promeni — vidi `lib/cache/input-version-cache.ts`.
+    cachedByInputVersion(`rebate-evidence|${scopeKey(scope.customerIds)}`, async () => [...(await db.execute<{
       customer_id: string; customer_name: string; product_group: string | null; article_code: string;
       invoice_id: string; number: string; year: number; issued_on: string; discount_percent: string;
     }>(sql`
@@ -44,7 +46,7 @@ export async function loadRebateEvidence(viewer: PortalUser) {
         JOIN invoices i ON i.id = ril.invoice_id
         JOIN customers c ON c.id = ril.customer_id
         LEFT JOIN articles a ON a.id = il.article_id
-       WHERE ${inScope(sql`ril.customer_id`)}`),
+       WHERE ${inScope(sql`ril.customer_id`)}`))]),
     db.execute<{ customer_id: string; kinds: string[]; n: number }>(sql`
       SELECT customer_id, array_agg(DISTINCT document_kind::text) AS kinds, count(*)::int AS n
         FROM invoices

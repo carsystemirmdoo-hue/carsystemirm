@@ -12,6 +12,7 @@ import { notify } from "@/lib/notifications/notification-service";
 import { listAssigneesByCustomer } from "@/lib/partners/assignment-service";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { debtsByCustomer, debtsForAllCustomers, latestSnapshot, type CustomerDebt } from "@/lib/sales-tools/receivables-service";
+import { buildStopList } from "./stopList.mjs";
 import { CREDIT_PERCENT_SETTING, creditLimitFor, creditStatus, LATE_DAYS, normalizeDefaultPercent, parseLimitInput } from "./creditLimit.mjs";
 
 /**
@@ -279,4 +280,25 @@ export async function evaluateCreditWarnings(actorId: string | null) {
            resolution_note = 'Uslov više ne važi (novi snimak dugovanja ili izmena limita).'
      WHERE kind::text = 'credit_warning' AND status <> 'resolved' AND dedupe_key IS NOT NULL
        ${active.size ? sql`AND dedupe_key NOT IN (${sql.join([...active].map((k) => sql`${k}`), sql`, `)})` : sql``}`);
+}
+
+/**
+ * Jutarnja stop lista (2026-12-01): kupci kojima se roba ne izdaje bez dogovora (kasni > 60 dana
+ * ili preko limita) i kupci za pažnju. `user` = opseg ekrana; bez korisnika (jutarnji mejl) svi kupci.
+ */
+export async function loadStopList(user: PortalUser | null) {
+  const today = belgradeDate(new Date());
+  const scope = user ? await resolveLedgerScope(user) : { customerIds: null };
+  const [gross, debtRows, ov, defaultPercent, snap] = await Promise.all([
+    grossLast12Months(scope.customerIds, today),
+    user ? debtsByCustomer(user, today) : debtsForAllCustomers(today),
+    overrides(scope.customerIds),
+    defaultCreditPercent(),
+    latestSnapshot(),
+  ]);
+  const debts = new Map(debtRows.map((d) => [d.customerId, d]));
+  const ids = new Set(debts.keys());
+  const [names, reps] = await Promise.all([namesOf([...ids]), listAssigneesByCustomer([...ids])]);
+  const rows = buildRows(ids, names, gross, debts, ov, defaultPercent, reps).map((r) => ({ ...r, blockOrders: r.override?.blockOrders ?? false }));
+  return { ...buildStopList(rows), today, checkedAt: snap?.checkedAt ?? null, hasSnapshot: Boolean(snap) };
 }

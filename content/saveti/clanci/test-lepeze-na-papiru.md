@@ -21,11 +21,7 @@ poreklopitanja:
   napomena: "Pitanje kako se testira lepeza na papiru je urednička procena; SATA za istu svrhu nudi pribor SATA cert i u uputstvima traži proveru otiska posle čišćenja dizni."
 brendovi:
   - sata
-proizvodi:
-  - sata-cert-with-archive-spray-pattern-block-single-sheet
-  - sata-spray-pattern-blocks-with-25-sheets
-  - sata-distance-marker
-  - sata-nozzle-cleaning-needles
+proizvodi: []
 povezani:
   - SV-0130
   - SV-0136
@@ -85,7 +81,7 @@ Koraci su opšti postupak; vrednosti rastojanja su iz uputstava pištolja.
 4. **Kratko povucite okidač do kraja, bez pomeranja pištolja.** Tako dobijate otisak same lepeze, a ne trag prolaza.
 5. **Zabeležite uslove**: pištolj, diznu, pritisak, rastojanje, materijal. Bez toga dva otiska nisu uporediva.
 
-SATA za ovu svrhu nudi pribor [SATA cert](/proizvodi/sata-cert-with-archive-spray-pattern-block-single-sheet) sa blokovima za otiske i markerom rastojanja. Prema opisu proizvođača, uz nov pištolj ili nov set dizni najpre se napravi referentni otisak, parametri se upišu na list, a kasniji otisci se upoređuju sa njim da bi se odstupanja uočila na vreme[^sata-mali-pomocnici].
+SATA za ovu svrhu nudi pribor SATA cert sa blokovima za otiske i markerom rastojanja. Prema opisu proizvođača, uz nov pištolj ili nov set dizni najpre se napravi referentni otisak, parametri se upišu na list, a kasniji otisci se upoređuju sa njim da bi se odstupanja uočila na vreme[^sata-mali-pomocnici].
 
 ## Kako se otisak čita
 

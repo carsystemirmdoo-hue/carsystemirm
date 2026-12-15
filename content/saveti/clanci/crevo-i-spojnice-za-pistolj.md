@@ -23,10 +23,6 @@ brendovi:
   - sata
   - carsystem
 proizvodi:
-  - sata-sge-air-hose
-  - sata-air-hose
-  - sata-quick-coupling
-  - sata-manometer
   - carsystem-air-hose-air-hose-complete
   - carsystem-safety-coupling
 povezani:
@@ -91,7 +87,7 @@ Posledica nije samo „slabiji mlaz“: ako je ulazni pritisak niži od onog iz 
 
 SATA za crevo za vazduh u lakirnici navodi da treba da bude antistatičko (DIN EN 1953), bez supstanci koje smetaju boji, otporno na rastvarače, savitljivo, otporno na pritisak i dovoljnog unutrašnjeg prečnika[^sata-saveti]. Uputstvo za jet X dodaje bezbednosni zahtev: samo neoštećena antistatička creva otporna na rastvarače, trajno otporna na pritisak od najmanje 10 bara[^sata-jetx-uputstvo].
 
-Priključak za vazduh na jet X je spoljni navoj 1/4" ili odgovarajuća SATA nipla[^sata-jetx-uputstvo]. U našem programu su, između ostalog, [SATA crevo za vazduh](/proizvodi/sata-air-hose) u više izvedbi, [SGE crevo za vazduh](/proizvodi/sata-sge-air-hose) unutrašnjeg prečnika 9 mm i [SATA brze spojke](/proizvodi/sata-quick-coupling). Carsystem u katalogu 2026/27 navodi [antistatičko gumeno crevo](/proizvodi/carsystem-air-hose-air-hose-complete) dimenzija 9 × 16 mm i dužine 12,5 m, sa niplom i [sigurnosnom spojnicom](/proizvodi/carsystem-safety-coupling), za najveći pritisak od 12 bara[^carsystem-katalog].
+Priključak za vazduh na jet X je spoljni navoj 1/4" ili odgovarajuća SATA nipla[^sata-jetx-uputstvo]. Carsystem u katalogu 2026/27 navodi [antistatičko gumeno crevo](/proizvodi/carsystem-air-hose-air-hose-complete) dimenzija 9 × 16 mm i dužine 12,5 m, sa niplom i [sigurnosnom spojnicom](/proizvodi/carsystem-safety-coupling), za najveći pritisak od 12 bara[^carsystem-katalog].
 
 ## Mogući uzroci pada pritiska i provera
 
@@ -108,7 +104,7 @@ Tabela nije sigurna dijagnoza. Isti simptom može da ima više uzroka istovremen
 
 ## Provera korak po korak
 
-1. **Izmerite pritisak na ulazu u pištolj**, a ne na zidu, dok je okidač potpuno povučen. Uputstvo za SATAjet X 5500 rangira načine merenja i podešavanje samo regulatorom na razvodu označava kao najmanje tačno[^sata-x5500-uputstvo]. Za merenje na ulazu možete da koristite, na primer, [SATA manometar](/proizvodi/sata-manometer).
+1. **Izmerite pritisak na ulazu u pištolj**, a ne na zidu, dok je okidač potpuno povučen. Uputstvo za SATAjet X 5500 rangira načine merenja i podešavanje samo regulatorom na razvodu označava kao najmanje tačno[^sata-x5500-uputstvo]. Za merenje na ulazu možete da koristite, na primer, SATA manometar.
 2. **Uporedite sa regulatorom.** Pri istom protoku zabeležite pritisak na regulatoru i na pištolju. Velika razlika ukazuje na gubitke između njih.
 3. **Zamenite crevo** ispravnim crevom odgovarajućeg prečnika i ponovite merenje. Ako se razlika smanji, uzrok je verovatno bio u crevu.
 4. **Skidajte delove jedan po jedan**: adaptere, produžetke, dodatne spojnice. Posle svake promene ponovite merenje.

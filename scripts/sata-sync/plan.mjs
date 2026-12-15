@@ -89,6 +89,10 @@ const runtime = loadCatalogRuntime();
 // Kartice faze 2 je takođe napravio sync (`registry.phase2`) — nisu „postojeći ručni zapisi” za matching faze 1.
 const ownSlugs = new Set([...Object.keys(registry.products ?? {}), ...Object.keys(registry.phase2 ?? {})]);
 const foreign = runtime.products.filter((product) => product.brandSlug === "sata" && !ownSlugs.has(product.slug));
+// Ručni zapis koji je sync dopunjavao ostaje poznat i kada ga vlasnik skloni iz ponude (2026-12-15) —
+// inače bi ga sledeći plan uvezao kao novu porodicu.
+const removedRecords = readJson(new URL("../../data/catalog/removed-from-customer-catalog.json", import.meta.url)).records;
+foreign.push(...removedRecords.filter((record) => registry.enriched?.[record.slug] && !foreign.some((product) => product.slug === record.slug)));
 const existingByName = new Map(foreign.map((product) => [norm(product.name), product]));
 
 /* ── 3. Stavke plana ──────────────────────────────────────────────────────────────────────── */

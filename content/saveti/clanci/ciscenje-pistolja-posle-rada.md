@@ -26,11 +26,6 @@ brendovi:
   - sata
   - carsystem
 proizvodi:
-  - sata-care-set-spray-gun-care-bag-containing-1-large
-  - sata-nozzle-cleaning-needles
-  - sata-cleaning-brush-double-sided-for-spray-guns
-  - sata-high-performance-grease-silicone-and-acid-free-100
-  - sata-multi-clean-2
   - carsystem-spraygun-cleaner
   - carsystem-h2o-cleaner
 povezani:

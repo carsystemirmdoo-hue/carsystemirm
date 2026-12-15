@@ -481,9 +481,9 @@ export const brands: CarsystemBrand[] = [
     name: "SATA",
     logo: "/brands/sata.svg",
     description:
-      "Pištolji, cup sistemi, priprema komprimovanog vazduha i merenje pritiska — oprema kojom se materijal nanosi.",
+      "Pištolj SATAjet X 5500 RP za nanošenje boje i laka.",
     overview:
-      "SATA (Kornwestheim, Nemačka) proizvodi opremu za mokro nanošenje premaza, ne premaze. Program pokriva pištolje za završni sloj, prajmere i punila, male površine i rad pod pritiskom, cup sisteme, filtraciju vazduha, respiratornu zaštitu i digitalno merenje pritiska.",
+      "SATA (Kornwestheim, Nemačka) proizvodi opremu za mokro nanošenje premaza, ne premaze. U ponudi je pištolj SATAjet X 5500 RP iz Carsystem serije „30 Years Ltd.“, sa diznom 1,2 ili 1,3.",
     programSlugs: ["oprema"],
     catalogOrder: 8,
     presentation: {
@@ -498,7 +498,7 @@ export const brands: CarsystemBrand[] = [
       accentOnDarkColor: "#E2001A",
       accentOnDarkContrastColor: "#FFFFFF",
       heroKicker: "SATA oprema za nanošenje",
-      productsCtaLabel: "Pogledajte SATA proizvode",
+      productsCtaLabel: "Pogledajte SATA pištolj",
       contactCtaLabel: "Kontaktirajte nas",
     },
   }),
@@ -941,7 +941,7 @@ const legacyProducts: CarsystemProduct[] = [
     relatedProductSlugs: [
       "rm-body-filler-white-b-2e11",
       "baslac-60-20-razredjivac",
-      "satajet-x-5500",
+      "carsystem-satajet-x-5500-rp-30-years-ltd",
     ],
     seoTitle: "R-M DIAMONT bazna boja",
     seoDescription:
@@ -1288,7 +1288,7 @@ const legacyProducts: CarsystemProduct[] = [
     ],
     relatedProductSlugs: [
       "car-fit-prajmer",
-      "satajet-x-5500",
+      "carsystem-satajet-x-5500-rp-30-years-ltd",
       "rm-diamont-bezbojni-lak",
     ],
   },
@@ -1345,7 +1345,7 @@ const legacyProducts: CarsystemProduct[] = [
     relatedProductSlugs: [
       "rm-diamont-bazna-boja",
       "rm-diamont-bezbojni-lak",
-      "satajet-x-5500",
+      "carsystem-satajet-x-5500-rp-30-years-ltd",
     ],
   },
   {
@@ -1395,7 +1395,7 @@ const legacyProducts: CarsystemProduct[] = [
     relatedProductSlugs: [
       "rm-diamont-bezbojni-lak",
       "rm-diamont-bazna-boja",
-      "satajet-x-5500",
+      "carsystem-satajet-x-5500-rp-30-years-ltd",
     ],
   },
   {
@@ -2066,10 +2066,11 @@ const productRecords: CarsystemProduct[] = [
   }),
   // Odluka vlasnika 2026-11-13: SATAjet X 5500 RP iz Carsystem ograničene serije „30 Years Ltd.“ (159.860
   // dizna 1,2, 159.861 dizna 1,3). Podaci su samo naš naziv i dizna; bez tvrdnji o seriji van naziva.
+  // 2026-12-15: jedini SATA proizvod u ponudi, pa stoji pod brendom SATA. Adresa se ne menja (veze artikala).
   createProduct({
     slug: "carsystem-satajet-x-5500-rp-30-years-ltd",
     name: "SATAjet X 5500 RP Carsystem 30 Years Ltd.",
-    brandSlug: "carsystem",
+    brandSlug: "sata",
     programSlug: "oprema",
     phaseSlug: "boja",
     taxonomyCategory: "oprema",
@@ -2087,7 +2088,7 @@ const productRecords: CarsystemProduct[] = [
       { label: "Pištolj", value: "SATAjet X 5500 RP" },
       { label: "Dizne", value: "1,2 i 1,3" },
     ],
-    relatedProductSlugs: ["satajet-x-5500-clear-coat-edition", "satajet-x-5500-phaser"],
+    relatedProductSlugs: ["carsystem-adapter-for-cps-paint-cup-systems", "carsystem-paint-system-cps-3-0", "rm-diamont-bazna-boja"],
   }),
   // Sedmi krug 2026-11-13: artikli koje firma i dalje poručuje (odluka vlasnika), a nemaju karticu na sajtu.
   // Podaci su samo naš naziv i mera iz BizniSofta; bez tvrdnji van naziva.
@@ -2922,7 +2923,7 @@ const productRecords: CarsystemProduct[] = [
       { label: "Primena", value: "Prema Baslac tehničkom sistemu" },
       { label: "Faza", value: "Boja" },
     ],
-    relatedProductSlugs: ["baslac-30-s510-s-serija", "rm-diamont-bazna-boja", "satajet-x-5500"],
+    relatedProductSlugs: ["baslac-30-s510-s-serija", "rm-diamont-bazna-boja", "carsystem-satajet-x-5500-rp-30-years-ltd"],
   }),
   createProduct({
     slug: "norbin-n15-020-5l",

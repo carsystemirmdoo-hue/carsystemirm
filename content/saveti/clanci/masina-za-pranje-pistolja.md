@@ -21,9 +21,7 @@ poreklopitanja:
   napomena: "Pitanje da li se isplati mašina za pranje pištolja je urednička procena iz pregleda tema (questions.json, q272); SATA u svom FAQ-u pominje pranje u automatskoj mašini kao jedan od dva načina čišćenja."
 brendovi:
   - sata
-proizvodi:
-  - sata-multi-clean-2
-  - sata-clean-rcs
+proizvodi: []
 povezani:
   - SV-0134
   - SV-0135
@@ -74,10 +72,10 @@ Mašina za pranje pištolja ima smisla kada se pištolji peru često, na primer 
 
 SATA u FAQ-u navodi dva prihvatljiva načina čišćenja pištolja: pažljivo ručno ili u automatskoj mašini za pranje sa uređajem za produvavanje vazdušnih kanala, ali nikad potapanjem u razređivač ili skidač boje[^sata-faq].
 
-U našem programu su dve vrste SATA uređaja:
+Dva primera uređaja iz programa proizvođača SATA (nisu u našoj ponudi):
 
-- **[SATA multi clean 2](/proizvodi/sata-multi-clean-2)** je pneumatska mašina za pištolje sa gornjom čašom. Pištolj se spolja prvo opere četkom sa sredstvom za čišćenje, a zatim pere u zatvorenoj komori; tokom pranja kroz pištolj prolazi komprimovan vazduh, pa sredstvo ne ulazi u vazdušne kanale. Čaša i vazdušna kapa ne moraju da se odvrću[^sata-multi-clean-2-uputstvo].
-- **[SATA clean RCS](/proizvodi/sata-clean-rcs)** je namenjen brzom međučišćenju pištolja pri promeni boje[^sata-clean-rcs-uputstvo]. SATA ga opisuje kao sistem koji se koristi uz višenamenske čaše kao što je SATA RPS i koji, postavljen u kabinu, omogućava jednu ili više uzastopnih promena boje sa kratkim prekidima za čišćenje[^sata-prospekt-ciscenje].
+- **SATA multi clean 2** je pneumatska mašina za pištolje sa gornjom čašom. Pištolj se spolja prvo opere četkom sa sredstvom za čišćenje, a zatim pere u zatvorenoj komori; tokom pranja kroz pištolj prolazi komprimovan vazduh, pa sredstvo ne ulazi u vazdušne kanale. Čaša i vazdušna kapa ne moraju da se odvrću[^sata-multi-clean-2-uputstvo].
+- **SATA clean RCS** je namenjen brzom međučišćenju pištolja pri promeni boje[^sata-clean-rcs-uputstvo]. SATA ga opisuje kao sistem koji se koristi uz višenamenske čaše kao što je SATA RPS i koji, postavljen u kabinu, omogućava jednu ili više uzastopnih promena boje sa kratkim prekidima za čišćenje[^sata-prospekt-ciscenje].
 
 ## Šta mašina traži od radionice
 

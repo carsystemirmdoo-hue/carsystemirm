@@ -24,8 +24,7 @@ brendovi:
   - rm
   - baslac
 proizvodi:
-  - satajet-x-5500
-  - sata-jet-x
+  - carsystem-satajet-x-5500-rp-30-years-ltd
   - baslac-40-100-high-speed-2k-clear-voc
 povezani:
   - SV-0152

@@ -30,8 +30,6 @@ proizvodi:
   - rm-agilis
   - c-2a40-airtop
   - baslac-40-100-high-speed-2k-clear-voc
-  - sata-qmr-quick-material-regulator
-  - sata-manometer
 povezani:
   - SV-0130
   - SV-0131
@@ -141,7 +139,7 @@ Tabela daje moguće uzroke, a ne sigurnu dijagnozu. Više uzroka može da deluje
 ## Redosled provere
 
 1. **Tehnički list laka.** Proverite diznu, pritisak, viskozitet, broj slojeva i odzračivanje za lak koji koristite. Vrednosti za bazu se ne prenose na lak.
-2. **Pritisak na pištolju.** Izmerite ulazni pritisak sa povučenim okidačem, na primer [SATA manometrom](/proizvodi/sata-manometer). Postupak je u vodiču [Podešavanje pištolja](/vodici/podesavanje-pistolja).
+2. **Pritisak na pištolju.** Izmerite ulazni pritisak sa povučenim okidačem, na primer SATA manometrom. Postupak je u vodiču [Podešavanje pištolja](/vodici/podesavanje-pistolja).
 3. **Regulator materijala i lepeza.** Vratite regulator u položaj za lak i napravite probni otisak.
 4. **Probni lim.** Nanesite lak istom tehnikom kao na vozilu. Ako je otisak lošiji od referentnog, a podešavanje ispravno, mogući uzrok je istrošen set dizni.
 5. **Tehnika.** Proverite rastojanje, brzinu i preklapanje; vodič [Tehnika vođenja pištolja](/vodici/tehnika-vodjenja-pistolja). Za narandžinu koru pogledajte i vodič [Narandžina kora na laku](/vodici/narandzina-kora).
@@ -150,7 +148,7 @@ Tabela daje moguće uzroke, a ne sigurnu dijagnozu. Više uzroka može da deluje
 
 ### Koje podešavanje se menja za lak?
 
-Ono koje tehnički list laka navodi drugačije od tehničkog lista baze; u primerima iz tabele to su dizna, broj slojeva i odzračivanje. Ulazni pritisak u primerima iz tabele ostaje 2 bara za pištolj compliant i kod AGILIS i kod C 2P62[^rm-agilis-tds][^rm-c2p62-tds], ali se dizna i slojevi razlikuju. Ako ste za baznu boju smanjili protok materijala da biste dobili efekat, za lak ga vratite na podešavanje koje odgovara tehničkom listu laka. SATA za takve namene nudi dodatak [SATA QMR](/proizvodi/sata-qmr-quick-material-regulator), kojim se unapred podešena smanjena količina materijala uključuje pritiskom na dugme, a potpuno otvoren položaj vraća za nekoliko sekundi; kao primere upotrebe proizvođač navodi efekte metalik bazne boje, obojeni bezbojni lak i teško dostupne delove[^sata-qmr].
+Ono koje tehnički list laka navodi drugačije od tehničkog lista baze; u primerima iz tabele to su dizna, broj slojeva i odzračivanje. Ulazni pritisak u primerima iz tabele ostaje 2 bara za pištolj compliant i kod AGILIS i kod C 2P62[^rm-agilis-tds][^rm-c2p62-tds], ali se dizna i slojevi razlikuju. Ako ste za baznu boju smanjili protok materijala da biste dobili efekat, za lak ga vratite na podešavanje koje odgovara tehničkom listu laka. SATA za takve namene nudi dodatak SATA QMR, kojim se unapred podešena smanjena količina materijala uključuje pritiskom na dugme, a potpuno otvoren položaj vraća za nekoliko sekundi; kao primere upotrebe proizvođač navodi efekte metalik bazne boje, obojeni bezbojni lak i teško dostupne delove[^sata-qmr].
 
 ### Može li istrošen set dizni da se vidi tek na laku?
 

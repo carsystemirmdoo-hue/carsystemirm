@@ -27,7 +27,6 @@ brendovi:
   - carfit
 proizvodi:
   - carsystem-colour-match-lamp
-  - sata-truesun
   - carsystem-led-lamp
   - carsystem-booth-mask-stick
 povezani:

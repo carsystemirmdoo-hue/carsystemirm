@@ -22,10 +22,7 @@ brendovi:
   - carsystem
   - rm
   - befar
-proizvodi:
-  - sata-jet-x-basecoat-edition
-  - sata-jet-x-clearcoat-edition
-  - sata-jet-x-by-stilbruch-edition
+proizvodi: []
 povezani:
   - SV-0001
   - SV-0005
@@ -123,7 +120,7 @@ Stranice izlagača su i dalje dostupne, ali u zaglavlju već prikazuju datume sl
 
 Na sopstvenom sajtu SATA navodi samo datume sajma, bez spiska novih proizvoda[^sata-sajmovi]. Nemački stručni portal AUTOHAUS je 7. septembra 2026, dan pred otvaranje sajma, objavio da SATA na sajmu predstavlja dva namenska izdanja pištolja jet X, za baznu boju i za bezbojni lak, i posebno izdanje jet X by Stilbruch, rađeno sa umetnikom Alexom Blochom. Prema istom članku, na posebnom štandu D13 u hali 11.1 firma SATA Automation najavila je prikaz robotskog sistema jetstream uživo[^autohaus-sata]. Ovi podaci potiču iz stručne štampe, a ne iz zvanične objave proizvođača.
 
-Sva tri izdanja pištolja imamo u katalogu: [SATA jet X basecoat Edition](/proizvodi/sata-jet-x-basecoat-edition), [SATA jet X clearcoat Edition](/proizvodi/sata-jet-x-clearcoat-edition) i [SATA jet X by Stilbruch Edition](/proizvodi/sata-jet-x-by-stilbruch-edition). Robotski sistem jetstream nije u našem programu.
+Ova izdanja i robotski sistem jetstream nisu u našem programu.
 
 ## Šta nije potvrđeno
 
@@ -133,4 +130,4 @@ Za ostale brendove iz našeg programa (C.A.R.FIT, Cosmos Lac, Norbin, RUPES) nis
 
 ### Da li su SATA izdanja sa sajma dostupna kod nas?
 
-Izdanja jet X basecoat, jet X clearcoat i jet X by Stilbruch su u našem katalogu, ali trenutnu dostupnost u Srbiji nismo potvrdili. Proverite je u [partnerskoj prodavnici](/prodavnice) ili nam pišite preko strane [Kontakt](/kontakt).
+Ne. Izdanja jet X basecoat, jet X clearcoat i jet X by Stilbruch nisu u našoj ponudi. Od SATA pištolja u ponudi je [SATAjet X 5500 RP](/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd) iz serije „30 Years Ltd.“.

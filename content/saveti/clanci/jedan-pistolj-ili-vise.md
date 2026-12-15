@@ -27,9 +27,7 @@ brendovi:
   - rm
   - baslac
 proizvodi:
-  - sata-jet-x
-  - satajet-x-5500
-  - satajet-100-b
+  - carsystem-satajet-x-5500-rp-30-years-ltd
   - p-2a41-performfiller-white
   - c-2a40-airtop
 povezani:
@@ -112,7 +110,7 @@ Tehnički listovi daju različite dizne za različite slojeve. R-M za punilac P 
 
 ### Šta navodi proizvođač boje
 
-baslac u preporuci pištolja iz januara 2026. za [SATA jet X](/proizvodi/sata-jet-x) HVLP sa diznom 1,3 O na 2,0 bara označava i vodenu baznu boju 45 Line i bezbojne lakove, a za punioce 20-24, 20-34 i 20-94 navodi drugi pištolj, [SATAjet 100 B](/proizvodi/satajet-100-b) F, sa diznom 1,6 (RP) ili 1,7–1,8 (HVLP)[^baslac-pistolji]. Dokument, dakle, za bazu i lak navodi isto podešavanje (model, diznu i pritisak), a za punilac drugi pištolj. Ne kaže da li baza i lak treba da idu istim fizičkim pištoljem; za vodene i rastvaračke materijale SATA preporučuje odvojene pištolje[^sata-faq], pa se ove dve preporuke čitaju zajedno. Preporuka važi za baslac materijale iz dokumenta; za drugi sistem proverite preporuke njegovog proizvođača.
+baslac u preporuci pištolja iz januara 2026. za SATA jet X HVLP sa diznom 1,3 O na 2,0 bara označava i vodenu baznu boju 45 Line i bezbojne lakove, a za punioce 20-24, 20-34 i 20-94 navodi drugi pištolj, SATAjet 100 B F, sa diznom 1,6 (RP) ili 1,7–1,8 (HVLP)[^baslac-pistolji]. Dokument, dakle, za bazu i lak navodi isto podešavanje (model, diznu i pritisak), a za punilac drugi pištolj. Ne kaže da li baza i lak treba da idu istim fizičkim pištoljem; za vodene i rastvaračke materijale SATA preporučuje odvojene pištolje[^sata-faq], pa se ove dve preporuke čitaju zajedno. Preporuka važi za baslac materijale iz dokumenta; za drugi sistem proverite preporuke njegovog proizvođača.
 
 ## Primeri organizacije
 

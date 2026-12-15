@@ -48,7 +48,7 @@ export const BASLAC_ENRICHMENT: Readonly<Record<string, BaslacEnrichment>> = {
     relatedProductSlugs: [
       "baslac-30-s510-s-serija",
       "baslac-60-20-razredjivac",
-      "satajet-x-5500",
+      "carsystem-satajet-x-5500-rp-30-years-ltd",
     ],
     imageSourceUrl:
       "https://www.baslac.de/basislack/35-m214-silver-dollar-bright-35-l-53224337.html",

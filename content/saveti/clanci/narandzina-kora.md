@@ -26,7 +26,7 @@ proizvodi:
   - c-2a40-airtop
   - baslac-40-100-high-speed-2k-clear-voc
   - carsystem-2k-clear-voc-cc-26-eco-x-15-60
-  - satajet-x-5500
+  - carsystem-satajet-x-5500-rp-30-years-ltd
 povezani:
   - SV-0152
   - SV-0161

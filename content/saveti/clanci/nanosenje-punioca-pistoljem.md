@@ -99,7 +99,7 @@ Punilac za brušenje se nanosi pištoljem sa većom diznom nego bazna boja i lak
 | baslac 20-24 2K Primerfiller | 1,6–1,8 mm[^baslac-20-24-tds] | 2 bara; HVLP 0,7 bara na kapi[^baslac-20-24-tds] |
 | Carsystem 2K Füller Air Plus | 1,6–2,2 mm[^cs-air-plus-tds] | prema preporuci proizvođača pištolja[^cs-air-plus-tds] |
 
-baslac objavljuje i poseban spisak preporučenih pištolja za svoje materijale. Za punioce 20-24, 20-34 i 20-94 u njemu su, među ostalim, navedeni SATA jet 100 BF RP sa diznom 1,6 mm i SATA jet 100 BF HVLP sa diznom 1,7–1,8 mm, oba na 2,0 bara[^baslac-pistolji]. Ako radite drugim pištoljem, proverite preporuku za diznu u uputstvu proizvođača tog pištolja. SATA pištolje iz našeg programa naći ćete na strani [SATA](/brendovi/sata).
+baslac objavljuje i poseban spisak preporučenih pištolja za svoje materijale. Za punioce 20-24, 20-34 i 20-94 u njemu su, među ostalim, navedeni SATA jet 100 BF RP sa diznom 1,6 mm i SATA jet 100 BF HVLP sa diznom 1,7–1,8 mm, oba na 2,0 bara[^baslac-pistolji]. Ako radite drugim pištoljem, proverite preporuku za diznu u uputstvu proizvođača tog pištolja. Od SATA pištolja u ponudi je [SATAjet X 5500 RP](/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd) sa diznom 1,2 ili 1,3.
 
 Punioci za mokro-na-mokro rade sa manjom diznom i tanjim slojem, pa se ove vrednosti na njih ne prenose. U istoj baslac tabeli za punioce mokro-na-mokro 20-35 i 20-95 navedene su dizne od 1,3 do 1,4 mm[^baslac-pistolji]. O tome piše vodič [Punilac mokro-na-mokro](/vodici/mokro-na-mokro-punilac).
 

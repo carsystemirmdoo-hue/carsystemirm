@@ -24,8 +24,6 @@ brendovi:
   - baslac
   - sata
 proizvodi:
-  - sata-dry-jet-2
-  - sata-dry-jet-stativ
   - rm-onyx-hd
   - rm-agilis
   - grupa:baslac-line-45

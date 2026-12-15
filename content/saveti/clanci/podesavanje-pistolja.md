@@ -27,11 +27,7 @@ brendovi:
   - rm
   - baslac
 proizvodi:
-  - sata-jet-x
-  - satajet-x-5500
-  - sata-adam-x-pro
-  - sata-adam-2
-  - sata-manometer
+  - carsystem-satajet-x-5500-rp-30-years-ltd
   - rm-agilis
 povezani:
   - SV-0129
@@ -137,12 +133,12 @@ Pritisak koji pokazuje manometar na zidu ili na filteru nije pritisak koji stiž
 Uputstvo za SATAjet X 5500 rangira načine merenja od najtačnijeg do najmanje tačnog[^sata-x5500-uputstvo]:
 
 1. pištolj sa ugrađenim digitalnim prikazom pritiska;
-2. digitalni merač [SATA adam 2](/proizvodi/sata-adam-2) na pištolju;
+2. digitalni merač SATA adam 2 na pištolju;
 3. odvojeni manometar sa regulatorom na ulazu pištolja;
 4. odvojeni manometar bez regulatora na ulazu pištolja;
 5. podešavanje samo regulatorom na razvodu vazduha, kao najmanje tačan način.
 
-Za jet X postoje digitalne jedinice adam X i [adam X pro](/proizvodi/sata-adam-x-pro). Prema stranici proizvoda, adam X pro prikazuje ulazni pritisak, dozvoljava unos ciljne vrednosti i vizuelno upozorava na odstupanje od 0,2 bara ili više[^sata-jetx-stranica]. Pištolj bez digitalnog prikaza može da se meri manometrom na ulazu, na primer [SATA manometrom](/proizvodi/sata-manometer).
+Za jet X postoje digitalne jedinice adam X i adam X pro. Prema stranici proizvoda, adam X pro prikazuje ulazni pritisak, dozvoljava unos ciljne vrednosti i vizuelno upozorava na odstupanje od 0,2 bara ili više[^sata-jetx-stranica]. Pištolj bez digitalnog prikaza može da se meri manometrom na ulazu, na primer SATA manometrom.
 
 ## Pitanja i odgovori
 

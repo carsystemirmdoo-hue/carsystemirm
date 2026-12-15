@@ -41,7 +41,11 @@ const removedFromCatalogue = new Set(
     .map((record) => record.slug),
 );
 const inCatalogue = (slug) => bySlug.has(slug) || removedFromCatalogue.has(slug);
-/** Kartice koje su i dalje customer-facing — jedine za koje ima smisla proveravati runtime prikaz. */
+/**
+ * Kartice koje su i dalje customer-facing — jedine za koje ima smisla proveravati runtime prikaz.
+ * Od 2026-12-15 ih nema (odluka vlasnika: od SATA ostaje samo pištolj sa lagera); provere ostaju za
+ * slučaj da se neka kartica vrati.
+ */
 const visibleCards = plan.cards.filter((card) => !removedFromCatalogue.has(card.slug));
 const cardOf = (slug) => plan.cards.find((card) => card.slug === slug);
 const cardOfArticle = (number) => plan.cards.find((card) => card.variants.some((row) => row.articleNumber === number));
@@ -105,18 +109,18 @@ test("odobrene odluke: SATA air hose 11 redova, suit space S–XL + suit grey, 6
   const hose = cardOf("sata-air-hose");
   assert.equal(hose.variants.length, 11);
   assert.ok(hose.axes.length >= 3, "više osa ide kroz postojeću tabelu redova");
-  assert.equal(new Set(bySlug.get("sata-air-hose").detail.variants.content.rows.map((row) => row.values.config)).size, 11, "oznake redova su jednoznačne");
+  assert.equal(new Set(hose.variants.map((row) => row.label)).size, 11, "oznake redova su jednoznačne");
 
   assert.deepEqual(cardOf("sata-suit-space").variants.map((row) => row.label), ["S (42/44)", "M (46/48)", "L (50/52)", "XL (54/56)"]);
   assert.equal(cardOf("sata-suit-grey").variants.length, 1);
-  assert.equal(bySlug.get("sata-suit-space").taxonomyCategory, "zastita");
+  assert.equal(cardOf("sata-suit-space").taxonomy.category, "zastita");
 
   const pump = cardOfArticle("63974");
   assert.equal(pump.variants.length, 1);
   assert.deepEqual(pump.relatedFamilies.map((family) => family.slug), ["sata-vario-top-spray"]);
   assert.ok(!dataset.products.find((entry) => entry.slug === "sata-vario-top-spray").variants.some((row) => row.articleNumber === "63974"), "nije 656. red faze 1");
 
-  for (const number of ["27722", "27730"]) { const card = cardOfArticle(number); assert.equal(card.variants.length, 1); assert.match(bySlug.get(card.slug).name, /^SGE /, "SGE ostaje doslovan termin proizvođača"); }
+  for (const number of ["27722", "27730"]) { const card = cardOfArticle(number); assert.equal(card.variants.length, 1); assert.match(card.name, /^SGE /, "SGE ostaje doslovan termin proizvođača"); }
 });
 
 test("isti zvanični naziv pod dva broja artikla: jedna kartica, oba broja kao redovi, sa oznakom porekla", () => {
@@ -124,7 +128,6 @@ test("isti zvanični naziv pod dva broja artikla: jedna kartica, oba broja kao r
     const card = cardOfArticle(pair[0]);
     assert.deepEqual(card.variants.map((row) => row.articleNumber).sort(), [...pair].sort());
     assert.equal(card.duplicateOfficialNames, scope.duplicateOfficialNames.provenance);
-    assert.deepEqual(bySlug.get(card.slug).detail.variants.content.rows.map((row) => row.id).sort(), [...pair].sort());
   }
 });
 
@@ -171,7 +174,6 @@ test("vezani pribor: sopstvena kartica + veza iz PDP-a porodice faze 1 kroz post
     assert.ok(bySlug.get(familySlug).detail.compatibleProducts.content.items.some((item) => item.productSlug === card.slug), `${familySlug} → ${card.slug}`);
     assert.ok(bySlug.get(card.slug).detail.compatibleProducts.content.items.some((item) => item.productSlug === familySlug), `${card.slug} → ${familySlug}`);
   }
-  assert.equal(bySlug.get("sata-rps-the-original").detail.compatibleProducts.content.title, "Koristi se zajedno sa");
 });
 
 test("rights gate i anti-invention: placeholder, 0 dokumenata, bez cene; brojevi u oznaci reda postoje u zvaničnom nazivu", () => {
@@ -190,7 +192,7 @@ test("rights gate i anti-invention: placeholder, 0 dokumenata, bez cene; brojevi
     }
   }
   // „price per meter” postaje samo „prodaje se na metar”.
-  const byMeter = visibleCards.flatMap((card) => card.variants).filter((row) => row.soldByMeter);
+  const byMeter = plan.cards.flatMap((card) => card.variants).filter((row) => row.soldByMeter);
   assert.ok(byMeter.length >= 3);
   assert.equal(translateAttribute("net price per meter"), "prodaje se na metar");
   assert.equal(translateAttribute('G 1/4" (female thread)'), 'G 1/4" unutrašnji navoj');
@@ -212,7 +214,6 @@ test("taksonomija koristi samo postojeće kategorije; slugovi su zaključani u a
 
 test("pretraga: broj artikla, zvanični naziv, oznaka reda i kompatibilnost su pojmovi kartice; formulacija o ceni nije", () => {
   const PRICING = /,?\s*(?:net\s+)?price\s+(?:net\s+)?per\s+met(?:er|re)\b/gi;
-  let soldByMeter = 0;
   for (const card of visibleCards) {
     const product = bySlug.get(card.slug);
     const terms = new Set(product.searchTerms);
@@ -220,10 +221,9 @@ test("pretraga: broj artikla, zvanični naziv, oznaka reda i kompatibilnost su p
     assert.doesNotMatch(JSON.stringify(product.searchTerms), /\bprice\b|\bpreis\b|€|\bEUR\b|\bRSD\b|\bUSD\b/i, card.slug);
     for (const row of card.variants) {
       assert.ok(terms.has(row.articleNumber), `${card.slug}: ${row.articleNumber}`);
-      if (row.soldByMeter) { soldByMeter += 1; assert.match(row.officialName, /price/i, "sirovi zvanični naziv ostaje kakav jeste"); assert.ok(terms.has("na metar"), `${card.slug}: neutralan pojam „na metar”`); }
+      if (row.soldByMeter) { assert.match(row.officialName, /price/i, "sirovi zvanični naziv ostaje kakav jeste"); assert.ok(terms.has("na metar"), `${card.slug}: neutralan pojam „na metar”`); }
       assert.ok(terms.has(row.officialName.replace(PRICING, "").replace(/\s+/g, " ").trim()), `${card.slug}: zvanični naziv`);
       if (row.compat) assert.ok(terms.has(row.compat), `${card.slug}: ${row.compat}`);
     }
   }
-  assert.ok(soldByMeter >= 3, "kartice „na metar” postoje i provera je stvarno izvršena");
 });

@@ -30,7 +30,6 @@ proizvodi:
   - baslac-80-20-additive-mat
   - carsystem-paint-system-cps-2-0
   - carfit-fast-paint-system
-  - sata-rps-the-original
 povezani:
   - SV-0021
   - SV-0111
@@ -114,7 +113,7 @@ Otpad pri mešanju se smanjuje na dva načina: zameša se manje viška, a višak
 
 Sistemi čaša za jednokratnu upotrebu smanjuju broj posuda koje se peru i omogućavaju da ostatak ostane u istoj čaši:
 
-- SATA za [RPS](/proizvodi/sata-rps-the-original) navodi četiri funkcije: mešanje, lakiranje, dopunjavanje i čuvanje, uz univerzalnu skalu za mešanje[^sata-rps-stranica].
+- SATA za RPS navodi četiri funkcije: mešanje, lakiranje, dopunjavanje i čuvanje, uz univerzalnu skalu za mešanje[^sata-rps-stranica].
 - Carsystem za [CPS 2.0](/proizvodi/carsystem-paint-system-cps-2-0) navodi mešanje u čaši za lakiranje i mogućnost čuvanja ostatka materijala[^carsystem-cps-tds].
 - C.A.R.FIT za [Fast Paint System](/proizvodi/carfit-fast-paint-system) navodi mešanje, punjenje i privremeno čuvanje premaza, kao i kasniju upotrebu ostatka[^carfit-fps-tds].
 

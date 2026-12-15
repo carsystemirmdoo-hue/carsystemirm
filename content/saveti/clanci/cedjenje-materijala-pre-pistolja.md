@@ -27,7 +27,6 @@ brendovi:
 proizvodi:
   - c-2p62-bright-finish-r
   - baslac-50-45-2k-activator
-  - sata-rps-the-original
   - carsystem-paint-system-cps-3-0
 povezani:
   - SV-0140
@@ -133,7 +132,7 @@ Proizvođači cediljki i sistema čašica navode najmanje dve veličine okaca, a
 
 Opšte objašnjenje: sitnije okce zadržava sitnije čestice, ali gušći materijal sporije prolazi kroz njega. Ako tehnički list materijala ili proizvođač cediljke ne navodi veličinu, izbor između finijeg i krupnijeg sita je stvar procene, pa ga proverite kod tehničke podrške proizvođača materijala. C.A.R.FIT u katalogu svoju papirnu cediljku opisuje kao pogodnu za materijale na bazi organskih rastvarača[^carfit-katalog]; za vodene materijale proverite namenu kod proizvođača.
 
-Cediljke za boju nisu u našem programu. U programu su sistemi čašica sa sitom u poklopcu, [SATA RPS](/proizvodi/sata-rps-the-original) i [Carsystem CPS 3.0](/proizvodi/carsystem-paint-system-cps-3-0); više o njima u vodiču [Sistemi čašica za jednokratnu upotrebu](/vodici/casice-za-jednokratnu-upotrebu).
+Cediljke za boju nisu u našem programu. U programu je sistem čašica sa sitom u poklopcu, [Carsystem CPS 3.0](/proizvodi/carsystem-paint-system-cps-3-0); više o tome u vodiču [Sistemi čašica za jednokratnu upotrebu](/vodici/casice-za-jednokratnu-upotrebu).
 
 ### Može li se cediljka koristiti više puta?
 

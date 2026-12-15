@@ -25,9 +25,7 @@ poreklopitanja:
 brendovi:
   - sata
 proizvodi:
-  - sata-air-tester-atomisation-air-quick-tester
-  - sata-jet-x
-  - satajet-x-5500
+  - carsystem-satajet-x-5500-rp-30-years-ltd
 povezani:
   - SV-0129
   - SV-0130
@@ -86,7 +84,7 @@ Koliko toga stigne do pištolja zavisi od kompresora, razvoda i opreme za pripre
 
 ## Šta traži proizvođač pištolja
 
-U uputstvima za SATA pištolje iz našeg programa zahtevi za vazduh stoje na početku poglavlja o upotrebi:
+U uputstvima za SATA pištolje zahtevi za vazduh stoje na početku poglavlja o upotrebi:
 
 - **čist komprimovani vazduh**; uputstvo za jet X kao primer navodi ugradnju SATA filtera[^sata-jetx-uputstvo], a uputstvo za SATAjet X 5500 određeni SATA filter[^sata-x5500-uputstvo];
 - **dovoljna količina vazduha i pritisak** na ulazu u pištolj, prema tehničkim podacima tog pištolja[^sata-jetx-uputstvo][^sata-x5500-uputstvo];
@@ -112,7 +110,7 @@ Opšte objašnjenje: kada kompresor ne stiže, pritisak na pištolju pada tokom 
 
 ## Kako se proverava da li je vazduh čist
 
-- **Brzi test na površini.** Za proveru vazduha za raspršivanje SATA nudi [SATA air tester](/proizvodi/sata-air-tester-atomisation-air-quick-tester). Prema opisu proizvođača, tester se pre upotrebe očisti krpom od mikrovlakana, a vazduh se iz pištolja za izduvavanje ili dizne usmeri na probnu površinu sa oko 5 mm rastojanja, pri oko 2 bara, tokom 30 sekundi; posle toga se na površini traže tragovi nečistoća[^sata-mali-pomocnici].
+- **Brzi test na površini.** Za proveru vazduha za raspršivanje SATA nudi SATA air tester. Prema opisu proizvođača, tester se pre upotrebe očisti krpom od mikrovlakana, a vazduh se iz pištolja za izduvavanje ili dizne usmeri na probnu površinu sa oko 5 mm rastojanja, pri oko 2 bara, tokom 30 sekundi; posle toga se na površini traže tragovi nečistoća[^sata-mali-pomocnici].
 - **Probni lim.** Opšti način provere: posle promene u razvodu ili sumnje na problem, nanesite materijal na čist probni lim i pregledajte ga pre rada na vozilu.
 - **Kondenzat.** Opšte objašnjenje: voda koja se skuplja u rezervoaru kompresora i na najnižim tačkama razvoda ispušta se redovno, prema uputstvu proizvođača kompresora. Ako se pri ispuštanju pojavi mnogo vode ili zauljena tečnost, to je znak da vazduh do pištolja treba proveriti.
 

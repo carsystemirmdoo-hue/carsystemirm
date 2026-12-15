@@ -26,11 +26,7 @@ brendovi:
   - rm
   - baslac
 proizvodi:
-  - sata-jet-x
-  - satajet-x-5500
-  - sata-jet-k
-  - satajet-1000-k
-  - satajet-h
+  - carsystem-satajet-x-5500-rp-30-years-ltd
 povezani:
   - SV-0130
   - SV-0131
@@ -117,9 +113,9 @@ Iz toga slede dve stvari. Prvo, ako tehnički list za Vaš materijal daje podatk
 
 Oznake HVLP i RP govore o raspršivanju, a ne o tome kako materijal stiže do dizne. SATA svoje pištolje deli i prema dovodu materijala[^sata-pistolji]:
 
-- **sa gornjom čašom** (gravitacioni): materijal pada iz čaše u pištolj; u tu grupu spadaju [SATA jet X](/proizvodi/sata-jet-x) i [SATAjet X 5500](/proizvodi/satajet-x-5500);
-- **sa dovodom pod pritiskom**: materijal dolazi iz posude ili pumpe kroz crevo, na primer [SATA jet K](/proizvodi/sata-jet-k) i [SATAjet 1000 K](/proizvodi/satajet-1000-k);
-- **sa donjom (visećom) čašom**: [SATAjet H](/proizvodi/satajet-h);
+- **sa gornjom čašom** (gravitacioni): materijal pada iz čaše u pištolj; u tu grupu spadaju SATA jet X i [SATAjet X 5500](/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd);
+- **sa dovodom pod pritiskom**: materijal dolazi iz posude ili pumpe kroz crevo, na primer SATA jet K i SATAjet 1000 K;
+- **sa donjom (visećom) čašom**: SATAjet H;
 - automatski pištolji i pištolji za airbrush, za posebne namene.
 
 R-M u tehničkom listu za C 2A40 AirTOP jednu od kolona izričito naziva „Compliant Gravity Spray Gun“, odnosno pištolj sa gornjom čašom[^rm-c2a40-tds].
@@ -131,7 +127,7 @@ R-M u tehničkom listu za C 2A40 AirTOP jednu od kolona izričito naziva „Comp
 3. **Uzmite u obzir način rada.** SATA u praktičnim savetima za HVLP pištolje navodi kraće rastojanje nego za RP[^sata-saveti], a RP opisuje kao tehnologiju koja omogućava najveću brzinu rada[^sata-pistolji].
 4. **Odlučite koliko pištolja Vam treba.** Da li jedan pištolj može za sve materijale, razmatra vodič [Jedan pištolj ili poseban za prajmer, bazu i lak](/vodici/jedan-pistolj-ili-vise).
 
-SATA pištolje iz našeg programa naći ćete na strani [SATA](/brendovi/sata).
+Od SATA pištolja u ponudi je [SATAjet X 5500 RP](/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd) sa diznom 1,2 ili 1,3.
 
 ## Pitanja i odgovori
 

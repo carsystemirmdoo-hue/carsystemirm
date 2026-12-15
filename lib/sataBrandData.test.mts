@@ -4,13 +4,9 @@
  * Pokrecu se kroz `tsx --test`, pa uvoze STVARNE TypeScript izvoze i pozivaju
  * ih. Nijedna tvrdnja o SEO ponasanju ne cita izvorni tekst: `productJsonLd`
  * se stvarno izvrsava nad stvarnim kataloskim zapisima.
- *
- * Jedina tvrdnja koja cita izvor je oznacena kao SOURCE-CONTRACT i objasnjeno
- * je zasto se ne moze izvrsiti.
  */
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import {
@@ -20,22 +16,14 @@ import {
   getCarsystemProductsByBrandSlug,
 } from "@/lib/carsystem-data";
 import { absoluteUrl, productJsonLd } from "@/lib/seo";
-import {
-  SATA_BRAND_SLUG,
-  SATA_OFFICIAL,
-  sataSections,
-  sataSeo,
-  sataServices,
-} from "@/lib/sata-brand-data";
-
-const SATAJET = "satajet-x-5500";
+import { SATA_BRAND_SLUG, SATA_PRODUCT_SLUG, sataSeo } from "@/lib/sata-brand-data";
 
 /* ==========================================================================
  * 1. JSON-LD: placeholder se ne objavljuje kao Product.image
  * ========================================================================== */
 
-// Satajet X 5500 od 2026-10-31 nosi zvaničnu sliku; ovaj artikl ostaje na placeholderu (nema zvanične slike).
-const SATA_PLACEHOLDER = "sata-vario-top-spray";
+// Fotografiju serije „30 Years Ltd.“ još nemamo, pa pištolj nosi sistemski placeholder.
+const SATA_PLACEHOLDER = SATA_PRODUCT_SLUG;
 
 test("SATA proizvod sa placeholder vizuelom nema Product.image", () => {
   const product = getCarsystemProductBySlug(SATA_PLACEHOLDER);
@@ -147,20 +135,6 @@ test("proizvod ciji su SVI vizueli placeholder nema Product.image", () => {
  * 2. SATA podaci i njihove reference u stvarnom katalogu
  * ========================================================================== */
 
-test("identifikatori sekcija su neprazni i jedinstveni", () => {
-  const ids = sataSections.map((section) => section.id);
-  assert.ok(ids.length >= 5, `ocekivano bar 5 sekcija, ima ${ids.length}`);
-  for (const id of ids) {
-    assert.match(id, /^[a-z][a-z0-9-]*$/, `neispravan id: "${id}"`);
-  }
-  assert.equal(new Set(ids).size, ids.length, `duplirani section id: ${ids.join(", ")}`);
-
-  // Labele takodje moraju postojati; prazna labela daje prazno dugme u navigaciji.
-  for (const section of sataSections) {
-    assert.ok(section.label.trim().length > 0, `prazna labela za "${section.id}"`);
-  }
-});
-
 test("SATA brend i njegov proizvod postoje u stvarnim podacima", () => {
   const brand = getCarsystemBrandBySlug(SATA_BRAND_SLUG);
   assert.ok(brand, `brend "${SATA_BRAND_SLUG}" ne postoji`);
@@ -168,19 +142,8 @@ test("SATA brend i njegov proizvod postoje u stvarnim podacima", () => {
   assert.equal(sataSeo.path, `/brendovi/${SATA_BRAND_SLUG}`);
 
   const products = getCarsystemProductsByBrandSlug(SATA_BRAND_SLUG);
-  assert.ok(products.length > 0, "SATA brend nema nijedan proizvod");
-
-  // Bez dupliranih slugova — dva zapisa na istoj adresi znace da jedan nikad
-  // nije dostupan.
-  const slugs = products.map((product) => product.slug);
-  assert.equal(new Set(slugs).size, slugs.length, `duplirani slug: ${slugs.join(", ")}`);
-});
-
-test("satajet-x-5500 se razresava tacno jednom", () => {
-  const hits = getAllCarsystemProducts().filter((item) => item.slug === SATAJET);
-  assert.equal(hits.length, 1, `ocekivan tacno jedan zapis, pronadjeno ${hits.length}`);
-  assert.equal(hits[0].brandSlug, SATA_BRAND_SLUG);
-  assert.equal(getCarsystemProductBySlug(SATAJET)?.slug, SATAJET);
+  // Odluka vlasnika 2026-12-15: od SATA programa ostaje samo pištolj koji je na lageru.
+  assert.deepEqual(products.map((product) => product.slug), [SATA_PRODUCT_SLUG]);
 });
 
 test("SATA reference ne pokazuju na nepostojece proizvode", () => {
@@ -190,85 +153,4 @@ test("SATA reference ne pokazuju na nepostojece proizvode", () => {
       assert.ok(svi.has(related), `${product.slug} → nepostojeci "${related}"`);
     }
   }
-});
-
-test("spoljne SATA adrese su apsolutne i vode na zvanicni domen", () => {
-  // Servisni linkovi vode van sajta; relativna adresa bi tiho pala na nas domen.
-  for (const service of sataServices) {
-    if (!service.href) continue;
-    assert.match(service.href, /^https:\/\//, `${service.title}: nije apsolutna`);
-  }
-  assert.match(SATA_OFFICIAL.site, /^https:\/\/(www\.)?sata\.com/);
-});
-
-/* ==========================================================================
- * 3. SOURCE-CONTRACT — jedina tvrdnja koja cita izvor
- *
- * `SataBrandPage.tsx` uvozi `./SataBrandPage.module.css`, sto `tsx --test` ne
- * moze da ucita, pa se komponenta ne moze renderovati u ovom okruzenju. Zato
- * se ovde cita njen izvor. Ovo NIJE izvrsni dokaz i nije browser provera.
- * ========================================================================== */
-
-test("[source-contract] strana izvodi navigaciju iz kanonskih sataSections", async () => {
-  const source = await readFile(
-    new URL("../components/brand/sata/SataBrandPage.tsx", import.meta.url),
-    "utf8",
-  );
-
-  // Navigacija se MAPIRA iz kanonskog izvora, ne prepisuje rucno.
-  assert.match(source, /sataSections\.map\(/);
-  assert.match(source, /from "@\/lib\/sata-brand-data"/);
-
-  // Svaka kanonska sekcija ima svoje sidro na strani; inace navigacija vodi u prazno.
-  for (const section of sataSections) {
-    assert.ok(
-      source.includes(`id="${section.id}"`),
-      `nema sidra id="${section.id}" na strani`,
-    );
-  }
-});
-
-/* ==========================================================================
- * Dokumenti: jedan izvor (`documents` dataseta) za PDP i biblioteku
- * ========================================================================== */
-
-const sataDataset = JSON.parse(await readFile(new URL("../data/sata-catalog-products.generated.json", import.meta.url), "utf8")) as {
-  documents: Record<string, { status: string; href?: string }>;
-};
-
-test("SATA dokument je ili provereni direktni PDF ili jasno označena stranica proizvođača", () => {
-  let direct = 0;
-  let pages = 0;
-  for (const product of getCarsystemProductsByBrandSlug(SATA_BRAND_SLUG)) {
-    const detail = product.detail?.documents?.content ?? [];
-    assert.equal(detail.length, product.documents.length, product.slug);
-    product.documents.forEach((document, index) => {
-      const key = document.documentKey?.replace(/^sata:/, "");
-      const source = key ? sataDataset.documents[key] : undefined;
-      assert.ok(source, `${product.slug}: ${document.title} nema dokument u datasetu`);
-      // PDP i biblioteka čitaju ISTU vezu.
-      assert.equal(detail[index].href, document.href, product.slug);
-      assert.equal(Boolean(detail[index].viaProductPage), Boolean(document.viaProductPage), product.slug);
-      if (source.status === "DIRECT_PDF") {
-        direct += 1;
-        assert.equal(document.href, source.href);
-        assert.match(document.href ?? "", /^https:\/\/www\.sata\.com\/media\/.+\.PDF\?ts=\d+$/i);
-        assert.equal(document.viaProductPage, undefined);
-      } else {
-        pages += 1;
-        assert.equal(document.viaProductPage, true);
-        assert.match(document.href ?? "", /^https:\/\/www\.sata\.com\/en\/.+\/CF\d+$/, `${product.slug}: stranica proizvođača nije fajl`);
-        assert.notEqual(document.kind, "PDF");
-      }
-    });
-  }
-  assert.ok(direct > 0 && direct + pages > 0);
-});
-
-test("isti SATA fajl više proizvoda nosi isti documentKey (jedna stavka biblioteke)", () => {
-  const keys = (slug: string) =>
-    getCarsystemProductBySlug(slug)?.documents.map((document) => document.documentKey).sort();
-  // SATA za sve jet X izdanja objavljuje isto uputstvo i istu izjavu o usaglašenosti.
-  assert.deepEqual(keys("sata-jet-x-basecoat-edition"), keys("sata-jet-x"));
-  assert.equal(new Set(keys("sata-jet-x")).size, 2);
 });

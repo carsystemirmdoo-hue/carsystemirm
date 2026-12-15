@@ -1,6 +1,6 @@
 {
   "_comment": "Zapisi uklonjeni iz customer-facing kataloga odlukom vlasnika 2026-09-22. Ovo NIJE tvrdnja da je proizvod ukinut kod proizvođača: `status` kaže tačno na osnovu čega je uklonjen. Provenance se čuva — sync datasetima se ne dira nijedan zapis, a ručni zapisi bez izvora se brišu iz kataloga (soft-plus-git se vraća u legacy bazen `lib/carsystem-data.ts`). Fajl je jedini izvor istine za: filtriranje runtime kataloga (`lib/carsystem-data.ts`), 308 preusmerenja (`next.config.ts`) i regresioni test (`lib/catalog/removedFromCustomerCatalog.test.mjs`).",
-  "decidedOn": "2026-09-22 (prva odluka), 2026-09-23 (filteri i respiratorni program), 2026-10-27 (Befar Turkuaz Static Foil), 2026-10-29 (C.A.R.FIT Mobile Masking Paper Dispenser, Soft Interface Pads Micro)",
+  "decidedOn": "2026-09-22 (prva odluka), 2026-09-23 (filteri i respiratorni program), 2026-10-27 (Befar Turkuaz Static Foil), 2026-10-29 (C.A.R.FIT Mobile Masking Paper Dispenser, Soft Interface Pads Micro), 2026-12-15 (SATA: ostaje samo pištolj sa lagera)",
   "statuses": {
     "BUSINESS_OUT_OF_PROGRAMME": "Firma proizvod više ne drži u programu. Nije dokaz da ga proizvođač više ne pravi.",
     "INVALID_MANUAL_RECORD": "Ručni zapis bez potvrđenog identiteta kod proizvođača — nije postojao kao artikal."
@@ -564,17 +564,1561 @@
       "reason": "Odluka vlasnika 2026-10-29: proizvod se uklanja iz ponude — nova kupovina, javni katalog, pretraga i preporuke; istorija porudžbina i faktura ostaje.",
       "evidence": "C.A.R.FIT sync: artikli 5-102-0005 (Ø 150 mm, 15 rupa, 5 mm) i 5-102-0010 (Ø 150 mm, 15 rupa, 10 mm). Zapis ostaje u data/carfit-catalog-products.generated.json kao istorijski podatak.",
       "redirect": "/brendovi/carfit"
+    },
+    {
+      "slug": "sata-adam-2",
+      "brand": "sata",
+      "name": "SATA adam 2",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-adam-x",
+      "brand": "sata",
+      "name": "SATA adam X",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-adam-x-pro",
+      "brand": "sata",
+      "name": "SATA adam X pro",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-clean-rcs",
+      "brand": "sata",
+      "name": "SATA clean RCS",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-dry-jet-2",
+      "brand": "sata",
+      "name": "SATA dry jet 2",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-dry-jet-stativ",
+      "brand": "sata",
+      "name": "SATA dry jet Stativ",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-hku",
+      "brand": "sata",
+      "name": "SATA HKU",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-hrs",
+      "brand": "sata",
+      "name": "SATA HRS",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-hrs-e",
+      "brand": "sata",
+      "name": "SATA HRS-E",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-jet-k",
+      "brand": "sata",
+      "name": "SATA jet K",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-jet-x",
+      "brand": "sata",
+      "name": "SATA jet X",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-jet-x-basecoat-edition",
+      "brand": "sata",
+      "name": "SATA jet X basecoat Edition",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-jet-x-by-stilbruch-edition",
+      "brand": "sata",
+      "name": "SATA jet X by Stilbruch Edition",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-jet-x-clearcoat-edition",
+      "brand": "sata",
+      "name": "SATA jet X clearcoat Edition",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-lackierpistolenkoffer",
+      "brand": "sata",
+      "name": "SATA Kofer za pištolj za lakiranje",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-lcs-the-liner",
+      "brand": "sata",
+      "name": "SATA LCS - the Liner",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-luftmikrometer",
+      "brand": "sata",
+      "name": "SATA Mikrometar vazduha",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-manometer",
+      "brand": "sata",
+      "name": "SATA Manometar",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-material-pressure-tank-10",
+      "brand": "sata",
+      "name": "SATA material pressure tank 10",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-material-pressure-tank-22",
+      "brand": "sata",
+      "name": "SATA material pressure tank 22",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-material-pressure-tank-45",
+      "brand": "sata",
+      "name": "SATA material pressure tank 45",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-mini-set-2",
+      "brand": "sata",
+      "name": "SATA mini Set 2",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-multi-clean-2",
+      "brand": "sata",
+      "name": "SATA multi clean 2",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-release-agent-spray-system",
+      "brand": "sata",
+      "name": "SATA Release agent spray system",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-reusable-aluminium-flow-cup",
+      "brand": "sata",
+      "name": "SATA Reusable aluminium flow cup",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-reusable-aluminium-hanging-cups",
+      "brand": "sata",
+      "name": "SATA Reusable aluminium hanging cups",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-reusable-plastic-flow-cup",
+      "brand": "sata",
+      "name": "SATA Reusable plastic flow cup",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-reusable-plastic-hanging-cups",
+      "brand": "sata",
+      "name": "SATA Reusable plastic hanging cups",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-rps-the-original",
+      "brand": "sata",
+      "name": "SATA RPS - the Original",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-master-rp",
+      "brand": "sata",
+      "name": "SATA spray master RP",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-suit-basic",
+      "brand": "sata",
+      "name": "SATA suit Basic",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-suit-race",
+      "brand": "sata",
+      "name": "SATA suit race",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-suit-race-ladies",
+      "brand": "sata",
+      "name": "SATA suit race ladies",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-suit-standard-men",
+      "brand": "sata",
+      "name": "SATA suit Standard Men",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-truesun",
+      "brand": "sata",
+      "name": "SATA trueSun",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-vario-top-spray",
+      "brand": "sata",
+      "name": "SATA vario top spray",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satagraph-4",
+      "brand": "sata",
+      "name": "SATAgraph 4",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-100-b",
+      "brand": "sata",
+      "name": "SATAjet 100 B",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-1000-b",
+      "brand": "sata",
+      "name": "SATAjet 1000 B",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-1000-b-lignum-3",
+      "brand": "sata",
+      "name": "SATAjet 1000 B Lignum 3",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-1000-h",
+      "brand": "sata",
+      "name": "SATAjet 1000 H",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-1000-k",
+      "brand": "sata",
+      "name": "SATAjet 1000 K",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-1000-kk",
+      "brand": "sata",
+      "name": "SATAjet 1000 KK",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-1500-b",
+      "brand": "sata",
+      "name": "SATAjet 1500 B",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-20-b",
+      "brand": "sata",
+      "name": "SATAjet 20 B",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-3000-b",
+      "brand": "sata",
+      "name": "SATAjet 3000 B",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-3000-k",
+      "brand": "sata",
+      "name": "SATAjet 3000 K",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-3000-k-spray-mix",
+      "brand": "sata",
+      "name": "SATAjet 3000 K spray mix",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-5000-b",
+      "brand": "sata",
+      "name": "SATAjet 5000 B",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-h",
+      "brand": "sata",
+      "name": "SATAjet H",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-k-1800-spray-mix",
+      "brand": "sata",
+      "name": "SATAjet K 1800 spray mix",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-x-5500-clear-coat-edition",
+      "brand": "sata",
+      "name": "SATAjet X 5500 Clear Coat Edition",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-x-5500-phaser",
+      "brand": "sata",
+      "name": "SATAjet X 5500 PHASER",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sataminijet-1000-k",
+      "brand": "sata",
+      "name": "SATAminijet 1000 K",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sataminijet-4400-b",
+      "brand": "sata",
+      "name": "SATAminijet 4400 B",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-1-0-l-aluminium-pressure-pot-max-pressure-10-bar-hrs",
+      "brand": "sata",
+      "name": "Aluminijumska posuda pod pritiskom 1,0 l (maks. 10 bar / 150 psi), komplet sa navojnim prstenom",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-air-cap-protector",
+      "brand": "sata",
+      "name": "Zaštita vazdušne kape (Air cap protector)",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-air-cap-protector-uv",
+      "brand": "sata",
+      "name": "Zaštita vazdušne kape UV (Air cap protector UV)",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-air-check-set-compressed-air-quality-control-device",
+      "brand": "sata",
+      "name": "SATA air check set — uređaj za kontrolu kvaliteta komprimovanog vazduha",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-air-hose",
+      "brand": "sata",
+      "name": "SATA crevo za vazduh",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-air-hose-din-8541-max-20-bar",
+      "brand": "sata",
+      "name": "SATA crevo za vazduh na metar, DIN 8541, maks. 20 bar",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-air-hose-g-1-4",
+      "brand": "sata",
+      "name": "Crevo za vazduh G 1/4, 500 mm",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-air-hose-one-connection-included-clean-rcs",
+      "brand": "sata",
+      "name": "SATA crevo za vazduh, sa jednim priključkom, 13 mm, plavo, 0.5 m, G 1/2\" unutrašnji navoj",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-air-tester-atomisation-air-quick-tester",
+      "brand": "sata",
+      "name": "SATA air tester — brzi tester vazduha za raspršivanje",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-airless-paint-hose",
+      "brand": "sata",
+      "name": "SATA airless crevo za boju",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-ball-tap-teflon",
+      "brand": "sata",
+      "name": "Kuglasta slavina (teflon), G 3/8\" unutrašnji navoj",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-ball-tap-teflon-with-bilateral-thread-female-hose",
+      "brand": "sata",
+      "name": "Kuglasta slavina (teflon) sa obostranim unutrašnjim navojem i priključkom za crevo, 9 mm, G 3/8\"",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-care-set-spray-gun-care-bag-containing-1-large",
+      "brand": "sata",
+      "name": "SATA care set spray gun care bag containing 1 large cleaning brush, 5 medium-sized cleaning brushes, 5 double-sided cleaning brushes, 12 nozzle cleaning needles, 1 tube high performance grease, silicone- and acid-free, 100 g",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-cert-with-archive-spray-pattern-block-single-sheet",
+      "brand": "sata",
+      "name": "SATA cert, with archive, spray pattern block, single sheet holder and distance marker",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-cleaning-brush",
+      "brand": "sata",
+      "name": "Četka za čišćenje",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-cleaning-brush-double-sided-for-spray-guns",
+      "brand": "sata",
+      "name": "Dvostrana četka za čišćenje pištolja, pakovanje 10 kom.",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-cleaning-brush-double-sided-silicone-free",
+      "brand": "sata",
+      "name": "Dvostrana četka za čišćenje, bez silikona",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-cleaning-brush-for-spray-guns",
+      "brand": "sata",
+      "name": "Četka za čišćenje pištolja, pakovanje 10 kom.",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-cleaning-brush-large-for-spray-guns",
+      "brand": "sata",
+      "name": "Velika četka za čišćenje pištolja, pakovanje 5 kom.",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-cleaning-kit-with-2-cleaning-brushes-medium-and-12",
+      "brand": "sata",
+      "name": "SATA komplet za čišćenje: 2 srednje četke i 12 igala za čišćenje dizni",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-compressed-air-driven-hand-agitator",
+      "brand": "sata",
+      "name": "SATA ručna mešalica na komprimovani vazduh",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-conversion-kit-external-cleaning-agent-suction-and-clean-rcs",
+      "brand": "sata",
+      "name": "Komplet za prepravku na spoljno sredstvo za čišćenje — usis i recirkulacija",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-coupling-nipple",
+      "brand": "sata",
+      "name": "Nipla za spojku, pakovanje 3 kom. za SATAgraph 1 / 2 / 3 / 4",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-coupling-with",
+      "brand": "sata",
+      "name": "Spojka, G 1/8\" unutrašnji navoj za SATA BVD i Spray-Master",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-cup-adapter-qcc-minijet-4-laminated",
+      "brand": "sata",
+      "name": "Adapter za čašu QCC, minijet 4, laminiran",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-distance-marker",
+      "brand": "sata",
+      "name": "Marker rastojanja za SATA cert",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-door-wand-steel",
+      "brand": "sata",
+      "name": "Čelična sonda za vrata",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-door-wand-steel-with-flexible-guideway-hose",
+      "brand": "sata",
+      "name": "Čelična sonda za vrata sa fleksibilnim vodećim crevom, Ø 8 mm, radna dužina 150 mm, 1000 mm, rotaciona mlaznica 360°, rotacioni mlaz i prskanje napred",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-dosenboy-to-cut-out-can-lids-from-cans-up-to-height",
+      "brand": "sata",
+      "name": "SATA dosenboy, to cut out can lids from cans up to 36 cm height",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-double-pipe-suction-unit-with-quick-coupling",
+      "brand": "sata",
+      "name": "Usisna jedinica sa dve cevi i brzom spojkom za mašinu za pranje pištolja SATA multi-clean",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-extension-with-jet-1000-b",
+      "brand": "sata",
+      "name": "Nastavci sa mlaznicom za SATAjet 1000 B",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-extension-with-jet-1000-k",
+      "brand": "sata",
+      "name": "Nastavci sa mlaznicom za SATAjet 1000 K",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-fibre-air-hose-with-mini-quick-coupling",
+      "brand": "sata",
+      "name": "SATA Fibre air hose, 2.5 m long with G 1/4\" (female thread), mini quick coupling for SATAgraph 1 / 2 / 3 (jet 20 B)",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-flexible-quick-coupling-nipple",
+      "brand": "sata",
+      "name": "Fleksibilna nipla za brzu spojku, G 1/4\" unutrašnji navoj",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-foam-inlay-with-pinched-inlay-truesun",
+      "brand": "sata",
+      "name": "Penasti uložak",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-free-passage-type-quick-coupling-hrs",
+      "brand": "sata",
+      "name": "Brza spojka sa slobodnim prolazom",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-gravity-gun-holder",
+      "brand": "sata",
+      "name": "SATA držač za pištolje sa gornjom čašom",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-ground-plate-rps-the-original",
+      "brand": "sata",
+      "name": "Podna ploča",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-high-performance-grease-silicone-and-acid-free-100",
+      "brand": "sata",
+      "name": "SATA mast visokih performansi za pištolje, bez silikona i kiselina, 100 ml",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-hook-wand-connection-ii",
+      "brand": "sata",
+      "name": "Kukasta sonda, priključak II",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-hose-clean-rcs",
+      "brand": "sata",
+      "name": "Crevo, pakovanje 2 kom.",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-hose-pair-mini-set-2",
+      "brand": "sata",
+      "name": "SATA par creva za SATA mini Set 2",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-hose-pair-vario-top-spray",
+      "brand": "sata",
+      "name": "SATA par creva za SATA vario top spray",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-insert",
+      "brand": "sata",
+      "name": "Uložak za držač pištolja sa držačem sita za SATAminijet",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-insertion-drawer",
+      "brand": "sata",
+      "name": "Uložna fioka za mokru posudu SATA clean",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-intermediate-piece-and-for-material-connection",
+      "brand": "sata",
+      "name": "Međukomad za priključak materijala, G 1/4\" unutrašnji navoj, 3/8\" spoljašnji navoj",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-material-coupling-with-plug-in-nipple",
+      "brand": "sata",
+      "name": "SATA spojka za materijal sa utičnom niplom, 3/8\" spoljašnji navoj, G 3/8\" unutrašnji navoj za SATA pištolje sa dovodom pod pritiskom",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-material-hose",
+      "brand": "sata",
+      "name": "SATA crevo za materijal",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-material-hose-solvent-resistant",
+      "brand": "sata",
+      "name": "Crevo za materijal, otporno na rastvarače, 9 x 3.5 mm, rolna 50 m",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nipple",
+      "brand": "sata",
+      "name": "Nipla za SATA brzu spojku",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nipple-with-swivel-nut",
+      "brand": "sata",
+      "name": "Nipla sa okretnom navrtkom za spojku za materijal",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nozzle-cleaning-kit-includes-sealing-insert-and-cap-jet-3000-k-spray-mix",
+      "brand": "sata",
+      "name": "SATA komplet za čišćenje dizni, sa zaptivnim uloškom i kapicom",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nozzle-cleaning-needles",
+      "brand": "sata",
+      "name": "SATA igle za čišćenje dizni",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nozzle-cleaning-set-jet-k-1800-spray-mix",
+      "brand": "sata",
+      "name": "SATA set za čišćenje dizni",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nylon-wand-connection-ii",
+      "brand": "sata",
+      "name": "Najlonska sonda, priključak II, 1500 mm",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nylon-wand-flexible",
+      "brand": "sata",
+      "name": "Fleksibilna najlonska sonda",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nylon-wand-flexible-1500-long-screwable-6-hole",
+      "brand": "sata",
+      "name": "Nylon wand, flexible 1500 long, ø 8 mm, screwable rotary nozzle, 6-hole, spraying slit 0.5 mm",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-nylon-wand-semi-rigid",
+      "brand": "sata",
+      "name": "Polukruta najlonska sonda, Ø 6 mm, 1500 mm, rotaciona mlaznica 360°, koso prskanje napred i nazad",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-paint-hose-solvent-resistant",
+      "brand": "sata",
+      "name": "Crevo za boju, otporno na rastvarače, 6 x 3 mm, rolna 50 m",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-protective-sleeve",
+      "brand": "sata",
+      "name": "Zaštitni rukavac za par creva",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-pump-spray-cleaning-bottle-not-suitable",
+      "brand": "sata",
+      "name": "Boca sa pumpicom za čišćenje (nije za razređivač)",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-pvc-air-hose-with-mini-quick-coupling-nipple-with-minijet-4400-b",
+      "brand": "sata",
+      "name": "SATA PVC crevo za vazduh sa mini brzom spojkom i niplama, 2 m, G 1/4\" unutrašnji navoj",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-pvc-compressed-air-hose-with-mini-quick-coupling-jet-20-b",
+      "brand": "sata",
+      "name": "SATA PVC crevo za komprimovani vazduh sa mini brzom spojkom i niplom, providno, 3 m, G 1/4\" unutrašnji navoj",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-qmr-quick-material-regulator",
+      "brand": "sata",
+      "name": "SATA QMR (Quick Material Regulator)",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-quick-coupling",
+      "brand": "sata",
+      "name": "SATA brza spojka",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-quick-coupling-nipple",
+      "brand": "sata",
+      "name": "SATA nipla za brzu spojku",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-quick-coupling-with-hose-olive",
+      "brand": "sata",
+      "name": "SATA brza spojka sa priključkom za crevo",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-quick-coupling-with-hose-olive-and-quick-coupling",
+      "brand": "sata",
+      "name": "SATA brza spojka sa priključkom za crevo i nipla za brzu spojku, 9 mm, crveno, G 1/4\" unutrašnji navoj, po 2 kom.",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-rps-adapter-with-qcc-and-connection",
+      "brand": "sata",
+      "name": "RPS adapter sa QCC priključkom",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-rps-depot-to-store-rps-boxes-rps-the-original",
+      "brand": "sata",
+      "name": "SATA RPS depot — za odlaganje RPS kutija",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-sataclean-wet-holding-tray",
+      "brand": "sata",
+      "name": "SATAclean mokra posuda za odlaganje 3 pištolja",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-sge-air-hose",
+      "brand": "sata",
+      "name": "SGE crevo za vazduh, 9 mm unutrašnji prečnik, 10 m",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-sge-paint-hose-with-ascension-pipe",
+      "brand": "sata",
+      "name": "SGE crevo za boju sa usponskom cevi, 6 mm unutrašnji prečnik, 5 m",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-shaker-ring-rps-the-original",
+      "brand": "sata",
+      "name": "Prsten za mućkanje (Shaker ring)",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-bottle-1-0-l",
+      "brand": "sata",
+      "name": "Boca sa raspršivačem 1,0 l",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-gun-adapter-with-qcc-and-connection-thread",
+      "brand": "sata",
+      "name": "Spray gun adapter No. 9 with QCC and connection thread G 3/8\" male thread -18 NPSF",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-gun-holder",
+      "brand": "sata",
+      "name": "SATA držač pištolja",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-gun-holder-with-strainer-holder",
+      "brand": "sata",
+      "name": "Držač pištolja sa držačem sita",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-mix-double-hose-material-connection-air",
+      "brand": "sata",
+      "name": "SATA spray mix dvostruko crevo (priključak materijala + priključak vazduha), 6 x 6 mm, 15 m, M16 x 1.6 unutrašnji navoj, G 1/4\" unutrašnji navoj",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-mix-hose-pair",
+      "brand": "sata",
+      "name": "SATA spray mix par creva",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-mix-hose-pair-material-connection-air",
+      "brand": "sata",
+      "name": "SATA spray mix par creva (priključak materijala M16 + priključak vazduha)",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-spray-pattern-blocks-with-25-sheets",
+      "brand": "sata",
+      "name": "Blokovi za probni otisak mlaza, 25 listova, pakovanje 2 kom. za SATA cert",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-storage-case-sata-truesun-incl-foam-inlay-truesun",
+      "brand": "sata",
+      "name": "Kofer za SATA trueSun, sa penastim uloškom",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-suction-hose-cpl-vario-top-spray",
+      "brand": "sata",
+      "name": "Usisno crevo, komplet",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-suit-grey",
+      "brand": "sata",
+      "name": "SATA suit grey — zaštitno odelo, L (50/52), 100% poliester",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-suit-space",
+      "brand": "sata",
+      "name": "SATA suit space — zaštitno odelo",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-threaded-nipple-galvanised-vario-top-spray",
+      "brand": "sata",
+      "name": "Navojna nipla, pocinkovana, 1/2\" spoljašnji navoj",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-triple-spray-gun-holder",
+      "brand": "sata",
+      "name": "Trostruki držač pištolja za zidnu montažu",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-trolley-cpl-vario-top-spray",
+      "brand": "sata",
+      "name": "Kolica, komplet",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-turbo-blow-with-quick-coupling-nipple-blow-gun",
+      "brand": "sata",
+      "name": "SATA turbo blow — pištolj za izduvavanje, sa niplom za brzu spojku",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-universal-spray-gun-and-hose-holder",
+      "brand": "sata",
+      "name": "SATA univerzalni držač pištolja i creva za sve SATA pištolje",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-universal-spray-gun-holder-foldable",
+      "brand": "sata",
+      "name": "SATA univerzalni držač pištolja, sklopivi",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-universal-spray-gun-holder-foldable-magnetic",
+      "brand": "sata",
+      "name": "SATA univerzalni držač pištolja, sklopivi, magnetni",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-vario-top-spray-f-double-diaphragm-pump-1-1-mobile-vario-top-spray",
+      "brand": "sata",
+      "name": "SATA vario top spray F, double diaphragm pump 1:1, mobile, with material fine pressure regulator, suction tube + 2. gun connection, without spray gun and hoses",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-venturi-door-wand-steel-rigid-spraying-forward",
+      "brand": "sata",
+      "name": "Venturi-door wand, steel, rigid, spraying forward, Ø 5 mm, 740 mm long, with flexible guideway hose 550 mm for application on surfaces and in cavities, not for underbody protection",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-venturi-hook-wand-hook-nozzle-cpl-with-flexible",
+      "brand": "sata",
+      "name": "Venturi hook wand Ø 5 mm, hook nozzle cpl. in 300 mm length, with flexible guide hose, Venturi spray tube, for cavity and surface application",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-venturi-hook-wand-with-flexible-guide-hose-venturi",
+      "brand": "sata",
+      "name": "Venturi kukasta sonda sa fleksibilnim vodećim crevom, za šupljine i površine",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-viscosity-cup",
+      "brand": "sata",
+      "name": "SATA čaša za merenje viskoziteta",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "sata-wet-dry-cleaner",
+      "brand": "sata",
+      "name": "SATA wet & dry cleaner",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_2",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
+    },
+    {
+      "slug": "satajet-x-5500",
+      "brand": "sata",
+      "name": "SATAjet X 5500",
+      "status": "BUSINESS_OUT_OF_PROGRAMME",
+      "source": "SATA_SYNC_PHASE_1",
+      "reason": "Odluka vlasnika 2026-12-15: od SATA programa u ponudi ostaje samo ono što firma ima na lageru (SATAjet X 5500 RP 30 Years Ltd.).",
+      "evidence": "Nema artikla na lageru firme. Zapis ostaje u data/sata-catalog-products.generated.json kao istorijski podatak.",
+      "redirect": "/brendovi/sata"
     }
   ],
   "keptExplicitly": {
-    "_comment": "Provereno i namerno NIJE uklonjeno. Respiratorne maske nisu masking proizvodi, a zadržani pribor iz `filterAdjacentKept` ima primarnu funkciju držanja pištolja — pištolji ostaju u programu, pa pribor ostaje sa njima. respiratorOwnerOrdered: ručne kartice respiratornih artikala koje vlasnik izričito i dalje poručuje (2026-11-13).",
+    "_comment": "Provereno i namerno NIJE uklonjeno. Respiratorne maske nisu masking proizvodi. SATA odeća i držači pištolja uklonjeni su 2026-12-15 sa ostatkom SATA programa. respiratorOwnerOrdered: ručne kartice respiratornih artikala koje vlasnik izričito i dalje poručuje (2026-11-13).",
     "protectiveClothing": [
-      "sata-suit-basic",
-      "sata-suit-race",
-      "sata-suit-race-ladies",
-      "sata-suit-standard-men",
-      "sata-suit-grey",
-      "sata-suit-space",
       "carsystem-zastitno-odelo",
       "carsystem-30-years-ltd-coverall-jacket",
       "carsystem-classic-coverall-jacket-anthracite",
@@ -595,10 +2139,6 @@
     ],
     "correctBrandRecord": [
       "carfit-soft-plus-putty"
-    ],
-    "filterAdjacentKept": [
-      "sata-spray-gun-holder-with-strainer-holder",
-      "sata-insert"
     ],
     "respiratorOwnerOrdered": [
       "carsystem-gerson-farbarska-maska"

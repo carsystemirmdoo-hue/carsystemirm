@@ -488,11 +488,11 @@ export async function loadSalesDays(
  */
 export async function loadSalesAndInvoicedDays(
   user: PortalUser,
-  { from, to }: { from: string; to: string },
+  { from, to, assignedTo = null }: { from: string; to: string; assignedTo?: string | null },
 ): Promise<{ day: string; net: number; invoiced: number }[]> {
   const scope = await customerScope(user);
   if (scope !== null && scope.length === 0) return [];
-  const uslovi = and(effectiveInvoiceCondition(), ...filterConditions(scope, { from, to }));
+  const uslovi = and(effectiveInvoiceCondition(), ...filterConditions(scope, { from, to, assignedTo }));
   const db = getDb();
   const [net, invoiced] = await Promise.all([
     db
@@ -523,4 +523,37 @@ export async function loadInvoiceYears(): Promise<number[]> {
   const out: number[] = [];
   for (let y = Number(r.last.slice(0, 4)); y >= Number(r.first.slice(0, 4)); y--) out.push(y);
   return out;
+}
+
+/**
+ * Neto prodaja po komercijalisti i mesecu, izabrana i prethodna godina. Komercijalista je
+ * današnja DODELA kupca — isti skup koji on sam vidi, pa su vlasnikov i njegov broj jednaki.
+ * Kupac sa dva komercijaliste ulazi kod oba. Tekuća godina: prethodna se seče na isti dan.
+ * Samo za korisnike koji vide sve kupce.
+ */
+export async function loadRepMonths(
+  user: PortalUser,
+  { year, today }: { year: number; today: string },
+): Promise<{ repId: string | null; rep: string; month: number; current: number; previous: number }[]> {
+  if (!seesAllCustomers(user)) return [];
+  const tekuca = Number(today.slice(0, 4)) === year;
+  const dan = sql`${invoices.issuedOn}`;
+  const ovaGodina = sql`${dan} >= ${`${year}-01-01`}::date AND ${dan} <= ${tekuca ? today : `${year}-12-31`}::date`;
+  const proslaGodina = sql`${dan} < ${`${year}-01-01`}::date AND to_char(${dan}, 'MM-DD') <= ${tekuca ? today.slice(5, 10) : "12-31"}`;
+  const iznos = sql`${invoiceLines.lineAmount}`;
+  const rows = await getDb()
+    .select({
+      repId: sql<string | null>`ca.user_id::text`,
+      rep: sql<string>`coalesce(u.name, 'Bez komercijaliste')`,
+      month: sql<number>`extract(month FROM ${dan})::int`,
+      current: sql<string>`round(coalesce(sum(${iznos}) FILTER (WHERE ${ovaGodina}), 0), 2)`,
+      previous: sql<string>`round(coalesce(sum(${iznos}) FILTER (WHERE ${proslaGodina}), 0), 2)`,
+    })
+    .from(invoiceLines)
+    .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
+    .leftJoin(sql`customer_assignments ca`, sql`ca.customer_id = ${invoices.customerId}`)
+    .leftJoin(sql`users u`, sql`u.id = ca.user_id`)
+    .where(and(effectiveInvoiceCondition(), ...filterConditions(null, { from: `${year - 1}-01-01`, to: `${year}-12-31` })))
+    .groupBy(sql`1, 2, 3`);
+  return rows.map((r) => ({ repId: r.repId, rep: String(r.rep), month: Number(r.month), current: Number(r.current), previous: Number(r.previous) }));
 }

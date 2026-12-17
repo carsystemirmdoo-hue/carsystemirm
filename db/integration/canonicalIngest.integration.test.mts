@@ -505,6 +505,17 @@ test("nijedna API ruta ne postoji van izričito dozvoljenog spiska", async (t) =
      * no-store + Vary: Cookie; bez sesije 401.
      */
     "kupac/korpa/route.ts",
+    /*
+     * Izvozi i adresnica zaposlenih: svaka ruta sama traži sposobnost (`requireApiCapability`)
+     * i vraća no-store. „Roba koja stoji“ je samo za vlasnika.
+     */
+    "portal/lager-lista/izvoz/route.ts",
+    "portal/otprema/adresnica/[id]/route.ts",
+    "portal/roba-koja-stoji/izvoz/route.ts",
+    "portal/vp-cenovnik/izvoz/route.ts",
+    // Zakazani poslovi: samo uz `Authorization: Bearer <CRON_SECRET>`; bez tajne uvek 401.
+    "cron/mesecni-izvestaj/route.ts",
+    "cron/stop-lista/route.ts",
   ];
 
   const rute: string[] = [];

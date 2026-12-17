@@ -58,7 +58,7 @@ before(async () => {
 
 after(async () => {
   if (!reason && db) {
-    await db.sql`TRUNCATE article_base_prices, price_list_import_rows, price_list_imports`;
+    await db.sql`TRUNCATE article_base_prices, price_list_draft_rows, price_list_drafts, price_list_import_rows, price_list_imports`;
     await db.sql`DELETE FROM articles WHERE code LIKE ${`9${run}%`}`;
     await cleanupQa(db);
   }

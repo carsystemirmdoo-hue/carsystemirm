@@ -213,7 +213,8 @@ test("odobreno pravilo je approved_pending_biznisoft, NE confirmed", async (t) =
     SELECT required_capability, body FROM notifications
     WHERE entity_id = ${created.id} AND kind = 'price_rule_approved'`;
   assert.equal(notice.required_capability, "prices:apply");
-  assert.match(notice.body, /NIJE potvrđen/);
+  // Tekst od kada cene važe u portalu: odobreno važi, a u BizniSoft se unosi samo za fakturu.
+  assert.match(notice.body, /Važi u portalu; ako treba da važi i na fakturi, unesite je u BizniSoft/);
 });
 
 test("kancelarija evidentira unos — stanje je office_recorded, NE confirmed", async (t) => {

@@ -481,3 +481,46 @@ export async function loadSalesDays(
     listValue: Number(r.listValue),
   }));
 }
+
+/**
+ * Prodaja (neto, bez PDV-a) i fakturisano (sa PDV-om) po danu, u opsegu korisnika, za ekran
+ * „Prodaja i naplata po mesecu“. Zbir je u bazi: najviše jedan red po danu.
+ */
+export async function loadSalesAndInvoicedDays(
+  user: PortalUser,
+  { from, to }: { from: string; to: string },
+): Promise<{ day: string; net: number; invoiced: number }[]> {
+  const scope = await customerScope(user);
+  if (scope !== null && scope.length === 0) return [];
+  const uslovi = and(effectiveInvoiceCondition(), ...filterConditions(scope, { from, to }));
+  const db = getDb();
+  const [net, invoiced] = await Promise.all([
+    db
+      .select({ day: sql<string>`${invoices.issuedOn}::text`, amount: sql<string>`round(coalesce(sum(${invoiceLines.lineAmount}), 0), 2)` })
+      .from(invoiceLines)
+      .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
+      .where(uslovi)
+      .groupBy(sql`1`),
+    db
+      .select({ day: sql<string>`${invoices.issuedOn}::text`, amount: sql<string>`round(coalesce(sum(${invoices.totalAmount}), 0), 2)` })
+      .from(invoices)
+      .where(uslovi)
+      .groupBy(sql`1`),
+  ]);
+  const days = new Map<string, { day: string; net: number; invoiced: number }>();
+  const row = (day: string) => days.get(day) ?? days.set(day, { day, net: 0, invoiced: 0 }).get(day)!;
+  for (const r of net) row(String(r.day)).net = Number(r.amount);
+  for (const r of invoiced) row(String(r.day)).invoiced = Number(r.amount);
+  return [...days.values()];
+}
+
+/** Godine za koje portal ima fakture, najnovija prva. */
+export async function loadInvoiceYears(): Promise<number[]> {
+  const [r] = await getDb()
+    .select({ first: sql<string | null>`min(${invoices.issuedOn})::text`, last: sql<string | null>`max(${invoices.issuedOn})::text` })
+    .from(invoices);
+  if (!r?.first || !r.last) return [];
+  const out: number[] = [];
+  for (let y = Number(r.last.slice(0, 4)); y >= Number(r.first.slice(0, 4)); y--) out.push(y);
+  return out;
+}

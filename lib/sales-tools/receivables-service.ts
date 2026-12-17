@@ -628,8 +628,11 @@ export async function agingSnapshots(viewer: PortalUser) {
  * je kupac u poslednjem snimku; kupac kog nema ni u jednoj tabeli ide pod „Van tabela“.
  * Komercijalista vidi samo svoje (povezane) kupce.
  */
-export async function collectionsData(viewer: PortalUser) {
-  const scope = await resolveLedgerScope(viewer);
+export async function collectionsData(viewer: PortalUser, opts: { onlyCustomers?: string[] } = {}) {
+  const full = await resolveLedgerScope(viewer);
+  // `onlyCustomers` sme samo da SUZI opseg korisnika (izabran komercijalista), nikad da ga proširi.
+  const only = opts.onlyCustomers;
+  const scope = only ? { customerIds: full.customerIds === null ? only : full.customerIds.filter((id) => only.includes(id)) } : full;
   const empty = { firstDay: null, events: [], invoiced: [], debtByDay: [] as { day: string; total: number }[] };
   if (scope.customerIds !== null && scope.customerIds.length === 0) return empty;
   const db = getDb();

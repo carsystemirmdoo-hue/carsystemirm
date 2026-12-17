@@ -1,7 +1,7 @@
 /*
  * Kupac ne vidi poreklo teksta (ZIP, folder, „lokalna dokumentacija",
  * „sažetak je izveden…") — provenance ostaje u podacima sync-a.
- * BEFAR i SATA brend strane ne prikazuju liste proizvoda.
+ * BEFAR brend strana ne prikazuje listu proizvoda, a SATA samo pištolj iz ponude.
  *
  *   npm run test:content-copy
  *   npm run build && CONTENT_CHECK_HTML=1 npm run test:content-copy
@@ -85,14 +85,13 @@ test("renderovan /proizvodi/2210-onyx-activator ne sadrži provenance fraze", { 
   assert.ok(page.includes("Namena proizvoda"), "nema sekcije „Namena proizvoda\"");
 });
 
-test("renderovane brend strane: BEFAR bez „Ostali Befar proizvodi na sajtu“, SATA bez liste proizvoda", { skip: htmlSkip }, () => {
+test("renderovane brend strane: BEFAR bez „Ostali Befar proizvodi na sajtu“, SATA samo sa pištoljem iz ponude", { skip: htmlSkip }, () => {
   const befar = html("brendovi/befar");
   assert.ok(!/Ostali Befar proizvodi na sajtu/i.test(befar));
   assert.ok(befar.includes('href="/katalog?brend=befar"'), "BEFAR i dalje vodi u filtriran katalog");
 
   const sata = html("brendovi/sata");
   assert.ok(!sata.includes("Zašto je lista kratka"));
-  assert.ok(sata.includes('href="/katalog?brend=sata"'), "SATA vodi u filtriran katalog");
-  const productLinks = (sata.match(/href="\/proizvodi\//g) ?? []).length;
-  assert.ok(productLinks === 0, `SATA brend strana i dalje linkuje ${productLinks} proizvoda`);
+  const productLinks = new Set([...sata.matchAll(/href="\/proizvodi\/([^"]+)"/g)].map((match) => match[1]));
+  assert.deepEqual([...productLinks], ["carsystem-satajet-x-5500-rp-30-years-ltd"]);
 });

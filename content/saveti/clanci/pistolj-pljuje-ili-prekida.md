@@ -22,9 +22,7 @@ poreklopitanja:
 brendovi:
   - sata
 proizvodi:
-  - sata-jet-x
-  - satajet-x-5500
-  - sata-nozzle-cleaning-needles
+  - carsystem-satajet-x-5500-rp-30-years-ltd
 povezani:
   - SV-0134
   - SV-0135

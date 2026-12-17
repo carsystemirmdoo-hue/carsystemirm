@@ -24,9 +24,7 @@ brendovi:
   - rm
   - baslac
 proizvodi:
-  - sata-jet-x
-  - satajet-x-5500
-  - sata-distance-marker
+  - carsystem-satajet-x-5500-rp-30-years-ltd
 povezani:
   - SV-0129
   - SV-0130

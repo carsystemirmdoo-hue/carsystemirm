@@ -4451,11 +4451,7 @@
     "rm",
     "befar"
    ],
-   "proizvodi": [
-    "sata-jet-x-basecoat-edition",
-    "sata-jet-x-clearcoat-edition",
-    "sata-jet-x-by-stilbruch-edition"
-   ],
+   "proizvodi": [],
    "povezani": [
     "SV-0001",
     "SV-0005",
@@ -4555,8 +4551,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 481,
-   "otisak": "ad49f1bf16beb7d71f77",
+   "reci": 458,
+   "otisak": "f6d9011ddc3680245f92",
    "blocks": [
     {
      "t": "p",
@@ -4893,49 +4889,7 @@
      "c": [
       {
        "t": "text",
-       "v": "Sva tri izdanja pištolja imamo u katalogu: "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-jet-x-basecoat-edition",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA jet X basecoat Edition"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": ", "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-jet-x-clearcoat-edition",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA jet X clearcoat Edition"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " i "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-jet-x-by-stilbruch-edition",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA jet X by Stilbruch Edition"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": ". Robotski sistem jetstream nije u našem programu."
+       "v": "Ova izdanja i robotski sistem jetstream nisu u našem programu."
       }
      ]
     },
@@ -4986,35 +4940,21 @@
      "c": [
       {
        "t": "text",
-       "v": "Izdanja jet X basecoat, jet X clearcoat i jet X by Stilbruch su u našem katalogu, ali trenutnu dostupnost u Srbiji nismo potvrdili. Proverite je u "
+       "v": "Ne. Izdanja jet X basecoat, jet X clearcoat i jet X by Stilbruch nisu u našoj ponudi. Od SATA pištolja u ponudi je "
       },
       {
        "t": "link",
-       "href": "/prodavnice",
+       "href": "/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd",
        "c": [
         {
          "t": "text",
-         "v": "partnerskoj prodavnici"
+         "v": "SATAjet X 5500 RP"
         }
        ]
       },
       {
        "t": "text",
-       "v": " ili nam pišite preko strane "
-      },
-      {
-       "t": "link",
-       "href": "/kontakt",
-       "c": [
-        {
-         "t": "text",
-         "v": "Kontakt"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": "."
+       "v": " iz serije „30 Years Ltd.“."
       }
      ]
     }
@@ -29599,9 +29539,7 @@
     "carsystem-ks-250",
     "carsystem-ks-300-2",
     "carsystem-ks-400",
-    "carfit-cavity-preservation-spray",
-    "sata-hrs-e",
-    "sata-venturi-hook-wand-with-flexible-guide-hose-venturi"
+    "carfit-cavity-preservation-spray"
    ],
    "povezani": [
     "SV-0041",
@@ -29674,7 +29612,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 713,
-   "otisak": "3470627dc91ee0295f3e",
+   "otisak": "b3a57de76d1e1ae98bb3",
    "blocks": [
     {
      "t": "p",
@@ -39289,8 +39227,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 748,
-   "otisak": "49a3fdcee896dee9f58b",
+   "reci": 753,
+   "otisak": "2acac968aaf2c9639067",
    "blocks": [
     {
      "t": "p",
@@ -39588,21 +39526,21 @@
       },
       {
        "t": "text",
-       "v": ". Ako radite drugim pištoljem, proverite preporuku za diznu u uputstvu proizvođača tog pištolja. SATA pištolje iz našeg programa naći ćete na strani "
+       "v": ". Ako radite drugim pištoljem, proverite preporuku za diznu u uputstvu proizvođača tog pištolja. Od SATA pištolja u ponudi je "
       },
       {
        "t": "link",
-       "href": "/brendovi/sata",
+       "href": "/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd",
        "c": [
         {
          "t": "text",
-         "v": "SATA"
+         "v": "SATAjet X 5500 RP"
         }
        ]
       },
       {
        "t": "text",
-       "v": "."
+       "v": " sa diznom 1,2 ili 1,3."
       }
      ]
     },
@@ -81629,8 +81567,6 @@
     "sata"
    ],
    "proizvodi": [
-    "sata-dry-jet-2",
-    "sata-dry-jet-stativ",
     "rm-onyx-hd",
     "rm-agilis",
     "grupa:baslac-line-45"
@@ -81717,7 +81653,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 491,
-   "otisak": "b2558d73e9377035f5b3",
+   "otisak": "428f5dc83f9f855d6295",
    "blocks": [
     {
      "t": "p",
@@ -85286,7 +85222,6 @@
    ],
    "proizvodi": [
     "carsystem-colour-match-lamp",
-    "sata-truesun",
     "carsystem-led-lamp",
     "carsystem-booth-mask-stick"
    ],
@@ -85384,7 +85319,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 778,
-   "otisak": "eae009ec823b369c41ff",
+   "otisak": "375eb7c9474c0c8ea817",
    "blocks": [
     {
      "t": "p",
@@ -86033,11 +85968,7 @@
     "baslac"
    ],
    "proizvodi": [
-    "sata-jet-x",
-    "satajet-x-5500",
-    "sata-jet-k",
-    "satajet-1000-k",
-    "satajet-h"
+    "carsystem-satajet-x-5500-rp-30-years-ltd"
    ],
    "povezani": [
     "SV-0130",
@@ -86125,8 +86056,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 866,
-   "otisak": "507cf77af36441e85de2",
+   "reci": 871,
+   "otisak": "4694b01d2c1c5f890402",
    "blocks": [
     {
      "t": "p",
@@ -86443,25 +86374,11 @@
        },
        {
         "t": "text",
-        "v": " (gravitacioni): materijal pada iz čaše u pištolj; u tu grupu spadaju "
+        "v": " (gravitacioni): materijal pada iz čaše u pištolj; u tu grupu spadaju SATA jet X i "
        },
        {
         "t": "link",
-        "href": "/proizvodi/sata-jet-x",
-        "c": [
-         {
-          "t": "text",
-          "v": "SATA jet X"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": " i "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/satajet-x-5500",
+        "href": "/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd",
         "c": [
          {
           "t": "text",
@@ -86486,35 +86403,7 @@
        },
        {
         "t": "text",
-        "v": ": materijal dolazi iz posude ili pumpe kroz crevo, na primer "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/sata-jet-k",
-        "c": [
-         {
-          "t": "text",
-          "v": "SATA jet K"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": " i "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/satajet-1000-k",
-        "c": [
-         {
-          "t": "text",
-          "v": "SATAjet 1000 K"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": ";"
+        "v": ": materijal dolazi iz posude ili pumpe kroz crevo, na primer SATA jet K i SATAjet 1000 K;"
        }
       ],
       [
@@ -86529,21 +86418,7 @@
        },
        {
         "t": "text",
-        "v": ": "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/satajet-h",
-        "c": [
-         {
-          "t": "text",
-          "v": "SATAjet H"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": ";"
+        "v": ": SATAjet H;"
        }
       ],
       [
@@ -86704,21 +86579,21 @@
      "c": [
       {
        "t": "text",
-       "v": "SATA pištolje iz našeg programa naći ćete na strani "
+       "v": "Od SATA pištolja u ponudi je "
       },
       {
        "t": "link",
-       "href": "/brendovi/sata",
+       "href": "/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd",
        "c": [
         {
          "t": "text",
-         "v": "SATA"
+         "v": "SATAjet X 5500 RP"
         }
        ]
       },
       {
        "t": "text",
-       "v": "."
+       "v": " sa diznom 1,2 ili 1,3."
       }
      ]
     },
@@ -86861,11 +86736,7 @@
     "baslac"
    ],
    "proizvodi": [
-    "sata-jet-x",
-    "satajet-x-5500",
-    "sata-adam-x-pro",
-    "sata-adam-2",
-    "sata-manometer",
+    "carsystem-satajet-x-5500-rp-30-years-ltd",
     "rm-agilis"
    ],
    "povezani": [
@@ -86963,7 +86834,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 827,
-   "otisak": "189441c2ffac4e1ca38a",
+   "otisak": "e7ef63bb810811c5c6e3",
    "blocks": [
     {
      "t": "p",
@@ -87512,21 +87383,7 @@
       [
        {
         "t": "text",
-        "v": "digitalni merač "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/sata-adam-2",
-        "c": [
-         {
-          "t": "text",
-          "v": "SATA adam 2"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": " na pištolju;"
+        "v": "digitalni merač SATA adam 2 na pištolju;"
        }
       ],
       [
@@ -87554,21 +87411,7 @@
      "c": [
       {
        "t": "text",
-       "v": "Za jet X postoje digitalne jedinice adam X i "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-adam-x-pro",
-       "c": [
-        {
-         "t": "text",
-         "v": "adam X pro"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": ". Prema stranici proizvoda, adam X pro prikazuje ulazni pritisak, dozvoljava unos ciljne vrednosti i vizuelno upozorava na odstupanje od 0,2 bara ili više"
+       "v": "Za jet X postoje digitalne jedinice adam X i adam X pro. Prema stranici proizvoda, adam X pro prikazuje ulazni pritisak, dozvoljava unos ciljne vrednosti i vizuelno upozorava na odstupanje od 0,2 bara ili više"
       },
       {
        "t": "cite",
@@ -87576,21 +87419,7 @@
       },
       {
        "t": "text",
-       "v": ". Pištolj bez digitalnog prikaza može da se meri manometrom na ulazu, na primer "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-manometer",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA manometrom"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": "."
+       "v": ". Pištolj bez digitalnog prikaza može da se meri manometrom na ulazu, na primer SATA manometrom."
       }
      ]
     },
@@ -87747,9 +87576,7 @@
     "baslac"
    ],
    "proizvodi": [
-    "sata-jet-x",
-    "satajet-x-5500",
-    "satajet-100-b",
+    "carsystem-satajet-x-5500-rp-30-years-ltd",
     "c-2a40-airtop",
     "rm-agilis",
     "p-2a41-performfiller-white",
@@ -87884,7 +87711,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 735,
-   "otisak": "c7b73720969ad6b79440",
+   "otisak": "942c16f1599ad5c0c9f1",
    "blocks": [
     {
      "t": "p",
@@ -88292,35 +88119,7 @@
      "c": [
       {
        "t": "text",
-       "v": "Neki proizvođači boja objavljuju i spisak preporučenih pištolja. baslac u dokumentu iz januara 2026. za "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-jet-x",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA jet X"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " navodi: RP sa diznom 1,3 I ili O za bezbojne lakove i punioce mokro-na-mokro 20-35 i 20-95, HVLP sa diznom 1,3 O za baznu boju 45 Line, lakove i iste punioce, i RP 1,2 I ili O za lakove, sve na 2,0 bara. Za punioce 20-24, 20-34 i 20-94 isti dokument navodi "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/satajet-100-b",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATAjet 100 B"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " F sa diznom 1,6 (RP) ili 1,7–1,8 (HVLP)"
+       "v": "Neki proizvođači boja objavljuju i spisak preporučenih pištolja. baslac u dokumentu iz januara 2026. za SATA jet X navodi: RP sa diznom 1,3 I ili O za bezbojne lakove i punioce mokro-na-mokro 20-35 i 20-95, HVLP sa diznom 1,3 O za baznu boju 45 Line, lakove i iste punioce, i RP 1,2 I ili O za lakove, sve na 2,0 bara. Za punioce 20-24, 20-34 i 20-94 isti dokument navodi SATAjet 100 B F sa diznom 1,6 (RP) ili 1,7–1,8 (HVLP)"
       },
       {
        "t": "cite",
@@ -88561,12 +88360,7 @@
    "brendovi": [
     "sata"
    ],
-   "proizvodi": [
-    "sata-cert-with-archive-spray-pattern-block-single-sheet",
-    "sata-spray-pattern-blocks-with-25-sheets",
-    "sata-distance-marker",
-    "sata-nozzle-cleaning-needles"
-   ],
+   "proizvodi": [],
    "povezani": [
     "SV-0130",
     "SV-0136",
@@ -88637,7 +88431,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 633,
-   "otisak": "7032b91b6afc6b732eec",
+   "otisak": "1b9e2203801ee81bf022",
    "blocks": [
     {
      "t": "p",
@@ -88799,21 +88593,7 @@
      "c": [
       {
        "t": "text",
-       "v": "SATA za ovu svrhu nudi pribor "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-cert-with-archive-spray-pattern-block-single-sheet",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA cert"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " sa blokovima za otiske i markerom rastojanja. Prema opisu proizvođača, uz nov pištolj ili nov set dizni najpre se napravi referentni otisak, parametri se upišu na list, a kasniji otisci se upoređuju sa njim da bi se odstupanja uočila na vreme"
+       "v": "SATA za ovu svrhu nudi pribor SATA cert sa blokovima za otiske i markerom rastojanja. Prema opisu proizvođača, uz nov pištolj ili nov set dizni najpre se napravi referentni otisak, parametri se upišu na list, a kasniji otisci se upoređuju sa njim da bi se odstupanja uočila na vreme"
       },
       {
        "t": "cite",
@@ -89137,9 +88917,7 @@
     "baslac"
    ],
    "proizvodi": [
-    "sata-jet-x",
-    "satajet-x-5500",
-    "sata-distance-marker"
+    "carsystem-satajet-x-5500-rp-30-years-ltd"
    ],
    "povezani": [
     "SV-0129",
@@ -89237,7 +89015,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 697,
-   "otisak": "92521db914b4e9d3a529",
+   "otisak": "b310822ad45a1a691683",
    "blocks": [
     {
      "t": "p",
@@ -89751,11 +89529,6 @@
     "carsystem"
    ],
    "proizvodi": [
-    "sata-care-set-spray-gun-care-bag-containing-1-large",
-    "sata-nozzle-cleaning-needles",
-    "sata-cleaning-brush-double-sided-for-spray-guns",
-    "sata-high-performance-grease-silicone-and-acid-free-100",
-    "sata-multi-clean-2",
     "carsystem-spraygun-cleaner",
     "carsystem-h2o-cleaner"
    ],
@@ -89854,7 +89627,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 802,
-   "otisak": "cef062cd07ee50a86bd5",
+   "otisak": "657a40e817b21c7232b4",
    "blocks": [
     {
      "t": "p",
@@ -90573,11 +90346,7 @@
     "sata"
    ],
    "proizvodi": [
-    "sata-high-performance-grease-silicone-and-acid-free-100",
-    "sata-care-set-spray-gun-care-bag-containing-1-large",
-    "sata-jet-x",
-    "satajet-x-5500",
-    "sata-cert-with-archive-spray-pattern-block-single-sheet"
+    "carsystem-satajet-x-5500-rp-30-years-ltd"
    ],
    "povezani": [
     "SV-0134",
@@ -90648,8 +90417,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 739,
-   "otisak": "85f5cccbcc22872983ae",
+   "reci": 736,
+   "otisak": "a09526196b871ca3e9e0",
    "blocks": [
     {
      "t": "p",
@@ -91098,21 +90867,7 @@
      "c": [
       {
        "t": "text",
-       "v": "SATA preporučuje svoju "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-high-performance-grease-silicone-and-acid-free-100",
-       "c": [
-        {
-         "t": "text",
-         "v": "mast visokih performansi"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": ", bez silikona i kiselina, uz obrazloženje da ne sadrži supstance koje mogu da oštete lak"
+       "v": "SATA preporučuje svoju mast visokih performansi, bez silikona i kiselina, uz obrazloženje da ne sadrži supstance koje mogu da oštete lak"
       },
       {
        "t": "cite",
@@ -91209,21 +90964,21 @@
      "c": [
       {
        "t": "text",
-       "v": "SATA pištolje i pribor za održavanje iz našeg programa naći ćete na strani "
+       "v": "Od SATA pištolja u ponudi je "
       },
       {
        "t": "link",
-       "href": "/brendovi/sata",
+       "href": "/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd",
        "c": [
         {
          "t": "text",
-         "v": "SATA"
+         "v": "SATAjet X 5500 RP"
         }
        ]
       },
       {
        "t": "text",
-       "v": ", a prodajno mesto na strani "
+       "v": "; prodajno mesto naći ćete na strani "
       },
       {
        "t": "link",
@@ -91382,9 +91137,7 @@
     "sata"
    ],
    "proizvodi": [
-    "sata-jet-x",
-    "satajet-x-5500",
-    "sata-nozzle-cleaning-needles"
+    "carsystem-satajet-x-5500-rp-30-years-ltd"
    ],
    "povezani": [
     "SV-0134",
@@ -91450,7 +91203,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 656,
-   "otisak": "c6ca8c5d2239d13e62af",
+   "otisak": "70f5d47e06ae10ed2859",
    "blocks": [
     {
      "t": "p",
@@ -92052,9 +91805,7 @@
     "sata"
    ],
    "proizvodi": [
-    "sata-air-tester-atomisation-air-quick-tester",
-    "sata-jet-x",
-    "satajet-x-5500"
+    "carsystem-satajet-x-5500-rp-30-years-ltd"
    ],
    "povezani": [
     "SV-0129",
@@ -92126,8 +91877,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 867,
-   "otisak": "358d900ec21ab2a265b5",
+   "reci": 864,
+   "otisak": "8d74557b372e9237afa0",
    "blocks": [
     {
      "t": "p",
@@ -92199,7 +91950,7 @@
      "c": [
       {
        "t": "text",
-       "v": "U uputstvima za SATA pištolje iz našeg programa zahtevi za vazduh stoje na početku poglavlja o upotrebi:"
+       "v": "U uputstvima za SATA pištolje zahtevi za vazduh stoje na početku poglavlja o upotrebi:"
       }
      ]
     },
@@ -92521,21 +92272,7 @@
        },
        {
         "t": "text",
-        "v": " Za proveru vazduha za raspršivanje SATA nudi "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/sata-air-tester-atomisation-air-quick-tester",
-        "c": [
-         {
-          "t": "text",
-          "v": "SATA air tester"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": ". Prema opisu proizvođača, tester se pre upotrebe očisti krpom od mikrovlakana, a vazduh se iz pištolja za izduvavanje ili dizne usmeri na probnu površinu sa oko 5 mm rastojanja, pri oko 2 bara, tokom 30 sekundi; posle toga se na površini traže tragovi nečistoća"
+        "v": " Za proveru vazduha za raspršivanje SATA nudi SATA air tester. Prema opisu proizvođača, tester se pre upotrebe očisti krpom od mikrovlakana, a vazduh se iz pištolja za izduvavanje ili dizne usmeri na probnu površinu sa oko 5 mm rastojanja, pri oko 2 bara, tokom 30 sekundi; posle toga se na površini traže tragovi nečistoća"
        },
        {
         "t": "cite",
@@ -92752,10 +92489,6 @@
     "carsystem"
    ],
    "proizvodi": [
-    "sata-sge-air-hose",
-    "sata-air-hose",
-    "sata-quick-coupling",
-    "sata-manometer",
     "carsystem-air-hose-air-hose-complete",
     "carsystem-safety-coupling"
    ],
@@ -92829,8 +92562,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 752,
-   "otisak": "cfaa4d56f6dcf9221610",
+   "reci": 727,
+   "otisak": "9f14b3283c5d254f07d2",
    "blocks": [
     {
      "t": "p",
@@ -92949,48 +92682,6 @@
       {
        "t": "cite",
        "id": "sata-jetx-uputstvo"
-      },
-      {
-       "t": "text",
-       "v": ". U našem programu su, između ostalog, "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-air-hose",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA crevo za vazduh"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " u više izvedbi, "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-sge-air-hose",
-       "c": [
-        {
-         "t": "text",
-         "v": "SGE crevo za vazduh"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " unutrašnjeg prečnika 9 mm i "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-quick-coupling",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA brze spojke"
-        }
-       ]
       },
       {
        "t": "text",
@@ -93213,21 +92904,7 @@
        },
        {
         "t": "text",
-        "v": ". Za merenje na ulazu možete da koristite, na primer, "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/sata-manometer",
-        "c": [
-         {
-          "t": "text",
-          "v": "SATA manometar"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": "."
+        "v": ". Za merenje na ulazu možete da koristite, na primer, SATA manometar."
        }
       ],
       [
@@ -93468,9 +93145,7 @@
     "baslac"
    ],
    "proizvodi": [
-    "sata-jet-x",
-    "satajet-x-5500",
-    "satajet-100-b",
+    "carsystem-satajet-x-5500-rp-30-years-ltd",
     "p-2a41-performfiller-white",
     "c-2a40-airtop"
    ],
@@ -93569,7 +93244,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 820,
-   "otisak": "5cd4478c5f4d71df5f8f",
+   "otisak": "f5a7d547c3cbb67b137e",
    "blocks": [
     {
      "t": "p",
@@ -93743,35 +93418,7 @@
      "c": [
       {
        "t": "text",
-       "v": "baslac u preporuci pištolja iz januara 2026. za "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-jet-x",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA jet X"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " HVLP sa diznom 1,3 O na 2,0 bara označava i vodenu baznu boju 45 Line i bezbojne lakove, a za punioce 20-24, 20-34 i 20-94 navodi drugi pištolj, "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/satajet-100-b",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATAjet 100 B"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " F, sa diznom 1,6 (RP) ili 1,7–1,8 (HVLP)"
+       "v": "baslac u preporuci pištolja iz januara 2026. za SATA jet X HVLP sa diznom 1,3 O na 2,0 bara označava i vodenu baznu boju 45 Line i bezbojne lakove, a za punioce 20-24, 20-34 i 20-94 navodi drugi pištolj, SATAjet 100 B F, sa diznom 1,6 (RP) ili 1,7–1,8 (HVLP)"
       },
       {
        "t": "cite",
@@ -94195,12 +93842,9 @@
     "carsystem"
    ],
    "proizvodi": [
-    "sata-rps-the-original",
-    "sata-rps-adapter-with-qcc-and-connection",
     "carsystem-paint-system-cps-3-0",
     "carsystem-paint-system-cps-2-0",
-    "carsystem-adapter-for-cps-paint-cup-systems",
-    "sata-reusable-plastic-flow-cup"
+    "carsystem-adapter-for-cps-paint-cup-systems"
    ],
    "povezani": [
     "SV-0134",
@@ -94275,14 +93919,14 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 774,
-   "otisak": "7f2da8ed2f6833d06390",
+   "otisak": "f1b69771e71037c32335",
    "blocks": [
     {
      "t": "p",
      "c": [
       {
        "t": "text",
-       "v": "Sistem čašica za jednokratnu upotrebu ima smisla kada često menjate nijanse i materijale, radite manje količine ili želite da sačuvate ostatak materijala. Proizvođači iz našeg programa kao prednosti navode mešanje i lakiranje iz iste čašice, manje čišćenja, brže promene boje i čuvanje ostatka u zatvorenoj čašici"
+       "v": "Sistem čašica za jednokratnu upotrebu ima smisla kada često menjate nijanse i materijale, radite manje količine ili želite da sačuvate ostatak materijala. Proizvođači SATA i Carsystem kao prednosti navode mešanje i lakiranje iz iste čašice, manje čišćenja, brže promene boje i čuvanje ostatka u zatvorenoj čašici"
       },
       {
        "t": "cite",
@@ -94642,21 +94286,7 @@
        },
        {
         "t": "text",
-        "v": "; za druge priključke postoje "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/sata-rps-adapter-with-qcc-and-connection",
-        "c": [
-         {
-          "t": "text",
-          "v": "RPS adapteri"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": ". CPS 3.0 koristi "
+        "v": "; za druge priključke postoje RPS adapteri. CPS 3.0 koristi "
        },
        {
         "t": "link",
@@ -94993,7 +94623,6 @@
    "proizvodi": [
     "c-2p62-bright-finish-r",
     "baslac-50-45-2k-activator",
-    "sata-rps-the-original",
     "carsystem-paint-system-cps-3-0"
    ],
    "povezani": [
@@ -95090,8 +94719,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 632,
-   "otisak": "f000066bd3266058787d",
+   "reci": 629,
+   "otisak": "6677374e17ec9d45d2e0",
    "blocks": [
     {
      "t": "p",
@@ -95483,21 +95112,7 @@
      "c": [
       {
        "t": "text",
-       "v": "Cediljke za boju nisu u našem programu. U programu su sistemi čašica sa sitom u poklopcu, "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-rps-the-original",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA RPS"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " i "
+       "v": "Cediljke za boju nisu u našem programu. U programu je sistem čašica sa sitom u poklopcu, "
       },
       {
        "t": "link",
@@ -95511,7 +95126,7 @@
       },
       {
        "t": "text",
-       "v": "; više o njima u vodiču "
+       "v": "; više o tome u vodiču "
       },
       {
        "t": "link",
@@ -95637,11 +95252,9 @@
     "baslac"
    ],
    "proizvodi": [
-    "sata-jet-x",
-    "satajet-x-5500",
+    "carsystem-satajet-x-5500-rp-30-years-ltd",
     "rm-agilis",
-    "grupa:baslac-line-45",
-    "sata-dry-jet-2"
+    "grupa:baslac-line-45"
    ],
    "povezani": [
     "SV-0013",
@@ -95745,7 +95358,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 768,
-   "otisak": "a7fb5fa000cc40e7896c",
+   "otisak": "10efe4f8828482df23e7",
    "blocks": [
     {
      "t": "p",
@@ -95920,7 +95533,7 @@
       },
       {
        "t": "link",
-       "href": "/proizvodi/satajet-x-5500",
+       "href": "/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd",
        "c": [
         {
          "t": "text",
@@ -95930,21 +95543,7 @@
       },
       {
        "t": "text",
-       "v": " HVLP sa diznom 1,4 O i "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-jet-x",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA jet X"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": " HVLP sa diznom 1,3 O, oba na 2,0 bara"
+       "v": " HVLP sa diznom 1,4 O i SATA jet X HVLP sa diznom 1,3 O, oba na 2,0 bara"
       },
       {
        "t": "cite",
@@ -96072,21 +95671,7 @@
       },
       {
        "t": "text",
-       "v": ". Primer takve opreme je "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-dry-jet-2",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA dry jet 2"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": ", koji SATA opisuje kao pištolj za brzo sušenje vodenih boja"
+       "v": ". Primer takve opreme je SATA dry jet 2, koji SATA opisuje kao pištolj za brzo sušenje vodenih boja"
       },
       {
        "t": "cite",
@@ -96398,9 +95983,7 @@
     "c-2p62-bright-finish-r",
     "rm-agilis",
     "c-2a40-airtop",
-    "baslac-40-100-high-speed-2k-clear-voc",
-    "sata-qmr-quick-material-regulator",
-    "sata-manometer"
+    "baslac-40-100-high-speed-2k-clear-voc"
    ],
    "povezani": [
     "SV-0130",
@@ -96508,7 +96091,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 877,
-   "otisak": "a35f57fa04733e9ea1cc",
+   "otisak": "4cd9cf854398087dda38",
    "blocks": [
     {
      "t": "p",
@@ -97039,21 +96622,7 @@
        },
        {
         "t": "text",
-        "v": " Izmerite ulazni pritisak sa povučenim okidačem, na primer "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/sata-manometer",
-        "c": [
-         {
-          "t": "text",
-          "v": "SATA manometrom"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": ". Postupak je u vodiču "
+        "v": " Izmerite ulazni pritisak sa povučenim okidačem, na primer SATA manometrom. Postupak je u vodiču "
        },
        {
         "t": "link",
@@ -97184,21 +96753,7 @@
       },
       {
        "t": "text",
-       "v": ", ali se dizna i slojevi razlikuju. Ako ste za baznu boju smanjili protok materijala da biste dobili efekat, za lak ga vratite na podešavanje koje odgovara tehničkom listu laka. SATA za takve namene nudi dodatak "
-      },
-      {
-       "t": "link",
-       "href": "/proizvodi/sata-qmr-quick-material-regulator",
-       "c": [
-        {
-         "t": "text",
-         "v": "SATA QMR"
-        }
-       ]
-      },
-      {
-       "t": "text",
-       "v": ", kojim se unapred podešena smanjena količina materijala uključuje pritiskom na dugme, a potpuno otvoren položaj vraća za nekoliko sekundi; kao primere upotrebe proizvođač navodi efekte metalik bazne boje, obojeni bezbojni lak i teško dostupne delove"
+       "v": ", ali se dizna i slojevi razlikuju. Ako ste za baznu boju smanjili protok materijala da biste dobili efekat, za lak ga vratite na podešavanje koje odgovara tehničkom listu laka. SATA za takve namene nudi dodatak SATA QMR, kojim se unapred podešena smanjena količina materijala uključuje pritiskom na dugme, a potpuno otvoren položaj vraća za nekoliko sekundi; kao primere upotrebe proizvođač navodi efekte metalik bazne boje, obojeni bezbojni lak i teško dostupne delove"
       },
       {
        "t": "cite",
@@ -103778,7 +103333,7 @@
     "c-2a40-airtop",
     "baslac-40-100-high-speed-2k-clear-voc",
     "carsystem-2k-clear-voc-cc-26-eco-x-15-60",
-    "satajet-x-5500"
+    "carsystem-satajet-x-5500-rp-30-years-ltd"
    ],
    "povezani": [
     "SV-0152",
@@ -103884,7 +103439,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 804,
-   "otisak": "828622548e3ca82c8934",
+   "otisak": "a3524f79fb6ffdc8d220",
    "blocks": [
     {
      "t": "p",
@@ -108985,8 +108540,7 @@
     "baslac"
    ],
    "proizvodi": [
-    "satajet-x-5500",
-    "sata-jet-x",
+    "carsystem-satajet-x-5500-rp-30-years-ltd",
     "baslac-40-100-high-speed-2k-clear-voc"
    ],
    "povezani": [
@@ -109076,7 +108630,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 684,
-   "otisak": "233b8ef8a8f6e679b83a",
+   "otisak": "3316baf5ccee78fa7d3f",
    "blocks": [
     {
      "t": "p",
@@ -132016,8 +131570,7 @@
     "grupa:baslac-line-45",
     "baslac-80-20-additive-mat",
     "carsystem-paint-system-cps-2-0",
-    "carfit-fast-paint-system",
-    "sata-rps-the-original"
+    "carfit-fast-paint-system"
    ],
    "povezani": [
     "SV-0021",
@@ -132115,7 +131668,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 571,
-   "otisak": "883f88b3dcf42c5bd34d",
+   "otisak": "c2732bf72fc07cc6c1f7",
    "blocks": [
     {
      "t": "p",
@@ -132369,21 +131922,7 @@
       [
        {
         "t": "text",
-        "v": "SATA za "
-       },
-       {
-        "t": "link",
-        "href": "/proizvodi/sata-rps-the-original",
-        "c": [
-         {
-          "t": "text",
-          "v": "RPS"
-         }
-        ]
-       },
-       {
-        "t": "text",
-        "v": " navodi četiri funkcije: mešanje, lakiranje, dopunjavanje i čuvanje, uz univerzalnu skalu za mešanje"
+        "v": "SATA za RPS navodi četiri funkcije: mešanje, lakiranje, dopunjavanje i čuvanje, uz univerzalnu skalu za mešanje"
        },
        {
         "t": "cite",
@@ -135202,10 +134741,7 @@
    "brendovi": [
     "sata"
    ],
-   "proizvodi": [
-    "sata-multi-clean-2",
-    "sata-clean-rcs"
-   ],
+   "proizvodi": [],
    "povezani": [
     "SV-0134",
     "SV-0135",
@@ -135270,8 +134806,8 @@
    "povucen": null,
    "revizije": [],
    "imaTekst": true,
-   "reci": 792,
-   "otisak": "33e8c95ebbc40ad9eb73",
+   "reci": 795,
+   "otisak": "27eb154db702afe6b13b",
    "blocks": [
     {
      "t": "p",
@@ -135315,7 +134851,7 @@
      "c": [
       {
        "t": "text",
-       "v": "U našem programu su dve vrste SATA uređaja:"
+       "v": "Dva primera uređaja iz programa proizvođača SATA (nisu u našoj ponudi):"
       }
      ]
     },
@@ -135327,14 +134863,8 @@
         "t": "strong",
         "c": [
          {
-          "t": "link",
-          "href": "/proizvodi/sata-multi-clean-2",
-          "c": [
-           {
-            "t": "text",
-            "v": "SATA multi clean 2"
-           }
-          ]
+          "t": "text",
+          "v": "SATA multi clean 2"
          }
         ]
        },
@@ -135356,14 +134886,8 @@
         "t": "strong",
         "c": [
          {
-          "t": "link",
-          "href": "/proizvodi/sata-clean-rcs",
-          "c": [
-           {
-            "t": "text",
-            "v": "SATA clean RCS"
-           }
-          ]
+          "t": "text",
+          "v": "SATA clean RCS"
          }
         ]
        },
@@ -136401,9 +135925,7 @@
     "sata",
     "baslac"
    ],
-   "proizvodi": [
-    "sata-clean-rcs"
-   ],
+   "proizvodi": [],
    "povezani": [
     "SV-0200",
     "SV-0201",
@@ -136484,7 +136006,7 @@
    "revizije": [],
    "imaTekst": true,
    "reci": 564,
-   "otisak": "edf482dc1206365c3968",
+   "otisak": "366603e0ad8695fa8f16",
    "blocks": [
     {
      "t": "p",

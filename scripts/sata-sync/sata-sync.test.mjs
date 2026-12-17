@@ -206,51 +206,17 @@ test("„Air cap” je deo pištolja, ne reklamni artikal", () => {
   assert.notEqual(classifyStandalone("Test air cap for SATAjet X 5500"), "MERCHANDISE");
 });
 
-test("satajet-x-5500: isti slug i interni ključ, javno zvanični CF1931072, stara oznaka ostaje pretraživa, bez duplikata", () => {
-  const runtime = loadCatalogRuntime();
-  const sata = runtime.products.filter((product) => product.brandSlug === "sata");
-  const record = sata.find((product) => product.slug === "satajet-x-5500");
-  assert.ok(record, "slug satajet-x-5500 mora ostati");
-  // `sku` je interni ključ (`canonicalVariantKey` → `?varijanta=`) i NE menja se.
-  assert.equal(record.sku, "SATA-X5500");
-  assert.equal(runtime.productVariantKey(record), "SATA-X5500");
-  assert.equal(record.publicCode, "CF1931072");
-  assert.equal(record.manufacturerCode, "CF1931072");
-  assert.ok(record.searchTerms.includes("SATA-X5500"), "stara lokalna oznaka mora ostati pojam pretrage");
-  assert.ok(record.searchTerms.includes("CF1931072"));
+test("od SATA programa u katalogu je samo pištolj sa lagera; sync podaci ostaju", () => {
+  // Odluka vlasnika 2026-12-15. Sync opseg (66 porodica) je netaknut, a u katalogu nema nijedne njegove kartice.
+  const sata = loadCatalogRuntime().products.filter((product) => product.brandSlug === "sata");
+  assert.deepEqual(sata.map((product) => product.slug), ["carsystem-satajet-x-5500-rp-30-years-ltd"]);
 
-  // Kartica prikazuje zvanični identifikator porodice, kao i ostalih 65 SATA kartica.
-  // Faza 1: kartice faze 2 (pribor, zaseban ključ dataseta) imaju sopstvene testove u `sata-phase2.test.mjs`.
-  const phase2Slugs = new Set(JSON.parse(readFileSync(PATHS.siteDataset, "utf8")).phase2.products.map((entry) => entry.slug));
-  const cards = runtime.listing.canonical.filter((card) => card.brandSlug === "sata" && !phase2Slugs.has(card.id));
-  /*
-   * 66 zvaničnih porodica faze 1 ostaje u sync opsegu; revizija kataloga 2026-09-22 je iz
-   * customer-facing programa uklonila 6 (respiratorni program + LCS Hard Cups), pa ih runtime
-   * više ne prikazuje. Broj se izvodi iz registra, da se opseg synca i odluka o programu ne pomešaju.
-   */
-  const removed = JSON.parse(readFileSync(new URL("../../data/catalog/removed-from-customer-catalog.json", import.meta.url), "utf8"))
-    .records.filter((record) => record.source === "SATA_SYNC_PHASE_1");
-  // Svaki uklonjeni slug mora biti STVARNA porodica faze 1 — tako typo u registru pada, a ne prolazi.
-  const phase1Slugs = new Set([...dataset.products, ...Object.values(dataset.enrichments)].map((entry) => entry.slug));
-  for (const record of removed) assert.ok(phase1Slugs.has(record.slug), `${record.slug} nije porodica faze 1`);
-  // Tačna jednakost: nestanak porodice koja NIJE u registru obara test (kao i višak u registru).
-  assert.equal(cards.length, 66 - removed.length);
-  assert.deepEqual(
-    [...phase1Slugs].filter((slug) => !cards.some((card) => card.id === slug)).sort(),
-    removed.map((record) => record.slug).sort(),
-    "iz kataloga smeju nedostajati tačno one porodice koje registar navodi",
+  const removed = new Set(
+    JSON.parse(readFileSync(new URL("../../data/catalog/removed-from-customer-catalog.json", import.meta.url), "utf8")).records.map((record) => record.slug),
   );
-  assert.equal(cards.find((card) => card.id === "satajet-x-5500").productCode, "CF1931072");
-  for (const card of cards) assert.match(card.productCode, /^CF\d+$/, card.id);
-  assert.ok(!cards.some((card) => /SATA-X5500/.test(JSON.stringify([card.productCode, card.shortCode]))));
-
-  // Jedna porodica = jedan zapis: CF1931072 ne sme postojati i kao uvezen zapis.
-  assert.equal(sata.filter((product) => [product.sku, product.publicCode, product.manufacturerCode].includes("CF1931072")).length, 1);
-  assert.equal(sata.filter((product) => !phase2Slugs.has(product.slug)).length, 66 - removed.length);
-  // Zvanični brojevi artikala su u redovima; interna oznaka nije među njima.
-  const rows = record.detail.variants.content.rows;
-  assert.equal(rows.length, 44);
-  assert.ok(rows.every((row) => /^\d+$/.test(row.values.article)));
+  const { phase2 } = JSON.parse(readFileSync(PATHS.siteDataset, "utf8"));
+  const synced = [...dataset.products, ...Object.values(dataset.enrichments), ...phase2.products].map((entry) => entry.slug);
+  assert.deepEqual(synced.filter((slug) => !removed.has(slug)), [], "svaka sync kartica ima zapis u registru, pa i preusmerenje");
 });
 
 test("vrednosti osa: kod konfiguracije i nejasan termin ostaju zvanični (SOURCE_TERM_UNTRANSLATED), dokaziv se prevodi", () => {

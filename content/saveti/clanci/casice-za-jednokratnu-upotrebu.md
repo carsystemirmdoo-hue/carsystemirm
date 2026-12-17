@@ -23,12 +23,9 @@ brendovi:
   - sata
   - carsystem
 proizvodi:
-  - sata-rps-the-original
-  - sata-rps-adapter-with-qcc-and-connection
   - carsystem-paint-system-cps-3-0
   - carsystem-paint-system-cps-2-0
   - carsystem-adapter-for-cps-paint-cup-systems
-  - sata-reusable-plastic-flow-cup
 povezani:
   - SV-0134
   - SV-0141
@@ -79,7 +76,7 @@ strucnaPotvrda:
 poslednjaProvera: 2026-10-08
 ponovniPregled: 2027-04-08
 ---
-Sistem čašica za jednokratnu upotrebu ima smisla kada često menjate nijanse i materijale, radite manje količine ili želite da sačuvate ostatak materijala. Proizvođači iz našeg programa kao prednosti navode mešanje i lakiranje iz iste čašice, manje čišćenja, brže promene boje i čuvanje ostatka u zatvorenoj čašici[^sata-rps-stranica][^carsystem-cps3-tds]. Ograničenja su potrošni materijal za svaki posao, potreba za adapterom kod pištolja bez odgovarajućeg priključka i činjenica da se 2K smeša ne može čuvati duže od vremena upotrebljivosti.
+Sistem čašica za jednokratnu upotrebu ima smisla kada često menjate nijanse i materijale, radite manje količine ili želite da sačuvate ostatak materijala. Proizvođači SATA i Carsystem kao prednosti navode mešanje i lakiranje iz iste čašice, manje čišćenja, brže promene boje i čuvanje ostatka u zatvorenoj čašici[^sata-rps-stranica][^carsystem-cps3-tds]. Ograničenja su potrošni materijal za svaki posao, potreba za adapterom kod pištolja bez odgovarajućeg priključka i činjenica da se 2K smeša ne može čuvati duže od vremena upotrebljivosti.
 
 ## Kako sistem radi
 
@@ -105,7 +102,7 @@ Razlika se vidi i u težini pištolja. Uputstvo za SATAjet X 5500 navodi da stan
 ## Ograničenja
 
 - **Potrošni materijal.** Za svaki posao troše se čašica i poklopac sa sitom. Opšte objašnjenje: da li je to jeftinije od pranja klasične čaše zavisi od toga koliko često menjate materijal i koliko Vas košta sredstvo za čišćenje i vreme. Iskorišćene čašice sa ostacima boje su otpad; postupanje sa njim obrađuje vodič [Otpad od boja i razređivača](/vodici/otpad-od-boja-i-razredjivaca).
-- **Priključak na pištolj.** RPS se bez adaptera priključuje na SATA pištolje sa QCC priključkom[^sata-rps-stranica]; za druge priključke postoje [RPS adapteri](/proizvodi/sata-rps-adapter-with-qcc-and-connection). CPS 3.0 koristi [adaptere](/proizvodi/carsystem-adapter-for-cps-paint-cup-systems) za određene modele pištolja, među kojima i adapter A82 za SATA QCC[^carsystem-cps3-tds]. Pre kupovine proverite da postoji adapter za Vaš pištolj.
+- **Priključak na pištolj.** RPS se bez adaptera priključuje na SATA pištolje sa QCC priključkom[^sata-rps-stranica]; za druge priključke postoje RPS adapteri. CPS 3.0 koristi [adaptere](/proizvodi/carsystem-adapter-for-cps-paint-cup-systems) za određene modele pištolja, među kojima i adapter A82 za SATA QCC[^carsystem-cps3-tds]. Pre kupovine proverite da postoji adapter za Vaš pištolj.
 - **Pražnjenje kanala pre skidanja čašice.** Carsystem preporučuje da se pištolj okrene naopako, dizna zatvori i okidač kratko povuče, pa da se tek onda skine čašica, da materijal ne bi kapao[^carsystem-cps3-tds].
 - **Sito je u poklopcu.** Veličina sita bira se pri kupovini poklopca. Kako se materijal cedi i zašto, objašnjava vodič [Ceđenje materijala pre sipanja u pištolj](/vodici/cedjenje-materijala-pre-pistolja).
 - **UV materijali.** SATA RPS postoji i u izvedbi pogodnoj za UV materijale, pa za njih treba izabrati tu izvedbu[^sata-rps-stranica].

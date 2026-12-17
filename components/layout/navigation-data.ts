@@ -201,7 +201,7 @@ export const BRAND_LINKS: NavigationLink[] = [
   {
     href: "/brendovi/sata",
     title: "SATA",
-    description: "Oprema za precizno i ponovljivo nanošenje.",
+    description: "Pištolj SATAjet X 5500 RP.",
     logo: "/brands/sata.svg",
     menuLogoHeight: 30,
     menuGallery: { height: 35, monoSrc: "/brands/mono/sata.svg", monoHeight: 35 },

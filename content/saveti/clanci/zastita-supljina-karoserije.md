@@ -31,8 +31,6 @@ proizvodi:
   - carsystem-ks-300-2
   - carsystem-ks-400
   - carfit-cavity-preservation-spray
-  - sata-hrs-e
-  - sata-venturi-hook-wand-with-flexible-guide-hose-venturi
 povezani:
   - SV-0041
   - SV-0046

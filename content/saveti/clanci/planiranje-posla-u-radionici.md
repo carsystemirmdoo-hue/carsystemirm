@@ -20,8 +20,7 @@ poreklopitanja:
 brendovi:
   - sata
   - baslac
-proizvodi:
-  - sata-clean-rcs
+proizvodi: []
 povezani:
   - SV-0200
   - SV-0201

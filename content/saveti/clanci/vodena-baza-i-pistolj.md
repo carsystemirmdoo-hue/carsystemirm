@@ -25,11 +25,9 @@ brendovi:
   - rm
   - baslac
 proizvodi:
-  - sata-jet-x
-  - satajet-x-5500
+  - carsystem-satajet-x-5500-rp-30-years-ltd
   - rm-agilis
   - grupa:baslac-line-45
-  - sata-dry-jet-2
 povezani:
   - SV-0013
   - SV-0139
@@ -116,7 +114,7 @@ Tehnički list vodene baze zadaje vrstu pištolja i diznu, kao i za svaki drugi 
 | R-M AGILIS | compliant | 1,3–1,4 mm[^rm-agilis-tds] | 2 bara ulazni[^rm-agilis-tds] |
 | baslac 45 Line | HVLP | 1,4 mm[^baslac-45-line-tds] | 2 bara ulazni, 0,7 bara u vazdušnoj kapi[^baslac-45-line-tds] |
 
-Proizvođač boje može da navede i konkretan pištolj. baslac u preporuci iz januara 2026. za 45 Line navodi, između ostalog, [SATAjet X 5500](/proizvodi/satajet-x-5500) HVLP sa diznom 1,4 O i [SATA jet X](/proizvodi/sata-jet-x) HVLP sa diznom 1,3 O, oba na 2,0 bara[^baslac-pistolji]. SATA jet X na stranici proizvoda opisuje kao pištolj pogodan za vodene i rastvaračke sisteme boja[^sata-jetx-stranica].
+Proizvođač boje može da navede i konkretan pištolj. baslac u preporuci iz januara 2026. za 45 Line navodi, između ostalog, [SATAjet X 5500](/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd) HVLP sa diznom 1,4 O i SATA jet X HVLP sa diznom 1,3 O, oba na 2,0 bara[^baslac-pistolji]. SATA jet X na stranici proizvoda opisuje kao pištolj pogodan za vodene i rastvaračke sisteme boja[^sata-jetx-stranica].
 
 ### Čišćenje
 
@@ -124,7 +122,7 @@ Uputstvo za jet X traži neutralna sredstva za čišćenje, pH 6–8, i zabranju
 
 ### Vazduh
 
-SATA za rad sa vodenim sistemima boja navodi da je potreban tehnički potpuno čist komprimovani vazduh, uz trostepenu filtraciju sa aktivnim ugljem[^sata-saveti]. Šta to znači za kompresor i razvod, objašnjava vodič [Kompresor i vazduh za lakiranje](/vodici/kompresor-i-vazduh-za-lakiranje). Isti vazduh se koristi i za ubrzavanje odzračivanja: R-M za AGILIS i baslac za 45 Line navode da se vreme odzračivanja može znatno skratiti odgovarajućom opremom za duvanje vazduha[^rm-agilis-tds][^baslac-45-line-tds]. Primer takve opreme je [SATA dry jet 2](/proizvodi/sata-dry-jet-2), koji SATA opisuje kao pištolj za brzo sušenje vodenih boja[^sata-mali-pomocnici], a postupak je opisan u vodiču [Ubrzavanje sušenja vodene baze strujom vazduha](/vodici/ubrzavanje-susenja-vodene-baze).
+SATA za rad sa vodenim sistemima boja navodi da je potreban tehnički potpuno čist komprimovani vazduh, uz trostepenu filtraciju sa aktivnim ugljem[^sata-saveti]. Šta to znači za kompresor i razvod, objašnjava vodič [Kompresor i vazduh za lakiranje](/vodici/kompresor-i-vazduh-za-lakiranje). Isti vazduh se koristi i za ubrzavanje odzračivanja: R-M za AGILIS i baslac za 45 Line navode da se vreme odzračivanja može znatno skratiti odgovarajućom opremom za duvanje vazduha[^rm-agilis-tds][^baslac-45-line-tds]. Primer takve opreme je SATA dry jet 2, koji SATA opisuje kao pištolj za brzo sušenje vodenih boja[^sata-mali-pomocnici], a postupak je opisan u vodiču [Ubrzavanje sušenja vodene baze strujom vazduha](/vodici/ubrzavanje-susenja-vodene-baze).
 
 ## Šta proveriti pre rada sa vodenom bazom
 

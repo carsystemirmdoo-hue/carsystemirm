@@ -24,11 +24,7 @@ poreklopitanja:
 brendovi:
   - sata
 proizvodi:
-  - sata-high-performance-grease-silicone-and-acid-free-100
-  - sata-care-set-spray-gun-care-bag-containing-1-large
-  - sata-jet-x
-  - satajet-x-5500
-  - sata-cert-with-archive-spray-pattern-block-single-sheet
+  - carsystem-satajet-x-5500-rp-30-years-ltd
 povezani:
   - SV-0134
   - SV-0136
@@ -106,7 +102,7 @@ Habanje seta dizni ne vidi se golim okom. SATA objašnjava da se istrošenom set
 
 Uputstvo za SATAjet X 5500 pri zameni seta dizni traži da se podmaže igla u delu ispred čaure igle, opruga igle i zavrtanj za količinu materijala; pri zameni vazdušnog klipa i zaptivke na strani vazduha podmazuju se kućište mikrometra i šipka vazdušnog klipa, i to SATA mašću visokih performansi[^sata-x5500-uputstvo]. Za jet X SATA posle čišćenja navodi podmazivanje igle, opruge igle i navoja zavrtnja za količinu materijala[^sata-mali-pomocnici].
 
-SATA preporučuje svoju [mast visokih performansi](/proizvodi/sata-high-performance-grease-silicone-and-acid-free-100), bez silikona i kiselina, uz obrazloženje da ne sadrži supstance koje mogu da oštete lak[^sata-mali-pomocnici]. Opšte objašnjenje: obično mazivo sa silikonom u pištolju može da dospe u materijal i izazove kratere, pa se za pištolj ne koristi bilo koje mazivo iz radionice. Krateri su obrađeni u vodiču [Krateri u laku](/vodici/krateri-u-laku).
+SATA preporučuje svoju mast visokih performansi, bez silikona i kiselina, uz obrazloženje da ne sadrži supstance koje mogu da oštete lak[^sata-mali-pomocnici]. Opšte objašnjenje: obično mazivo sa silikonom u pištolju može da dospe u materijal i izazove kratere, pa se za pištolj ne koristi bilo koje mazivo iz radionice. Krateri su obrađeni u vodiču [Krateri u laku](/vodici/krateri-u-laku).
 
 ## Rezervni delovi, čuvanje i servis
 
@@ -114,7 +110,7 @@ SATA preporučuje svoju [mast visokih performansi](/proizvodi/sata-high-performa
 - Pištolj se čuva na suvom, čistom mestu zaštićenom od mraza[^sata-jetx-uputstvo].
 - Pribor, rezervni delovi i tehnička podrška nabavljaju se preko prodavca SATA opreme[^sata-jetx-uputstvo]. SATA navodi i da se pištolj može prijaviti za produženu garanciju „Premium Warranty“ u roku od 30 dana od kupovine[^sata-faq].
 
-SATA pištolje i pribor za održavanje iz našeg programa naći ćete na strani [SATA](/brendovi/sata), a prodajno mesto na strani [Prodavnice](/prodavnice).
+Od SATA pištolja u ponudi je [SATAjet X 5500 RP](/proizvodi/carsystem-satajet-x-5500-rp-30-years-ltd); prodajno mesto naći ćete na strani [Prodavnice](/prodavnice).
 
 ## Pitanja i odgovori
 

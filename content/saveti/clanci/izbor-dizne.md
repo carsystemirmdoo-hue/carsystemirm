@@ -27,9 +27,7 @@ brendovi:
   - rm
   - baslac
 proizvodi:
-  - sata-jet-x
-  - satajet-x-5500
-  - satajet-100-b
+  - carsystem-satajet-x-5500-rp-30-years-ltd
   - c-2a40-airtop
   - rm-agilis
   - p-2a41-performfiller-white
@@ -150,7 +148,7 @@ Tabela ne pravi pravilo za sve proizvode iste vrste. Pokazuje da se vrednosti ra
 
 ## Tabele proizvođača pištolja i boje
 
-Neki proizvođači boja objavljuju i spisak preporučenih pištolja. baslac u dokumentu iz januara 2026. za [SATA jet X](/proizvodi/sata-jet-x) navodi: RP sa diznom 1,3 I ili O za bezbojne lakove i punioce mokro-na-mokro 20-35 i 20-95, HVLP sa diznom 1,3 O za baznu boju 45 Line, lakove i iste punioce, i RP 1,2 I ili O za lakove, sve na 2,0 bara. Za punioce 20-24, 20-34 i 20-94 isti dokument navodi [SATAjet 100 B](/proizvodi/satajet-100-b) F sa diznom 1,6 (RP) ili 1,7–1,8 (HVLP)[^baslac-pistolji].
+Neki proizvođači boja objavljuju i spisak preporučenih pištolja. baslac u dokumentu iz januara 2026. za SATA jet X navodi: RP sa diznom 1,3 I ili O za bezbojne lakove i punioce mokro-na-mokro 20-35 i 20-95, HVLP sa diznom 1,3 O za baznu boju 45 Line, lakove i iste punioce, i RP 1,2 I ili O za lakove, sve na 2,0 bara. Za punioce 20-24, 20-34 i 20-94 isti dokument navodi SATAjet 100 B F sa diznom 1,6 (RP) ili 1,7–1,8 (HVLP)[^baslac-pistolji].
 
 SATA objavljuje tabele dizni i pritiska po proizvođaču boje. Tabela za R-M (prema podacima PDF fajla napravljena u julu 2023) obuhvata više modela, među njima SATAjet X 5500, 5000 B, 4000 B, 100 B i minijet 4400 B, ali ne i jet X; za vodenu baznu boju ONYX HD na SATAjet X 5500 RP navodi diznu 1,4 I ili O na 2,0 bara[^sata-tabela-rm]. Uz tabelu SATA napominje da podaci nisu garantovani i da važe uputstva proizvođača boje[^sata-tabela-rm]. Zato tabela služi kao orijentir, a tehnički list materijala ima prednost.
 

@@ -67,6 +67,7 @@ export function IdleTable({ data }: { data: IdleStock }) {
   const [buyers, setBuyers] = useState<Record<string, Buyers>>({});
   const deferredQ = useDeferredValue(q);
   const [view, setView] = useState<"grupe" | "lista">("grupe");
+  const [groupOrder, setGroupOrder] = useState<"vise" | "manje" | "naziv">("vise");
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set());
   const [allOpen, setAllOpen] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set());
@@ -81,7 +82,7 @@ export function IdleTable({ data }: { data: IdleStock }) {
     const list = brand ? matching.filter((r) => r.brand === brand) : matching;
     return sortRows(list, SORT[sort.key].value, sort.dir) as IdleRow[];
   }, [matching, brand, sort]);
-  const tree = useMemo(() => idleGroups(found, { alphabetical: sort.key === "artikal" }), [found, sort.key]);
+  const tree = useMemo(() => idleGroups(found, { order: groupOrder }), [found, groupOrder]);
   // Pretraga otvara sve grupe: traženo mora odmah da se vidi.
   const searching = deferredQ.trim() !== "";
   const isOpenGroup = (key: string) => allOpen || searching || openGroups.has(key);
@@ -143,12 +144,12 @@ export function IdleTable({ data }: { data: IdleStock }) {
     ...(includeNew ? { nova: "1" } : {}),
   }).toString()}`;
 
-  const row = (r: IdleRow) => {
+  const row = (r: IdleRow, inGroup = false) => {
     const isOpen = open === r.id;
     const unit = unitLabel(r.unit);
     return (
       <Fragment key={r.id}>
-        <tr className={isOpen ? styles.openRow : undefined}>
+        <tr className={[isOpen ? styles.openRow : "", inGroup ? styles.inGroup : ""].filter(Boolean).join(" ") || undefined}>
           <td className={styles.article}>
             <span className={styles.articleLine}>
             <Check checked={selected.has(r.id)} onChange={(on) => setMany([r.id], on)} label={`Označite ${r.name}`} />
@@ -179,7 +180,7 @@ export function IdleTable({ data }: { data: IdleStock }) {
           <td className={styles.num} data-label="Kupaca">{r.buyers}</td>
         </tr>
         {isOpen ? (
-          <tr className={styles.detailRow}>
+          <tr className={inGroup ? `${styles.detailRow} ${styles.inGroup}` : styles.detailRow}>
             <td colSpan={6} id={`kupci-${r.id}`}>
               <BuyerList state={buyers[r.id] ?? "ucitavam"} row={r} today={data.today} onRetry={() => void load(r.id)} />
             </td>
@@ -256,6 +257,16 @@ export function IdleTable({ data }: { data: IdleStock }) {
             <button type="button" className={styles.chip} aria-pressed={view === "grupe"} onClick={() => setView("grupe")}>Po grupama</button>
             <button type="button" className={styles.chip} aria-pressed={view === "lista"} onClick={() => setView("lista")}>Jedna lista</button>
           </div>
+          {view === "grupe" ? (
+            <label className={styles.inline}>
+              Grupe
+              <select value={groupOrder} onChange={(e) => setGroupOrder(e.target.value as "vise" | "manje" | "naziv")} aria-label="Redosled grupa">
+                <option value="vise">najveća vrednost prvo</option>
+                <option value="manje">najmanja vrednost prvo</option>
+                <option value="naziv">po nazivu</option>
+              </select>
+            </label>
+          ) : null}
           {view === "grupe" && !searching ? (
             <button type="button" className={styles.linkButton} onClick={() => { setAllOpen((v) => !v); setOpenGroups(new Set()); }}>
               {allOpen ? "Zatvorite sve grupe" : "Otvorite sve grupe"}
@@ -297,7 +308,7 @@ export function IdleTable({ data }: { data: IdleStock }) {
                 <tr><td colSpan={6} className={styles.empty}>Nema robe koja stoji za ovaj izbor.</td></tr>
               ) : null}
               {view === "lista"
-                ? found.slice(0, limit).map(row)
+                ? found.slice(0, limit).map((r) => row(r))
                 : tree.map((b) => (
                     <Fragment key={b.brand}>
                       <GroupHead
@@ -326,7 +337,7 @@ export function IdleTable({ data }: { data: IdleStock }) {
                               open={gOpen}
                               onToggle={searching || allOpen ? undefined : () => toggleGroup(g.key)}
                             />
-                            {gOpen ? g.rows.map(row) : null}
+                            {gOpen ? g.rows.map((r) => row(r, true)) : null}
                           </Fragment>
                         );
                       })}

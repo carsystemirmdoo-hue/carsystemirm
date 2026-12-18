@@ -43,6 +43,11 @@
 .articleLine { display: flex; align-items: center; gap: 10px; }
 .brandRow td { background: var(--p-surface-subtle); border-bottom: 1px solid var(--p-line-strong); padding-top: 12px; }
 .brandRow .groupName { font-size: 15px; font-weight: 700; }
+/* Artikli otvorene grupe: uvučeni ispod grupe, sa linijom koja pokazuje kojoj grupi pripadaju. */
+.inGroup > td:first-child { padding-left: 44px; box-shadow: inset 3px 0 0 var(--p-line-strong); }
+.detailRow.inGroup > td { padding-left: 44px; }
+.inline { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--p-muted); }
+.inline select { font: inherit; font-size: 14px; height: 36px; border: 1px solid var(--p-line-strong); border-radius: 7px; padding: 0 10px; background: var(--p-surface); color: var(--p-ink); }
 .groupLine { display: flex; align-items: center; gap: 10px; }
 .groupButton { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 36px; border: 0; background: none; font: inherit; color: var(--p-ink); text-align: left; padding: 0; }
 button.groupButton { cursor: pointer; }
@@ -80,6 +85,9 @@ button.groupButton:hover .groupName { text-decoration: underline; }
   .groupRow td, .brandRow td { padding: 0 !important; }
   .groupButton { flex-wrap: wrap; }
   .article .sub { padding-left: 28px; }
+  .table tbody tr.inGroup { margin-left: 14px; padding-left: 12px; box-shadow: inset 3px 0 0 var(--p-line-strong); }
+  .inGroup > td:first-child { padding-left: 0; box-shadow: none; }
+  .detailRow.inGroup > td { padding-left: 0; }
   .selbar strong { display: block; margin: 2px 0 0; }
   .openRow, .detailRow { background: var(--p-surface-subtle); }
   .articleButton { min-height: 40px; }

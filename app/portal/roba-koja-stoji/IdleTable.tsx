@@ -1,18 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useDeferredValue, useMemo, useState } from "react";
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SortHeader } from "@/components/portal/SortHeader";
 import { telHref } from "@/lib/sales-tools/customerDesk.mjs";
 import type { IdleBuyer, IdleRow, IdleStock } from "@/lib/stock/idle-stock-service";
-import { DEFAULT_IDLE, filterIdle, IDLE_CHOICES, idleByBrand } from "@/lib/stock/idleStock.mjs";
+import { DEFAULT_IDLE, filterIdle, IDLE_CHOICES, idleByBrand, idleGroups, selectionTotal } from "@/lib/stock/idleStock.mjs";
 import { foldText } from "@/lib/stock/lagerSearch.mjs";
 import { staleNote, workdaysSince } from "@/lib/stock/stockAge.mjs";
 import { nextSort, sortRows } from "@/lib/ui/sortRows.mjs";
 import { articleBuyersAction } from "./actions";
 import styles from "./RobaStoji.module.css";
 
-/** Filteri rade u pregledaču; kupci artikla se čitaju sa servera tek kad se red otvori. */
+/**
+ * Filteri rade u pregledaču; kupci artikla se čitaju sa servera tek kad se red otvori.
+ * Podrazumevano lista po grupama (brend → linija proizvoda), zatvorene grupe sa zbirom; artikli,
+ * cele grupe i brendovi se štikliraju, a traka dole sabira VP vrednost označenog.
+ */
 
 const STEP = 200;
 type SortKey = "artikal" | "stanje" | "vrednost" | "poslednja" | "godina" | "kupci";
@@ -60,6 +64,10 @@ export function IdleTable({ data }: { data: IdleStock }) {
   const [open, setOpen] = useState<string | null>(null);
   const [buyers, setBuyers] = useState<Record<string, Buyers>>({});
   const deferredQ = useDeferredValue(q);
+  const [view, setView] = useState<"grupe" | "lista">("grupe");
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set());
+  const [allOpen, setAllOpen] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(() => new Set());
 
   // Zbir po brendu gleda sve filtere osim samog brenda, da se drugi brend može izabrati.
   const matching = useMemo(() => {
@@ -71,6 +79,33 @@ export function IdleTable({ data }: { data: IdleStock }) {
     const list = brand ? matching.filter((r) => r.brand === brand) : matching;
     return sortRows(list, SORT[sort.key].value, sort.dir) as IdleRow[];
   }, [matching, brand, sort]);
+  const tree = useMemo(() => idleGroups(found, { alphabetical: sort.key === "artikal" }), [found, sort.key]);
+  // Pretraga otvara sve grupe: traženo mora odmah da se vidi.
+  const searching = deferredQ.trim() !== "";
+  const isOpenGroup = (key: string) => allOpen || searching || openGroups.has(key);
+  const picked = useMemo(() => selectionTotal(data.rows, selected), [data.rows, selected]);
+  const pickedHidden = useMemo(() => {
+    const shown = new Set(found.map((r) => r.id));
+    let n = 0;
+    for (const id of selected) if (!shown.has(id)) n += 1;
+    return n;
+  }, [found, selected]);
+  const setMany = (ids: string[], on: boolean) =>
+    setSelected((cur) => {
+      const next = new Set(cur);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  const toggleGroup = (key: string) =>
+    setOpenGroups((cur) => {
+      const next = new Set(cur);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   const value = found.reduce((s, r) => s + (r.value ?? 0), 0);
   const noPrice = found.filter((r) => r.value === null).length;
   const newCount = useMemo(() => data.rows.filter((r) => r.isNew).length, [data.rows]);
@@ -107,6 +142,52 @@ export function IdleTable({ data }: { data: IdleStock }) {
     ...(deferredQ.trim() ? { q: deferredQ.trim() } : {}),
     ...(includeNew ? { nova: "1" } : {}),
   }).toString()}`;
+
+  const row = (r: IdleRow) => {
+    const isOpen = open === r.id;
+    const unit = unitLabel(r.unit);
+    return (
+      <Fragment key={r.id}>
+        <tr className={isOpen ? styles.openRow : undefined}>
+          <td className={styles.article}>
+            <span className={styles.articleLine}>
+            <Check checked={selected.has(r.id)} onChange={(on) => setMany([r.id], on)} label={`Označite ${r.name}`} />
+            <button type="button" className={styles.articleButton} aria-expanded={isOpen} aria-controls={isOpen ? `kupci-${r.id}` : undefined} onClick={() => toggle(r.id)}>
+              <span className={styles.arrow} aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
+              <span className={styles.name}>{r.name}</span>
+            </button>
+            </span>
+            <span className={styles.sub}>
+              <span className={styles.code}>{r.code}</span> · {r.brand}
+              {r.outOfProgramme ? <span className={styles.tag}>van programa</span> : null}
+              {r.isNew ? <span className={styles.tag}>nova roba</span> : null}
+            </span>
+          </td>
+          <td className={styles.num} data-label="Stanje">
+            {qty(r.stock)} {unit}
+            {r.arrivedOn ? <span className={styles.sub}>stiglo {dmy(r.arrivedOn)}</span> : null}
+          </td>
+          <td className={styles.num} data-label="VP vrednost">
+            <b>{r.value === null ? "—" : whole(r.value)}</b>
+            <span className={styles.sub}>{r.price === null ? "nema VP cene" : `${money(r.price)} / ${unit || "JM"}`}</span>
+          </td>
+          <td data-label="Poslednja prodaja">
+            {r.lastSaleOn ? dmy(r.lastSaleOn) : "nikad"}
+            {r.lastSaleOn ? <span className={styles.sub}>{ago(r.lastSaleOn, data.today)}</span> : null}
+          </td>
+          <td className={styles.num} data-label="Prodato 12 meseci">{r.sold12 ? `${qty(r.sold12)} ${unit}` : "0"}</td>
+          <td className={styles.num} data-label="Kupaca">{r.buyers}</td>
+        </tr>
+        {isOpen ? (
+          <tr className={styles.detailRow}>
+            <td colSpan={6} id={`kupci-${r.id}`}>
+              <BuyerList state={buyers[r.id] ?? "ucitavam"} row={r} today={data.today} onRetry={() => void load(r.id)} />
+            </td>
+          </tr>
+        ) : null}
+      </Fragment>
+    );
+  };
 
   if (!data.stockDate) return <p className="portal-empty">Lager još nije uvezen, pa se ne zna šta stoji. Otpremite izvoz na ekranu „Uvoz lagera“.</p>;
 
@@ -170,6 +251,26 @@ export function IdleTable({ data }: { data: IdleStock }) {
           ) : null}
           <a className="portal-button" href={exportHref} download title="Svi redovi koji odgovaraju filterima">Excel</a>
         </div>
+        <div className={styles.viewbar}>
+          <div className={styles.chips} role="group" aria-label="Prikaz">
+            <button type="button" className={styles.chip} aria-pressed={view === "grupe"} onClick={() => setView("grupe")}>Po grupama</button>
+            <button type="button" className={styles.chip} aria-pressed={view === "lista"} onClick={() => setView("lista")}>Jedna lista</button>
+          </div>
+          {view === "grupe" && !searching ? (
+            <button type="button" className={styles.linkButton} onClick={() => { setAllOpen((v) => !v); setOpenGroups(new Set()); }}>
+              {allOpen ? "Zatvorite sve grupe" : "Otvorite sve grupe"}
+            </button>
+          ) : null}
+          <label className={styles.check}>
+            <Check
+              checked={found.length > 0 && found.every((r) => selected.has(r.id))}
+              mixed={found.some((r) => selected.has(r.id))}
+              onChange={(on) => setMany(found.map((r) => r.id), on)}
+              label="Označite sve prikazano"
+            />
+            Označite sve prikazano
+          </label>
+        </div>
 
         <p className={styles.info}>
           Lager od <b>{dmy(data.stockDate)}</b>
@@ -195,53 +296,49 @@ export function IdleTable({ data }: { data: IdleStock }) {
               {found.length === 0 ? (
                 <tr><td colSpan={6} className={styles.empty}>Nema robe koja stoji za ovaj izbor.</td></tr>
               ) : null}
-              {found.slice(0, limit).map((r) => {
-                const isOpen = open === r.id;
-                const unit = unitLabel(r.unit);
-                return (
-                  <Fragment key={r.id}>
-                    <tr className={isOpen ? styles.openRow : undefined}>
-                      <td className={styles.article}>
-                        <button type="button" className={styles.articleButton} aria-expanded={isOpen} aria-controls={isOpen ? `kupci-${r.id}` : undefined} onClick={() => toggle(r.id)}>
-                          <span className={styles.arrow} aria-hidden="true">{isOpen ? "▾" : "▸"}</span>
-                          <span className={styles.name}>{r.name}</span>
-                        </button>
-                        <span className={styles.sub}>
-                          <span className={styles.code}>{r.code}</span> · {r.brand}
-                          {r.outOfProgramme ? <span className={styles.tag}>van programa</span> : null}
-                          {r.isNew ? <span className={styles.tag}>nova roba</span> : null}
-                        </span>
-                      </td>
-                      <td className={styles.num} data-label="Stanje">
-                        {qty(r.stock)} {unit}
-                        {r.arrivedOn ? <span className={styles.sub}>stiglo {dmy(r.arrivedOn)}</span> : null}
-                      </td>
-                      <td className={styles.num} data-label="VP vrednost">
-                        <b>{r.value === null ? "—" : whole(r.value)}</b>
-                        <span className={styles.sub}>{r.price === null ? "nema VP cene" : `${money(r.price)} / ${unit || "JM"}`}</span>
-                      </td>
-                      <td data-label="Poslednja prodaja">
-                        {r.lastSaleOn ? dmy(r.lastSaleOn) : "nikad"}
-                        {r.lastSaleOn ? <span className={styles.sub}>{ago(r.lastSaleOn, data.today)}</span> : null}
-                      </td>
-                      <td className={styles.num} data-label="Prodato 12 meseci">{r.sold12 ? `${qty(r.sold12)} ${unit}` : "0"}</td>
-                      <td className={styles.num} data-label="Kupaca">{r.buyers}</td>
-                    </tr>
-                    {isOpen ? (
-                      <tr className={styles.detailRow}>
-                        <td colSpan={6} id={`kupci-${r.id}`}>
-                          <BuyerList state={buyers[r.id] ?? "ucitavam"} row={r} today={data.today} onRetry={() => void load(r.id)} />
-                        </td>
-                      </tr>
-                    ) : null}
-                  </Fragment>
-                );
-              })}
+              {view === "lista"
+                ? found.slice(0, limit).map(row)
+                : tree.map((b) => (
+                    <Fragment key={b.brand}>
+                      <GroupHead
+                        level="brand"
+                        label={b.label}
+                        count={b.count}
+                        value={b.value}
+                        withoutPrice={b.withoutPrice}
+                        rows={b.groups.flatMap((g) => g.rows)}
+                        selected={selected}
+                        onSelect={setMany}
+                      />
+                      {b.groups.map((g) => {
+                        const gOpen = isOpenGroup(g.key);
+                        return (
+                          <Fragment key={g.key}>
+                            <GroupHead
+                              level="group"
+                              label={g.rest ? `${b.brand} · ostalo` : g.label}
+                              count={g.count}
+                              value={g.value}
+                              withoutPrice={g.withoutPrice}
+                              rows={g.rows}
+                              selected={selected}
+                              onSelect={setMany}
+                              open={gOpen}
+                              onToggle={searching || allOpen ? undefined : () => toggleGroup(g.key)}
+                            />
+                            {gOpen ? g.rows.map(row) : null}
+                          </Fragment>
+                        );
+                      })}
+                    </Fragment>
+                  ))}
             </tbody>
           </table>
         </div>
         <p className={styles.more} aria-live="polite">
-          {found.length > limit ? (
+          {view === "grupe" ? (
+            `${found.length} ${plural(found.length, "artikal", "artikla", "artikala")} u ${tree.reduce((n, b) => n + b.groups.length, 0)} grupa.`
+          ) : found.length > limit ? (
             <>
               Prikazano {limit} od {found.length}.{" "}
               <button type="button" className={styles.chip} onClick={() => setLimit((n) => n + STEP)}>Prikažite još</button>
@@ -250,8 +347,77 @@ export function IdleTable({ data }: { data: IdleStock }) {
             `${found.length} ${plural(found.length, "artikal", "artikla", "artikala")}.`
           )}
         </p>
+        {picked.count ? (
+          <div className={styles.selbar} role="status" aria-live="polite">
+            <div>
+              <span className={styles.sellabel}>Označeno {whole(picked.count)} {plural(picked.count, "artikal", "artikla", "artikala")}</span>
+              <strong>{money(picked.value)} RSD</strong>
+              <span className={styles.sub}>
+                VP vrednost bez PDV-a, bez rabata
+                {picked.withoutPrice ? ` · ${picked.withoutPrice} bez VP cene nije u zbiru` : ""}
+                {pickedHidden ? ` · ${pickedHidden} van trenutnog prikaza` : ""}
+              </span>
+            </div>
+            <form method="post" action="/api/portal/roba-koja-stoji/izvoz" className={styles.selactions}>
+              {[...selected].map((id) => <input key={id} type="hidden" name="id" value={id} />)}
+              <button type="submit" className="portal-button">Excel označenog</button>
+              <button type="button" className={styles.linkButton} onClick={() => setSelected(new Set())}>Poništite izbor</button>
+            </form>
+          </div>
+        ) : null}
       </section>
     </>
+  );
+}
+
+/** Polje za štikliranje sa stanjem „delimično“ (deo grupe označen). */
+function Check({ checked, mixed = false, onChange, label }: { checked: boolean; mixed?: boolean; onChange: (on: boolean) => void; label: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (ref.current) ref.current.indeterminate = mixed && !checked;
+  }, [mixed, checked]);
+  return <input ref={ref} type="checkbox" className={styles.box} checked={checked} aria-label={label} onChange={(e) => onChange(e.target.checked)} />;
+}
+
+function GroupHead(props: {
+  level: "brand" | "group";
+  label: string;
+  count: number;
+  value: number;
+  withoutPrice: number;
+  rows: readonly IdleRow[];
+  selected: ReadonlySet<string>;
+  onSelect: (ids: string[], on: boolean) => void;
+  open?: boolean;
+  onToggle?: () => void;
+}) {
+  const ids = props.rows.map((r) => r.id);
+  const all = ids.every((id) => props.selected.has(id));
+  const some = ids.some((id) => props.selected.has(id));
+  const title: ReactNode = (
+    <>
+      {props.level === "group" ? <span className={styles.arrow} aria-hidden="true">{props.open ? "▾" : "▸"}</span> : null}
+      <span className={styles.groupName}>{props.label}</span>
+      <span className={styles.groupCount}>{props.count} {plural(props.count, "artikal", "artikla", "artikala")}</span>
+    </>
+  );
+  return (
+    <tr className={props.level === "brand" ? styles.brandRow : styles.groupRow}>
+      <td colSpan={6}>
+        <div className={styles.groupLine}>
+          <Check checked={all} mixed={some} onChange={(on) => props.onSelect(ids, on)} label={`Označite ${props.label}`} />
+          {props.onToggle ? (
+            <button type="button" className={styles.groupButton} aria-expanded={props.open} onClick={props.onToggle}>{title}</button>
+          ) : (
+            <span className={styles.groupButton}>{title}</span>
+          )}
+          <span className={styles.groupValue}>
+            {whole(props.value)} RSD
+            {props.withoutPrice ? <span className={styles.sub}>{props.withoutPrice} bez VP cene</span> : null}
+          </span>
+        </div>
+      </td>
+    </tr>
   );
 }
 

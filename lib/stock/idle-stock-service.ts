@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { notReversedCondition } from "@/lib/ledger/effective-invoice";
+import { groupKeysFor } from "@/lib/pricing/rebateTable.mjs";
 import { brandOf } from "@/lib/procurement/suggest.mjs";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { splitPhones } from "@/lib/sales-tools/customerDesk.mjs";
@@ -24,6 +25,8 @@ export type IdleRow = {
   code: string;
   name: string;
   brand: string;
+  /** Linija proizvoda iz naziva (CS F19, BASLAC 35-M…) — ista podela kao tabela rabata. */
+  group: string;
   unit: string | null;
   stock: number;
   /** Osnovna VP cena bez PDV-a; null = nema je u cenovniku. */
@@ -116,6 +119,7 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
       code: a.code,
       name: a.name,
       brand,
+      group: groupKeysFor({ name: a.name, brand: a.brand }).group,
       unit: a.unit,
       stock: q,
       price,
@@ -127,7 +131,7 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
       outOfProgramme: a.oop || isOutOfProgrammeBrand(a),
       isNew: isNewStock({ lastSaleOn, firstSeenOn: h?.first ?? null, historySince: h?.since ?? null, today }),
       arrivedOn: h?.arrived ?? null,
-      hay: searchHaystack({ code: a.code, name: a.name, brand }),
+      hay: searchHaystack({ code: a.code, name: a.name, brand, group: groupKeysFor({ name: a.name, brand: a.brand }).group }),
     });
   }
   rows.sort((x, y) => (y.value ?? -1) - (x.value ?? -1) || x.name.localeCompare(y.name, "sr-Latn", { numeric: true }));

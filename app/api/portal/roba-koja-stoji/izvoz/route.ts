@@ -2,13 +2,15 @@ import { z } from "zod";
 import { AUDIT_ACTIONS, recordAudit } from "@/lib/audit/record";
 import { apiAuthResponse, requireApiCapability } from "@/lib/authz/session";
 import { buildXlsx, XLSX_MIME } from "@/lib/export/xlsxFile.mjs";
-import { loadIdleStock, type IdleRow, type IdleStock } from "@/lib/stock/idle-stock-service";
+import { BUYERS_SHOWN, loadBuyersFor, loadIdleStock, type IdleRow, type IdleStock } from "@/lib/stock/idle-stock-service";
 import type { PortalUser } from "@/lib/authz/user-repository";
 import { DEFAULT_IDLE, filterIdle, IDLE_CHOICES, idleGroups } from "@/lib/stock/idleStock.mjs";
 import { foldText } from "@/lib/stock/lagerSearch.mjs";
 
 /**
  * Izvoz „Roba koja stoji“ u .xlsx — isti servis i isti raspored po grupama kao ekran.
+ * Drugi list „Kupci“: za svaki artikal do 10 kupaca koji su ga uzimali (količina, poslednji put,
+ * telefon, komercijalista), istim redosledom — spisak za pozivanje.
  * GET: svi redovi po filterima. POST: samo artikli označeni na ekranu (spisak id-jeva u telu,
  * jer ne staje u adresu); samo čita, a poziv sa tuđeg sajta se odbija.
  */
@@ -93,7 +95,29 @@ async function workbook(user: PortalUser, data: IdleStock, hits: IdleRow[], filt
     [],
     ["Ukupno", `${hits.length} artikala`, null, null, null, null, null, Math.round(total * 100) / 100],
   ];
-  const body = buildXlsx({ sheetName: "Roba koja stoji", rows, boldRows: [0, 3, rows.length - 1], widths: [12, 52, 12, 18, 10, 6, 14, 14, 14, 12, 12, 9, 16] });
+  const buyersOf = await loadBuyersFor(ordered.map(({ r }) => r.id));
+  const buyerRows: Array<Array<string | number | null>> = [
+    [`Ko je uzimao — do ${BUYERS_SHOWN} kupaca po artiklu, po ukupno uzetoj količini`],
+    [],
+    ["Šifra", "Artikal", "Kupac", "Mesto", "Uzeo ukupno", "JM", "Faktura", "Poslednji put uzeo", "Poslednja cena (neto)", "Poslednja faktura bilo čega", "Kontakt", "Telefon", "Komercijalista"],
+  ];
+  for (const { r } of ordered) {
+    const b = buyersOf.get(r.id);
+    if (!b) {
+      buyerRows.push([r.code, r.name, "niko po uvezenim fakturama"]);
+      continue;
+    }
+    for (const k of b.buyers) {
+      buyerRows.push([r.code, r.name, k.name, k.city, k.quantity, unitLabel(r.unit), k.purchases, dmy(k.lastOn), k.lastPrice, k.lastAnyOn ? dmy(k.lastAnyOn) : null, k.contactName, k.phones.join(", ") || null, k.reps.join(", ") || "bez komercijaliste"]);
+    }
+    if (b.total > b.buyers.length) buyerRows.push([r.code, r.name, `… još ${b.total - b.buyers.length} kupaca`]);
+  }
+  const body = buildXlsx({
+    sheets: [
+      { sheetName: "Roba koja stoji", rows, boldRows: [0, 3, rows.length - 1], widths: [12, 52, 12, 18, 10, 6, 14, 14, 14, 12, 12, 9, 16] },
+      { sheetName: "Kupci", rows: buyerRows, boldRows: [0, 2], widths: [12, 44, 36, 16, 12, 6, 8, 14, 14, 16, 20, 26, 22] },
+    ],
+  });
 
   await recordAudit({
     actor: { id: user.id, name: user.name, role: user.role },

@@ -43,7 +43,6 @@
 .articleLine { display: flex; align-items: center; gap: 10px; }
 .brandRow td { background: var(--p-surface-subtle); border-bottom: 1px solid var(--p-line-strong); padding-top: 12px; }
 .brandRow .groupName { font-size: 15px; font-weight: 700; }
-.groupRow td { padding-left: 28px; }
 .groupLine { display: flex; align-items: center; gap: 10px; }
 .groupButton { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 36px; border: 0; background: none; font: inherit; color: var(--p-ink); text-align: left; padding: 0; }
 button.groupButton { cursor: pointer; }
@@ -77,7 +76,7 @@ button.groupButton:hover .groupName { text-decoration: underline; }
   .table td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; color: var(--p-muted); text-transform: uppercase; letter-spacing: 0.04em; }
   .article, .detailRow td, .empty { grid-column: 1 / -1; }
   .table tbody tr.brandRow, .table tbody tr.groupRow { display: block; padding: 10px 12px; background: var(--p-surface-subtle); }
-  .table tbody tr.groupRow { background: var(--p-surface); padding-left: 20px; }
+  .table tbody tr.groupRow { background: var(--p-surface); }
   .groupRow td, .brandRow td { padding: 0 !important; }
   .groupButton { flex-wrap: wrap; }
   .article .sub { padding-left: 28px; }

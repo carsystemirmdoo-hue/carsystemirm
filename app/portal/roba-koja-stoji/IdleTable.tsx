@@ -8,7 +8,9 @@ import type { IdleBuyer, IdleRow, IdleStock } from "@/lib/stock/idle-stock-servi
 import { DEFAULT_IDLE, filterIdle, IDLE_CHOICES, idleByBrand, idleGroups, selectionTotal } from "@/lib/stock/idleStock.mjs";
 import { foldText } from "@/lib/stock/lagerSearch.mjs";
 import { staleNote, workdaysSince } from "@/lib/stock/stockAge.mjs";
+import { onlyVisible } from "@/lib/ui/selection.mjs";
 import { nextSort, sortRows } from "@/lib/ui/sortRows.mjs";
+import { useVisibleSelection } from "@/lib/ui/useVisibleSelection";
 import { articleBuyersAction } from "./actions";
 import styles from "./RobaStoji.module.css";
 
@@ -83,13 +85,11 @@ export function IdleTable({ data }: { data: IdleStock }) {
   // Pretraga otvara sve grupe: traženo mora odmah da se vidi.
   const searching = deferredQ.trim() !== "";
   const isOpenGroup = (key: string) => allOpen || searching || openGroups.has(key);
-  const picked = useMemo(() => selectionTotal(data.rows, selected), [data.rows, selected]);
-  const pickedHidden = useMemo(() => {
-    const shown = new Set(found.map((r) => r.id));
-    let n = 0;
-    for (const id of selected) if (!shown.has(id)) n += 1;
-    return n;
-  }, [found, selected]);
+  // Označeno je uvek samo iz prikazanog: promena perioda, brenda ili pretrage skida sakriveno.
+  const foundIds = useMemo(() => found.map((r) => r.id), [found]);
+  useVisibleSelection(setSelected, foundIds);
+  const shownSelected = useMemo(() => onlyVisible(selected, foundIds), [selected, foundIds]);
+  const picked = useMemo(() => selectionTotal(found, shownSelected), [found, shownSelected]);
   const setMany = (ids: string[], on: boolean) =>
     setSelected((cur) => {
       const next = new Set(cur);
@@ -355,11 +355,10 @@ export function IdleTable({ data }: { data: IdleStock }) {
               <span className={styles.sub}>
                 VP vrednost bez PDV-a, bez rabata
                 {picked.withoutPrice ? ` · ${picked.withoutPrice} bez VP cene nije u zbiru` : ""}
-                {pickedHidden ? ` · ${pickedHidden} van trenutnog prikaza` : ""}
               </span>
             </div>
             <form method="post" action="/api/portal/roba-koja-stoji/izvoz" className={styles.selactions}>
-              {[...selected].map((id) => <input key={id} type="hidden" name="id" value={id} />)}
+              {[...shownSelected].map((id) => <input key={id} type="hidden" name="id" value={id} />)}
               <button type="submit" className="portal-button">Excel označenog</button>
               <button type="button" className={styles.linkButton} onClick={() => setSelected(new Set())}>Poništite izbor</button>
             </form>

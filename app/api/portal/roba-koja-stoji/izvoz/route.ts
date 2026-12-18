@@ -4,7 +4,7 @@ import { apiAuthResponse, requireApiCapability } from "@/lib/authz/session";
 import { buildXlsx, XLSX_MIME } from "@/lib/export/xlsxFile.mjs";
 import { BUYERS_SHOWN, loadBuyersFor, loadIdleStock, type IdleRow, type IdleStock } from "@/lib/stock/idle-stock-service";
 import type { PortalUser } from "@/lib/authz/user-repository";
-import { DEFAULT_IDLE, filterIdle, IDLE_CHOICES, idleGroups } from "@/lib/stock/idleStock.mjs";
+import { brandStockValue, DEFAULT_IDLE, filterIdle, groupStockValue, IDLE_CHOICES, idleGroups } from "@/lib/stock/idleStock.mjs";
 import { foldText } from "@/lib/stock/lagerSearch.mjs";
 
 /**
@@ -117,18 +117,24 @@ async function workbook(user: PortalUser, data: IdleStock, hits: IdleRow[], filt
   bold.push(rows.length);
   rows.push(["Zbir po brendovima"]);
   bold.push(rows.length);
-  rows.push(["Brend", "Artikala", "VP vrednost", "Udeo", "Bez VP cene"]);
-  for (const br of brands) rows.push([br.brand, br.count, br.value, pct(br.value, total), br.withoutPrice || null]);
+  rows.push(["Brend", "Artikala", "VP vrednost", "Udeo", "Bez VP cene", "VP vrednost lagera brenda", "Od lagera brenda", "Udeo u celom lageru"]);
+  for (const br of brands) {
+    const stock = brandStockValue(br.brand, data.stockValueByGroup);
+    rows.push([br.brand, br.count, br.value, pct(br.value, total), br.withoutPrice || null, stock, pct(br.value, stock), pct(br.value, data.inStockValue)]);
+  }
   bold.push(rows.length);
-  rows.push(["Ukupno", hits.length, total, total > 0 ? "100 %" : null]);
+  rows.push(["Ukupno", hits.length, total, total > 0 ? "100 %" : null, null, data.inStockValue, pct(total, data.inStockValue), pct(total, data.inStockValue)]);
   // Pregled po grupama, istim redosledom kao ekran.
   rows.push([], []);
   bold.push(rows.length);
   rows.push(["Zbir po grupama"]);
   bold.push(rows.length);
-  rows.push(["Brend", "Grupa", "Artikala", "VP vrednost", "Udeo u brendu", "Udeo u ukupnom", "Bez VP cene"]);
+  rows.push(["Brend", "Grupa", "Artikala", "VP vrednost", "Udeo u brendu", "Udeo u ukupnom", "Bez VP cene", "VP vrednost lagera grupe", "Od lagera grupe", "Udeo u celom lageru"]);
   for (const br of brands) {
-    for (const g of br.groups) rows.push([br.brand, g.rest ? "ostalo" : g.label, g.count, g.value, pct(g.value, br.value), pct(g.value, total), g.withoutPrice || null]);
+    for (const g of br.groups) {
+      const stock = groupStockValue(br.brand, g.rows, data.stockValueByGroup);
+      rows.push([br.brand, g.rest ? "ostalo" : g.label, g.count, g.value, pct(g.value, br.value), pct(g.value, total), g.withoutPrice || null, stock, pct(g.value, stock), pct(g.value, data.inStockValue)]);
+    }
   }
   const buyersOf = await loadBuyersFor(ordered.map(({ r }) => r.id));
   const buyerRows: Array<Array<string | number | null>> = [

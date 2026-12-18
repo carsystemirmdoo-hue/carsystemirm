@@ -6,7 +6,7 @@ import { groupKeysFor } from "@/lib/pricing/rebateTable.mjs";
 import { brandOf } from "@/lib/procurement/suggest.mjs";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { splitPhones } from "@/lib/sales-tools/customerDesk.mjs";
-import { isIdle, isNewStock, MIN_IDLE_MONTHS } from "./idleStock.mjs";
+import { groupStockKey, isIdle, isNewStock, MIN_IDLE_MONTHS } from "./idleStock.mjs";
 import { isOutOfProgrammeBrand, searchHaystack } from "./lagerSearch.mjs";
 import { internalStockQuantities } from "./stock-import-service";
 
@@ -51,6 +51,11 @@ export type IdleStock = {
   /** Artikala na stanju ukupno i njihova VP vrednost (za udeo). */
   inStock: number;
   inStockValue: number;
+  /**
+   * VP vrednost CELOG lagera po grupi (`brend|grupa`), i robe koja se prodaje — za udeo
+   * „koliko od lagera grupe stoji“.
+   */
+  stockValueByGroup: Record<string, number>;
   /** Šifre sa lagera bez veze sa šifarnikom: prodaja im se ne zna, pa nisu u spisku. */
   unlinked: number;
   rows: IdleRow[];
@@ -102,6 +107,7 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
   const rows: IdleRow[] = [];
   let inStock = 0;
   let inStockValue = 0;
+  const stockValueByGroup: Record<string, number> = {};
   for (const a of arts) {
     const q = stock.byArticle.get(a.id);
     if (q === undefined || q === null || q <= 0) continue;
@@ -109,17 +115,20 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
     const value = price === null ? null : round2(price * q);
     inStock += 1;
     inStockValue += value ?? 0;
+    const brand = brandOf(a.name, a.brand);
+    const group = groupKeysFor({ name: a.name, brand: a.brand }).group;
+    const gk = groupStockKey(brand, group);
+    stockValueByGroup[gk] = round2((stockValueByGroup[gk] ?? 0) + (value ?? 0));
     const s = saleOf.get(a.id);
     const lastSaleOn = s?.last ?? null;
     if (!isIdle(lastSaleOn, String(MIN_IDLE_MONTHS), today)) continue;
     const h = histOf.get(a.id);
-    const brand = brandOf(a.name, a.brand);
     rows.push({
       id: a.id,
       code: a.code,
       name: a.name,
       brand,
-      group: groupKeysFor({ name: a.name, brand: a.brand }).group,
+      group,
       unit: a.unit,
       stock: q,
       price,
@@ -131,7 +140,7 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
       outOfProgramme: a.oop || isOutOfProgrammeBrand(a),
       isNew: isNewStock({ lastSaleOn, firstSeenOn: h?.first ?? null, historySince: h?.since ?? null, today }),
       arrivedOn: h?.arrived ?? null,
-      hay: searchHaystack({ code: a.code, name: a.name, brand, group: groupKeysFor({ name: a.name, brand: a.brand }).group }),
+      hay: searchHaystack({ code: a.code, name: a.name, brand, group }),
     });
   }
   rows.sort((x, y) => (y.value ?? -1) - (x.value ?? -1) || x.name.localeCompare(y.name, "sr-Latn", { numeric: true }));
@@ -141,6 +150,7 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
     salesSince: [...since][0]?.since ?? null,
     inStock,
     inStockValue: round2(inStockValue),
+    stockValueByGroup,
     unlinked: stock.unlinked.filter((u) => u.quantity !== null && u.quantity > 0).length,
     rows,
   };

@@ -5,7 +5,7 @@ import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState, type 
 import { SortHeader } from "@/components/portal/SortHeader";
 import { telHref } from "@/lib/sales-tools/customerDesk.mjs";
 import type { IdleBuyer, IdleRow, IdleStock } from "@/lib/stock/idle-stock-service";
-import { DEFAULT_IDLE, filterIdle, IDLE_CHOICES, idleByBrand, idleGroups, selectionTotal } from "@/lib/stock/idleStock.mjs";
+import { brandStockValue, DEFAULT_IDLE, filterIdle, groupStockValue, IDLE_CHOICES, idleByBrand, idleGroups, selectionTotal } from "@/lib/stock/idleStock.mjs";
 import { foldText } from "@/lib/stock/lagerSearch.mjs";
 import { staleNote, workdaysSince } from "@/lib/stock/stockAge.mjs";
 import { onlyVisible } from "@/lib/ui/selection.mjs";
@@ -34,6 +34,9 @@ const SORT: Record<SortKey, { value: (r: IdleRow) => string | number | null; fir
 
 const qty = (n: number) => n.toLocaleString("sr-Latn-RS", { maximumFractionDigits: 3 });
 const whole = (n: number) => n.toLocaleString("sr-Latn-RS", { maximumFractionDigits: 0 });
+/** „ · 39,8 % lagera grupe“ — prazno kada lager nije poznat. */
+const share = (part: number, whole_: number, what: string) =>
+  whole_ > 0 ? ` · ${((part / whole_) * 100).toLocaleString("sr-Latn-RS", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %${what}` : "";
 const money = (n: number) => n.toLocaleString("sr-Latn-RS", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const dmy = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}.`;
 const unitLabel = (u: string | null) => (u ? (u.toUpperCase() === "LIT" ? "L" : u.toLowerCase()) : "");
@@ -302,6 +305,8 @@ export function IdleTable({ data }: { data: IdleStock }) {
           <GroupSummary
             tree={tree}
             total={value}
+            stockTotal={data.inStockValue}
+            byGroup={data.stockValueByGroup}
             selected={selected}
             onSelect={setMany}
             onOpen={(key) => {
@@ -362,7 +367,7 @@ export function IdleTable({ data }: { data: IdleStock }) {
                               <tr className={`${styles.groupTotal} ${styles.inGroup}`}>
                                 <td colSpan={6}>
                                   <div className={styles.groupTotalLine}>
-                                  <span>Zbir grupe {g.rest ? `${b.brand} · ostalo` : g.label} · {g.count} {plural(g.count, "artikal", "artikla", "artikala")}{g.withoutPrice ? ` · ${g.withoutPrice} bez VP cene nije u zbiru` : ""}</span>
+                                  <span>Zbir grupe {g.rest ? `${b.brand} · ostalo` : g.label} · {g.count} {plural(g.count, "artikal", "artikla", "artikala")}{g.withoutPrice ? ` · ${g.withoutPrice} bez VP cene nije u zbiru` : ""}{share(g.value, groupStockValue(b.brand, g.rows, data.stockValueByGroup), " lagera grupe")}</span>
                                   <b>{whole(g.value)} RSD</b>
                                   </div>
                                 </td>
@@ -414,8 +419,15 @@ export function IdleTable({ data }: { data: IdleStock }) {
 type Tree = ReturnType<typeof idleGroups<IdleRow>>;
 
 /** Zbir po grupama: brend pa njegove grupe, sa udelom u brendu i u ukupnom; klik otvara grupu. */
-function GroupSummary({ tree, total, selected, onSelect, onOpen }: { tree: Tree; total: number; selected: ReadonlySet<string>; onSelect: (ids: string[], on: boolean) => void; onOpen: (key: string) => void }) {
+function GroupSummary({ tree, total, stockTotal, byGroup, selected, onSelect, onOpen }: { tree: Tree; total: number; stockTotal: number; byGroup: Record<string, number>; selected: ReadonlySet<string>; onSelect: (ids: string[], on: boolean) => void; onOpen: (key: string) => void }) {
   const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toLocaleString("sr-Latn-RS", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} %` : "—");
+  // „Od lagera grupe“: koliko VP vrednosti lagera te grupe (i robe koja se prodaje) stoji.
+  const own = (idle: number, stock: number) => (
+    <>
+      <b>{pct(idle, stock)}</b>
+      <span className={styles.sub}>od {whole(stock)}</span>
+    </>
+  );
   const box = (rows: readonly IdleRow[], label: string) => {
     const ids = rows.map((r) => r.id);
     return <Check checked={ids.length > 0 && ids.every((id) => selected.has(id))} mixed={ids.some((id) => selected.has(id))} onChange={(on) => onSelect(ids, on)} label={`Označite ${label}`} />;
@@ -431,6 +443,8 @@ function GroupSummary({ tree, total, selected, onSelect, onOpen }: { tree: Tree;
             <th scope="col" className={styles.num}>VP vrednost</th>
             <th scope="col" className={styles.num}>Udeo u brendu</th>
             <th scope="col" className={styles.num}>Udeo u ukupnom</th>
+            <th scope="col" className={styles.num} title="Koliko VP vrednosti lagera te grupe stoji">Od lagera grupe</th>
+            <th scope="col" className={styles.num} title="Udeo u VP vrednosti celog lagera">Udeo u celom lageru</th>
           </tr>
         </thead>
         <tbody>
@@ -444,6 +458,8 @@ function GroupSummary({ tree, total, selected, onSelect, onOpen }: { tree: Tree;
                 <td className={styles.num} data-label="VP vrednost"><b>{whole(b.value)}</b></td>
                 <td className={styles.num} data-label="Udeo u brendu">100 %</td>
                 <td className={styles.num} data-label="Udeo u ukupnom"><b>{pct(b.value, total)}</b></td>
+                <td className={styles.num} data-label="Od lagera brenda">{own(b.value, brandStockValue(b.brand, byGroup))}</td>
+                <td className={styles.num} data-label="Udeo u celom lageru"><b>{pct(b.value, stockTotal)}</b></td>
               </tr>
               {b.groups.map((g) => {
                 const label = g.rest ? `${b.brand} · ostalo` : g.label;
@@ -462,6 +478,8 @@ function GroupSummary({ tree, total, selected, onSelect, onOpen }: { tree: Tree;
                     <td className={styles.num} data-label="VP vrednost">{whole(g.value)}</td>
                     <td className={styles.num} data-label="Udeo u brendu">{pct(g.value, b.value)}</td>
                     <td className={styles.num} data-label="Udeo u ukupnom">{pct(g.value, total)}</td>
+                    <td className={styles.num} data-label="Od lagera grupe">{own(g.value, groupStockValue(b.brand, g.rows, byGroup))}</td>
+                    <td className={styles.num} data-label="Udeo u celom lageru">{pct(g.value, stockTotal)}</td>
                   </tr>
                 );
               })}
@@ -475,6 +493,8 @@ function GroupSummary({ tree, total, selected, onSelect, onOpen }: { tree: Tree;
             <td className={styles.num}><b>{whole(total)} RSD</b></td>
             <td />
             <td className={styles.num}>100 %</td>
+            <td className={styles.num}>{own(total, stockTotal)}</td>
+            <td className={styles.num}><b>{pct(total, stockTotal)}</b></td>
           </tr>
         </tfoot>
       </table>

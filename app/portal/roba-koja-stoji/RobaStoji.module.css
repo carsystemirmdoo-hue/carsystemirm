@@ -51,7 +51,7 @@
 .summary .inGroup > th:first-child { padding-left: 44px; box-shadow: inset 3px 0 0 var(--p-line-strong); }
 .groupTotal b { color: var(--p-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table tbody tr.groupTotal:hover td { background: none; }
-.summary { min-width: 640px; }
+.summary { min-width: 860px; }
 .summary th[scope="row"], .summary th[scope="rowgroup"] { text-align: left; font-size: 13.5px; letter-spacing: 0; text-transform: none; color: var(--p-ink); background: none; font-weight: 400; white-space: normal; }
 .summary .brandRow th[scope="rowgroup"], .summary tfoot th { background: var(--p-surface-subtle); font-weight: 700; color: var(--p-ink); text-transform: none; letter-spacing: 0; font-size: 14px; }
 .summary tfoot td, .summary tfoot th { border-top: 2px solid var(--p-ink); }

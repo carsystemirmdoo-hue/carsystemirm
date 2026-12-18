@@ -69,32 +69,55 @@ export async function POST(request: Request) {
 
 async function workbook(user: PortalUser, data: IdleStock, hits: IdleRow[], filter: string, after: Record<string, unknown>) {
   // Isti raspored kao ekran: brend → grupa → artikli po VP vrednosti.
-  const ordered = idleGroups(hits).flatMap((b) => b.groups.flatMap((g) => g.rows.map((r) => ({ r, group: g.rest ? "ostalo" : g.label }))));
-  const total = hits.reduce((s, r) => s + (r.value ?? 0), 0);
+  const brands = idleGroups(hits);
+  const ordered = brands.flatMap((br) => br.groups.flatMap((g) => g.rows.map((r) => ({ r, group: g.rest ? "ostalo" : g.label }))));
+  const total = Math.round(hits.reduce((s, r) => s + (r.value ?? 0), 0) * 100) / 100;
   const head = ["Šifra", "Naziv", "Brend", "Grupa", "Stanje", "JM", "VP cena (bez PDV-a)", "VP vrednost", "Poslednja prodaja", "Prodato 12 meseci", "Prodato ukupno", "Kupaca", "Napomena"];
+  const count = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "artikal" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "artikla" : "artikala"}`;
+  const noPrice = (n: number) => (n ? `${n} bez VP cene nije u zbiru` : null);
   const rows: Array<Array<string | number | null>> = [
     [`Roba koja stoji — ${dmy(data.today)}${data.stockDate ? ` · stanje lagera od ${dmy(data.stockDate)}` : ""}`],
     [filter],
     [],
     head,
-    ...ordered.map(({ r, group }) => [
-      r.code,
-      r.name,
-      r.brand,
-      group,
-      r.stock,
-      unitLabel(r.unit),
-      r.price,
-      r.value,
-      r.lastSaleOn ? dmy(r.lastSaleOn) : "nikad",
-      r.sold12,
-      r.soldTotal,
-      r.buyers,
-      [r.outOfProgramme ? "van programa" : null, r.isNew ? "nova roba" : null].filter(Boolean).join(", ") || null,
-    ]),
-    [],
-    ["Ukupno", `${hits.length} artikala`, null, null, null, null, null, Math.round(total * 100) / 100],
   ];
+  const bold = [0, 3];
+  // Brend po brend: artikli, pa red „Ukupno <brend>“ sa zbirom VP vrednosti.
+  for (const br of brands) {
+    for (const g of br.groups) {
+      for (const r of g.rows) {
+        rows.push([
+          r.code,
+          r.name,
+          r.brand,
+          g.rest ? "ostalo" : g.label,
+          r.stock,
+          unitLabel(r.unit),
+          r.price,
+          r.value,
+          r.lastSaleOn ? dmy(r.lastSaleOn) : "nikad",
+          r.sold12,
+          r.soldTotal,
+          r.buyers,
+          [r.outOfProgramme ? "van programa" : null, r.isNew ? "nova roba" : null].filter(Boolean).join(", ") || null,
+        ]);
+      }
+    }
+    bold.push(rows.length);
+    rows.push([`Ukupno ${br.brand}`, count(br.count), null, null, null, null, null, br.value, null, null, null, null, noPrice(br.withoutPrice)]);
+    rows.push([]);
+  }
+  bold.push(rows.length);
+  rows.push(["UKUPNO", count(hits.length), null, null, null, null, null, total]);
+  // Pregled po brendovima, za brz pogled bez listanja.
+  rows.push([], []);
+  bold.push(rows.length);
+  rows.push(["Zbir po brendovima"]);
+  bold.push(rows.length);
+  rows.push(["Brend", "Artikala", "VP vrednost", "Udeo", "Bez VP cene"]);
+  for (const br of brands) rows.push([br.brand, br.count, br.value, total > 0 ? `${((br.value / total) * 100).toFixed(1).replace(".", ",")} %` : null, br.withoutPrice || null]);
+  bold.push(rows.length);
+  rows.push(["Ukupno", hits.length, total, total > 0 ? "100 %" : null]);
   const buyersOf = await loadBuyersFor(ordered.map(({ r }) => r.id));
   const buyerRows: Array<Array<string | number | null>> = [
     [`Ko je uzimao — do ${BUYERS_SHOWN} kupaca po artiklu, po ukupno uzetoj količini`],
@@ -114,7 +137,7 @@ async function workbook(user: PortalUser, data: IdleStock, hits: IdleRow[], filt
   }
   const body = buildXlsx({
     sheets: [
-      { sheetName: "Roba koja stoji", rows, boldRows: [0, 3, rows.length - 1], widths: [12, 52, 12, 18, 10, 6, 14, 14, 14, 12, 12, 9, 16] },
+      { sheetName: "Roba koja stoji", rows, boldRows: bold, widths: [12, 52, 12, 18, 10, 6, 14, 14, 14, 12, 12, 9, 16] },
       { sheetName: "Kupci", rows: buyerRows, boldRows: [0, 2], widths: [12, 44, 36, 16, 12, 6, 8, 14, 14, 16, 20, 26, 22] },
     ],
   });

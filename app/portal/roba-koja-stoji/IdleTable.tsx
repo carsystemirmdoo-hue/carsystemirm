@@ -66,7 +66,7 @@ export function IdleTable({ data }: { data: IdleStock }) {
   const [open, setOpen] = useState<string | null>(null);
   const [buyers, setBuyers] = useState<Record<string, Buyers>>({});
   const deferredQ = useDeferredValue(q);
-  const [view, setView] = useState<"grupe" | "lista">("grupe");
+  const [view, setView] = useState<"grupe" | "lista" | "zbir">("grupe");
   const [groupOrder, setGroupOrder] = useState<"vise" | "manje" | "naziv">("vise");
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set());
   const [allOpen, setAllOpen] = useState(false);
@@ -262,8 +262,9 @@ export function IdleTable({ data }: { data: IdleStock }) {
           <div className={styles.chips} role="group" aria-label="Prikaz">
             <button type="button" className={styles.chip} aria-pressed={view === "grupe"} onClick={() => setView("grupe")}>Po grupama</button>
             <button type="button" className={styles.chip} aria-pressed={view === "lista"} onClick={() => setView("lista")}>Jedna lista</button>
+            <button type="button" className={styles.chip} aria-pressed={view === "zbir"} onClick={() => setView("zbir")}>Zbir po grupama</button>
           </div>
-          {view === "grupe" ? (
+          {view !== "lista" ? (
             <label className={styles.inline}>
               Redosled
               <select value={groupOrder} onChange={(e) => pickOrder(e.target.value as "vise" | "manje" | "naziv")} aria-label="Redosled grupa i artikala">
@@ -297,6 +298,19 @@ export function IdleTable({ data }: { data: IdleStock }) {
           {data.unlinked ? `Još ${data.unlinked} ${plural(data.unlinked, "šifra", "šifre", "šifara")} sa lagera nema vezu sa šifarnikom, pa im se prodaja ne zna i nisu ovde.` : ""}
         </p>
 
+        {view === "zbir" ? (
+          <GroupSummary
+            tree={tree}
+            total={value}
+            selected={selected}
+            onSelect={setMany}
+            onOpen={(key) => {
+              setOpenGroups(new Set([key]));
+              setAllOpen(false);
+              setView("grupe");
+            }}
+          />
+        ) : (
         <div className={styles.tablewrap}>
           <table className={styles.table} data-sort="off">
             <thead>
@@ -344,6 +358,16 @@ export function IdleTable({ data }: { data: IdleStock }) {
                               onToggle={searching || allOpen ? undefined : () => toggleGroup(g.key)}
                             />
                             {gOpen ? g.rows.map((r) => row(r, true)) : null}
+                            {gOpen ? (
+                              <tr className={`${styles.groupTotal} ${styles.inGroup}`}>
+                                <td colSpan={6}>
+                                  <div className={styles.groupTotalLine}>
+                                  <span>Zbir grupe {g.rest ? `${b.brand} · ostalo` : g.label} · {g.count} {plural(g.count, "artikal", "artikla", "artikala")}{g.withoutPrice ? ` · ${g.withoutPrice} bez VP cene nije u zbiru` : ""}</span>
+                                  <b>{whole(g.value)} RSD</b>
+                                  </div>
+                                </td>
+                              </tr>
+                            ) : null}
                           </Fragment>
                         );
                       })}
@@ -352,8 +376,9 @@ export function IdleTable({ data }: { data: IdleStock }) {
             </tbody>
           </table>
         </div>
+        )}
         <p className={styles.more} aria-live="polite">
-          {view === "grupe" ? (
+          {view !== "lista" ? (
             `${found.length} ${plural(found.length, "artikal", "artikla", "artikala")} u ${tree.reduce((n, b) => n + b.groups.length, 0)} grupa.`
           ) : found.length > limit ? (
             <>
@@ -383,6 +408,77 @@ export function IdleTable({ data }: { data: IdleStock }) {
         ) : null}
       </section>
     </>
+  );
+}
+
+type Tree = ReturnType<typeof idleGroups<IdleRow>>;
+
+/** Zbir po grupama: brend pa njegove grupe, sa udelom u brendu i u ukupnom; klik otvara grupu. */
+function GroupSummary({ tree, total, selected, onSelect, onOpen }: { tree: Tree; total: number; selected: ReadonlySet<string>; onSelect: (ids: string[], on: boolean) => void; onOpen: (key: string) => void }) {
+  const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toLocaleString("sr-Latn-RS", { maximumFractionDigits: 1, minimumFractionDigits: 1 })} %` : "—");
+  const box = (rows: readonly IdleRow[], label: string) => {
+    const ids = rows.map((r) => r.id);
+    return <Check checked={ids.length > 0 && ids.every((id) => selected.has(id))} mixed={ids.some((id) => selected.has(id))} onChange={(on) => onSelect(ids, on)} label={`Označite ${label}`} />;
+  };
+  if (!tree.length) return <p className={styles.note}>Nema robe koja stoji za ovaj izbor.</p>;
+  return (
+    <div className={styles.tablewrap}>
+      <table className={`${styles.table} ${styles.summary}`} data-sort="off">
+        <thead>
+          <tr>
+            <th scope="col">Grupa</th>
+            <th scope="col" className={styles.num}>Artikala</th>
+            <th scope="col" className={styles.num}>VP vrednost</th>
+            <th scope="col" className={styles.num}>Udeo u brendu</th>
+            <th scope="col" className={styles.num}>Udeo u ukupnom</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tree.map((b) => (
+            <Fragment key={b.brand}>
+              <tr className={styles.brandRow}>
+                <th scope="rowgroup" className={styles.summaryName}>
+                  <span className={styles.groupLine}>{box(b.groups.flatMap((g) => g.rows), b.brand)}<span className={styles.groupName}>{b.brand}</span></span>
+                </th>
+                <td className={styles.num} data-label="Artikala">{b.count}</td>
+                <td className={styles.num} data-label="VP vrednost"><b>{whole(b.value)}</b></td>
+                <td className={styles.num} data-label="Udeo u brendu">100 %</td>
+                <td className={styles.num} data-label="Udeo u ukupnom"><b>{pct(b.value, total)}</b></td>
+              </tr>
+              {b.groups.map((g) => {
+                const label = g.rest ? `${b.brand} · ostalo` : g.label;
+                return (
+                  <tr key={g.key} className={styles.inGroup}>
+                    <th scope="row" className={styles.summaryName}>
+                      <span className={styles.groupLine}>
+                        {box(g.rows, label)}
+                        <button type="button" className={styles.groupButton} onClick={() => onOpen(g.key)} title="Otvorite grupu">
+                          <span className={styles.groupName}>{label}</span>
+                        </button>
+                      </span>
+                      {g.withoutPrice ? <span className={styles.sub}>{g.withoutPrice} bez VP cene nije u zbiru</span> : null}
+                    </th>
+                    <td className={styles.num} data-label="Artikala">{g.count}</td>
+                    <td className={styles.num} data-label="VP vrednost">{whole(g.value)}</td>
+                    <td className={styles.num} data-label="Udeo u brendu">{pct(g.value, b.value)}</td>
+                    <td className={styles.num} data-label="Udeo u ukupnom">{pct(g.value, total)}</td>
+                  </tr>
+                );
+              })}
+            </Fragment>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className={styles.brandRow}>
+            <th scope="row">Ukupno</th>
+            <td className={styles.num}>{tree.reduce((n, b) => n + b.count, 0)}</td>
+            <td className={styles.num}><b>{whole(total)} RSD</b></td>
+            <td />
+            <td className={styles.num}>100 %</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
   );
 }
 

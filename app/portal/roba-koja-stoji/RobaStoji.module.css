@@ -21,7 +21,7 @@
 .table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 860px; }
 .table th { background: var(--p-surface-subtle); text-align: left; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--p-muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--p-line); white-space: nowrap; }
 .table td { padding: 8px 12px; border-bottom: 1px solid var(--p-line); vertical-align: middle; }
-.table tbody tr:hover td { background: var(--p-surface-subtle); }
+.table tbody tr:hover td, .summary tbody tr:hover th { background: var(--p-surface-subtle); }
 .openRow td, .detailRow td { background: var(--p-surface-subtle); }
 .articleButton { display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 4px 0; border: 0; background: none; font: inherit; color: var(--p-ink); text-align: left; cursor: pointer; }
 .articleButton:hover .name { text-decoration: underline; }
@@ -46,6 +46,15 @@
 /* Artikli otvorene grupe: uvučeni ispod grupe, sa linijom koja pokazuje kojoj grupi pripadaju. */
 .inGroup > td:first-child { padding-left: 44px; box-shadow: inset 3px 0 0 var(--p-line-strong); }
 .detailRow.inGroup > td { padding-left: 44px; }
+.groupTotal td { padding-top: 6px; padding-bottom: 10px; font-size: 13px; color: var(--p-muted); }
+.groupTotalLine { display: flex; justify-content: space-between; gap: 12px; }
+.summary .inGroup > th:first-child { padding-left: 44px; box-shadow: inset 3px 0 0 var(--p-line-strong); }
+.groupTotal b { color: var(--p-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table tbody tr.groupTotal:hover td { background: none; }
+.summary { min-width: 640px; }
+.summary th[scope="row"], .summary th[scope="rowgroup"] { text-align: left; font-size: 13.5px; letter-spacing: 0; text-transform: none; color: var(--p-ink); background: none; font-weight: 400; white-space: normal; }
+.summary .brandRow th[scope="rowgroup"], .summary tfoot th { background: var(--p-surface-subtle); font-weight: 700; color: var(--p-ink); text-transform: none; letter-spacing: 0; font-size: 14px; }
+.summary tfoot td, .summary tfoot th { border-top: 2px solid var(--p-ink); }
 .inline { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--p-muted); }
 .inline select { font: inherit; font-size: 14px; height: 36px; border: 1px solid var(--p-line-strong); border-radius: 7px; padding: 0 10px; background: var(--p-surface); color: var(--p-ink); }
 .groupLine { display: flex; align-items: center; gap: 10px; }
@@ -88,6 +97,14 @@ button.groupButton:hover .groupName { text-decoration: underline; }
   .table tbody tr.inGroup { margin-left: 14px; padding-left: 12px; box-shadow: inset 3px 0 0 var(--p-line-strong); }
   .inGroup > td:first-child { padding-left: 0; box-shadow: none; }
   .detailRow.inGroup > td { padding-left: 0; }
+  .summary { min-width: 0; }
+  .summary thead { display: none; }
+  .table.summary tbody tr.brandRow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px; }
+  .summary .brandRow td { padding: 0 !important; }
+  .summaryName { grid-column: 1 / -1; padding: 0 !important; border: 0 !important; }
+  .summary .inGroup > th:first-child { padding-left: 0 !important; box-shadow: none; }
+  .summary tfoot tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; padding: 12px; }
+  .summary tfoot th, .summary tfoot td { display: block; border: 0; padding: 0; }
   .selbar strong { display: block; margin: 2px 0 0; }
   .openRow, .detailRow { background: var(--p-surface-subtle); }
   .articleButton { min-height: 40px; }

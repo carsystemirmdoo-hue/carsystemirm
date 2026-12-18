@@ -74,6 +74,7 @@ async function workbook(user: PortalUser, data: IdleStock, hits: IdleRow[], filt
   const total = Math.round(hits.reduce((s, r) => s + (r.value ?? 0), 0) * 100) / 100;
   const head = ["Šifra", "Naziv", "Brend", "Grupa", "Stanje", "JM", "VP cena (bez PDV-a)", "VP vrednost", "Poslednja prodaja", "Prodato 12 meseci", "Prodato ukupno", "Kupaca", "Napomena"];
   const count = (n: number) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "artikal" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "artikla" : "artikala"}`;
+  const pct = (a: number, b: number) => (b > 0 ? `${((a / b) * 100).toFixed(1).replace(".", ",")} %` : null);
   const noPrice = (n: number) => (n ? `${n} bez VP cene nije u zbiru` : null);
   const rows: Array<Array<string | number | null>> = [
     [`Roba koja stoji — ${dmy(data.today)}${data.stockDate ? ` · stanje lagera od ${dmy(data.stockDate)}` : ""}`],
@@ -82,7 +83,7 @@ async function workbook(user: PortalUser, data: IdleStock, hits: IdleRow[], filt
     head,
   ];
   const bold = [0, 3];
-  // Brend po brend: artikli, pa red „Ukupno <brend>“ sa zbirom VP vrednosti.
+  // Brend po brend: artikli grupe pa „Zbir grupe“, a na kraju brenda „Ukupno <brend>“.
   for (const br of brands) {
     for (const g of br.groups) {
       for (const r of g.rows) {
@@ -102,6 +103,8 @@ async function workbook(user: PortalUser, data: IdleStock, hits: IdleRow[], filt
           [r.outOfProgramme ? "van programa" : null, r.isNew ? "nova roba" : null].filter(Boolean).join(", ") || null,
         ]);
       }
+      const gName = g.rest ? `${br.brand} · ostalo` : g.label;
+      rows.push([null, `Zbir grupe ${gName}`, br.brand, g.rest ? "ostalo" : g.label, null, null, null, g.value, null, null, null, null, noPrice(g.withoutPrice) ?? count(g.count)]);
     }
     bold.push(rows.length);
     rows.push([`Ukupno ${br.brand}`, count(br.count), null, null, null, null, null, br.value, null, null, null, null, noPrice(br.withoutPrice)]);
@@ -115,9 +118,18 @@ async function workbook(user: PortalUser, data: IdleStock, hits: IdleRow[], filt
   rows.push(["Zbir po brendovima"]);
   bold.push(rows.length);
   rows.push(["Brend", "Artikala", "VP vrednost", "Udeo", "Bez VP cene"]);
-  for (const br of brands) rows.push([br.brand, br.count, br.value, total > 0 ? `${((br.value / total) * 100).toFixed(1).replace(".", ",")} %` : null, br.withoutPrice || null]);
+  for (const br of brands) rows.push([br.brand, br.count, br.value, pct(br.value, total), br.withoutPrice || null]);
   bold.push(rows.length);
   rows.push(["Ukupno", hits.length, total, total > 0 ? "100 %" : null]);
+  // Pregled po grupama, istim redosledom kao ekran.
+  rows.push([], []);
+  bold.push(rows.length);
+  rows.push(["Zbir po grupama"]);
+  bold.push(rows.length);
+  rows.push(["Brend", "Grupa", "Artikala", "VP vrednost", "Udeo u brendu", "Udeo u ukupnom", "Bez VP cene"]);
+  for (const br of brands) {
+    for (const g of br.groups) rows.push([br.brand, g.rest ? "ostalo" : g.label, g.count, g.value, pct(g.value, br.value), pct(g.value, total), g.withoutPrice || null]);
+  }
   const buyersOf = await loadBuyersFor(ordered.map(({ r }) => r.id));
   const buyerRows: Array<Array<string | number | null>> = [
     [`Ko je uzimao — do ${BUYERS_SHOWN} kupaca po artiklu, po ukupno uzetoj količini`],

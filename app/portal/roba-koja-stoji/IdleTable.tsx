@@ -100,6 +100,12 @@ export function IdleTable({ data }: { data: IdleStock }) {
       }
       return next;
     });
+  // Isti izbor ređa brendove, grupe i artikle u grupi; klik na zaglavlje kolone posle toga
+  // menja samo redosled artikala u grupi (npr. po poslednjoj prodaji).
+  const pickOrder = (o: "vise" | "manje" | "naziv") => {
+    setGroupOrder(o);
+    setSort(o === "naziv" ? { key: "artikal", dir: "asc" } : { key: "vrednost", dir: o === "vise" ? "desc" : "asc" });
+  };
   const toggleGroup = (key: string) =>
     setOpenGroups((cur) => {
       const next = new Set(cur);
@@ -259,8 +265,8 @@ export function IdleTable({ data }: { data: IdleStock }) {
           </div>
           {view === "grupe" ? (
             <label className={styles.inline}>
-              Grupe
-              <select value={groupOrder} onChange={(e) => setGroupOrder(e.target.value as "vise" | "manje" | "naziv")} aria-label="Redosled grupa">
+              Redosled
+              <select value={groupOrder} onChange={(e) => pickOrder(e.target.value as "vise" | "manje" | "naziv")} aria-label="Redosled grupa i artikala">
                 <option value="vise">najveća vrednost prvo</option>
                 <option value="manje">najmanja vrednost prvo</option>
                 <option value="naziv">po nazivu</option>

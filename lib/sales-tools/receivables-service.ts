@@ -11,7 +11,7 @@ import { readSheets, SheetReadError, sheetConfig } from "@/lib/sales-tools/googl
 import { matchCustomer, repForSheet } from "@/lib/sales-tools/customerMatch.mjs";
 import { daysOverdue, nameKey, parseReceivables } from "@/lib/sales-tools/receivablesParse.mjs";
 import { paymentsByCustomer } from "@/lib/sales-tools/recentPayments.mjs";
-import { paymentEvents } from "@/lib/sales-tools/collections.mjs";
+import { paymentEvents, paymentsByCustomerFromEvents } from "@/lib/sales-tools/collections.mjs";
 import { notReversedCondition } from "@/lib/ledger/effective-invoice";
 import { CsvReadError, readCsvGrid } from "@/lib/stock/csvGrid.mjs";
 
@@ -623,25 +623,17 @@ export async function agingSnapshots(viewer: PortalUser) {
 }
 
 /**
- * Naplata (2026-12-01): sve uplate viđene kroz snimke tabela (`paymentEvents`) i fakturisano
- * (sa PDV-om, kao u tabelama) po danu i komercijalisti. Komercijalista fakture = tabela u kojoj
- * je kupac u poslednjem snimku; kupac kog nema ni u jednoj tabeli ide pod „Van tabela“.
- * Komercijalista vidi samo svoje (povezane) kupce.
+ * Snimci tabele dugovanja u opsegu korisnika i uplate viđene snimak po snimak (`paymentEvents`).
+ * Zajedničko za Naplatu i Plaćanja „Od početka“.
  */
-export async function collectionsData(viewer: PortalUser, opts: { onlyCustomers?: string[] } = {}) {
-  const full = await resolveLedgerScope(viewer);
-  // `onlyCustomers` sme samo da SUZI opseg korisnika (izabran komercijalista), nikad da ga proširi.
-  const only = opts.onlyCustomers;
-  const scope = only ? { customerIds: full.customerIds === null ? only : full.customerIds.filter((id) => only.includes(id)) } : full;
-  const empty = { firstDay: null, events: [], invoiced: [], debtByDay: [] as { day: string; total: number }[] };
-  if (scope.customerIds !== null && scope.customerIds.length === 0) return empty;
+async function scopedPaymentEvents(scope: { customerIds: string[] | null }) {
   const db = getDb();
   const snapRows = [
     ...(await db.execute<{ id: string; created: string; day: string }>(sql`
       SELECT id, created_at::text AS created, (created_at AT TIME ZONE 'Europe/Belgrade')::date::text AS day
         FROM receivable_snapshots ORDER BY created_at, id`)),
   ];
-  if (!snapRows.length) return empty;
+  if (!snapRows.length) return null;
   const inScope = scope.customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
   const [lines, labels] = await Promise.all([
     db.execute<{ sid: string; cid: string | null; cname: string | null; label: string; lkey: string | null; rep: string | null; inv: string | null; issued: string | null; amount: string | null; rem: string }>(sql`
@@ -667,6 +659,76 @@ export async function collectionsData(viewer: PortalUser, opts: { onlyCustomers?
     });
   }
   const events = paymentEvents([...snaps.values()]);
+  return { snapRows, snaps, events };
+}
+
+/**
+ * Plaćanja „Od početka“ (2026-12-21, zahtev vlasnika): svi kupci koji su platili od prvog snimka
+ * tabele dugovanja do danas, sa danom svake uplate i onim što im je ostalo. Snimak po snimak, kao
+ * Naplata — pa se broje i fakture izdate posle prvog snimka. Komercijalista vidi samo svoje kupce.
+ */
+export async function paymentsSinceStart(viewer: PortalUser, now = new Date()): Promise<{ since: string | null; payments: RecentPayment[] }> {
+  const last = await latestSnapshot();
+  if (!last) return { since: null, payments: [] };
+  const scope = await resolveLedgerScope(viewer);
+  if (scope.customerIds !== null && scope.customerIds.length === 0) return { since: null, payments: [] };
+  const tracked = await scopedPaymentEvents(scope);
+  if (!tracked) return { since: null, payments: [] };
+  const since = tracked.snapRows[0].created;
+  const found = paymentsByCustomerFromEvents(tracked.events);
+  if (!found.size) return { since, payments: [] };
+  const ids = [...found.keys()];
+  const db = getDb();
+  const idList = sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
+  const [names, openRows] = await Promise.all([
+    db.execute<{ id: string; name: string }>(sql`SELECT id, name FROM customers WHERE id IN (${idList})`),
+    db.execute<{ customer_id: string; inv: string | null; issued: string | null; due: string | null; amount: string | null; rem: string }>(sql`
+      SELECT ${EFFECTIVE} AS customer_id, l.invoice_number AS inv, l.issued_on::text AS issued, l.due_on::text AS due, l.amount::text, l.remaining::text AS rem
+        FROM receivable_lines l ${LINKS}
+       WHERE l.snapshot_id = ${last.id}::uuid AND ${EFFECTIVE} IN (${idList}) AND ${await notOldDebt()}`),
+  ]);
+  const nameOf = new Map([...names].map((r) => [r.id, r.name]));
+  const today = belgradeDate(now);
+  const openBy = new Map<string, DebtLine[]>();
+  for (const r of openRows) {
+    const list = openBy.get(r.customer_id) ?? [];
+    list.push({ invoiceNumber: r.inv, issuedOn: r.issued, dueOn: r.due, amount: r.amount === null ? null : Number(r.amount), paid: null, remaining: Number(r.rem), daysOverdue: daysOverdue(r.due, today), note: null });
+    openBy.set(r.customer_id, list);
+  }
+  const payments: RecentPayment[] = ids.map((id) => {
+    const f = found.get(id)!;
+    const open = (openBy.get(id) ?? []).sort((a, b) => String(a.dueOn ?? "9").localeCompare(String(b.dueOn ?? "9")));
+    return {
+      customerId: id,
+      customerName: nameOf.get(id) ?? "—",
+      paidTotal: f.paidTotal,
+      paid: f.invoices,
+      remainingTotal: open.reduce((s, l) => s + l.remaining, 0),
+      overdueTotal: open.filter((l) => (l.daysOverdue ?? 0) > 0).reduce((s, l) => s + l.remaining, 0),
+      open,
+    };
+  });
+  payments.sort((a, b) => String(b.paid[0]?.seenOn ?? "").localeCompare(String(a.paid[0]?.seenOn ?? "")) || b.paidTotal - a.paidTotal);
+  return { since, payments };
+}
+
+/**
+ * Naplata (2026-12-01): sve uplate viđene kroz snimke tabela (`paymentEvents`) i fakturisano
+ * (sa PDV-om, kao u tabelama) po danu i komercijalisti. Komercijalista fakture = tabela u kojoj
+ * je kupac u poslednjem snimku; kupac kog nema ni u jednoj tabeli ide pod „Van tabela“.
+ * Komercijalista vidi samo svoje (povezane) kupce.
+ */
+export async function collectionsData(viewer: PortalUser, opts: { onlyCustomers?: string[] } = {}) {
+  const full = await resolveLedgerScope(viewer);
+  // `onlyCustomers` sme samo da SUZI opseg korisnika (izabran komercijalista), nikad da ga proširi.
+  const only = opts.onlyCustomers;
+  const scope = only ? { customerIds: full.customerIds === null ? only : full.customerIds.filter((id) => only.includes(id)) } : full;
+  const empty = { firstDay: null, events: [], invoiced: [], debtByDay: [] as { day: string; total: number }[] };
+  if (scope.customerIds !== null && scope.customerIds.length === 0) return empty;
+  const db = getDb();
+  const tracked = await scopedPaymentEvents(scope);
+  if (!tracked) return empty;
+  const { snapRows, snaps, events } = tracked;
   const firstDay = snapRows[0].day;
   // Stanje duga (u opsegu) po danu: poslednji snimak tog dana.
   const debtByDay = new Map<string, number>();

@@ -6,20 +6,27 @@ const dmy = (d: string | null) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.s
 const day = (s: string | null) => (s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.` : "—");
 
 /**
- * Uplaćeno u poslednjih 5 dana (2026-11-24): kupac → koliko je uplatio; klik otvara plaćene
+ * Uplaćeno u poslednjih 5/10/30 dana ili od početka (`days` = null, 2026-12-21) (2026-11-24): kupac → koliko je uplatio; klik otvara plaćene
  * fakture i šta mu je ostalo da plati. Izvor je tabela dugovanja kancelarije.
  */
-export function RecentPayments({ payments, since, days }: { payments: RecentPayment[]; since: string | null; days: number }) {
+export function RecentPayments({ payments, since, days }: { payments: RecentPayment[]; since: string | null; days: number | null }) {
   const total = payments.reduce((s, p) => s + p.paidTotal, 0);
+  const title = days === null ? `Uplaćeno od ${since ? dmy(since) : "početka"} do danas` : `Uplaćeno u poslednjih ${days} dana`;
+  // Od početka lista prelazi godinu — datum uplate sa godinom.
+  const when = days === null ? dmy : day;
   return (
-    <section className="portal-panel" id="uplaceno" aria-label={`Uplaćeno u poslednjih ${days} dana`}>
+    <section className="portal-panel" id="uplaceno" aria-label={title}>
       <div className="portal-section-header">
         <div>
-          <h2>Uplaćeno u poslednjih {days} dana{payments.length ? ` — ${payments.length} ${payments.length === 1 ? "kupac" : "kupaca"}, ${money(total)} RSD` : ""}</h2>
+          <h2>{title}{payments.length ? ` — ${payments.length} ${payments.length === 1 ? "kupac" : "kupaca"}, ${money(total)} RSD` : ""}</h2>
           <p>
             Po tabeli dugovanja kancelarije: faktura koja je nestala iz tabele je plaćena, smanjen ostatak je delimična uplata. Datum je dan
             kada je kancelarija to upisala. Kliknite na kupca da vidite plaćene fakture i šta mu je ostalo.
-            {since ? ` Poređenje od ${day(since)}` : ""}
+            {days === null
+              ? " Podaci postoje od prvog povezivanja tabele dugovanja — ranije uplate portal ne zna."
+              : since
+                ? ` Poređenje od ${day(since)}`
+                : ""}
           </p>
         </div>
       </div>
@@ -35,7 +42,7 @@ export function RecentPayments({ payments, since, days }: { payments: RecentPaym
                 <span className={p.remainingTotal > 0 ? "up-rest" : "up-rest up-rest--zero"}>
                   {p.remainingTotal > 0 ? <>ostalo <b>{money(p.remainingTotal)}</b>{p.overdueTotal > 0 ? <span className="pk-late"> · dospelo {money(p.overdueTotal)}</span> : null}</> : "nema više duga"}
                 </span>
-                <span className="up-when">{day(p.paid[0]?.seenOn ?? null)}</span>
+                <span className="up-when">{when(p.paid[0]?.seenOn ?? null)}</span>
               </summary>
               <div className="up-body">
                 <h3>Plaćeno</h3>
@@ -51,7 +58,7 @@ export function RecentPayments({ payments, since, days }: { payments: RecentPaym
                           <td>{dmy(i.issuedOn)}</td>
                           <td className="portal-table-number">{money(i.before)}</td>
                           <td className="portal-table-number"><b>{money(i.paid)}</b>{i.full ? " · cela" : ` · ostalo ${money(i.after)}`}</td>
-                          <td>{day(i.seenOn)}</td>
+                          <td>{when(i.seenOn)}</td>
                         </tr>
                       ))}
                     </tbody>

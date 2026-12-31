@@ -63,7 +63,7 @@ export default async function SalesPage({
       loadSalesBreakdown(user, filter, "kupci"),
       loadSalesLines(user, filter, SALES_LINES_PAGE, (page - 1) * SALES_LINES_PAGE),
       loadScopedCustomers(user),
-      loadSalespeople(),
+      seesAllCustomers(user) ? loadSalespeople() : Promise.resolve([]),
       loadProductGroups(),
     ]);
   // Filter po dodeli ima smisla samo ko vidi sve kupce.

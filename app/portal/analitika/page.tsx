@@ -62,7 +62,19 @@ const VIEWS: { key: GroupView; label: string }[] = [
   { key: "brendovi", label: "Po brendu" },
   { key: "artikli", label: "Po artiklu" },
   { key: "grupe", label: "Po grupi proizvoda" },
+  { key: "meseci", label: "Po mesecu" },
+  { key: "godine", label: "Po godini" },
+  { key: "dani", label: "Po danu" },
 ];
+
+/** Najduži period za prikaz po danu; duži bi dao tabelu od ~1.500 redova. */
+const DANI_MAX = 92;
+
+function periodDays(from?: string | null, to?: string | null): number | null {
+  if (!from || !to) return null;
+  const span = (Date.parse(to) - Date.parse(from)) / 86400000;
+  return Number.isFinite(span) && span >= 0 ? span + 1 : null;
+}
 
 /** Prethodni period iste dužine — osnova za poređenje. */
 function previousRange(from?: string, to?: string) {
@@ -113,10 +125,9 @@ export default async function AnalyticsPage({
   const showLines = params.prikaz === "stavke";
   const page = pageNumber(params.strana);
 
-  const previousWindow = previousRange(
-    filter.from ?? undefined,
-    filter.to ?? undefined,
-  );
+  const previousWindow = previousRange(filter.from ?? undefined, filter.to ?? undefined);
+  const span = periodDays(filter.from, filter.to);
+  const daysBlocked = view === "dani" && (span === null || span > DANI_MAX);
 
   // Zbirovi nad CELIM filtriranim skupom u bazi; lista stavki je samo prikaz.
   const [
@@ -131,7 +142,7 @@ export default async function AnalyticsPage({
     productGroups,
   ] = await Promise.all([
     loadSalesSummary(user, filter),
-    showLines ? [] : loadSalesBreakdown(user, filter, view),
+    showLines || daysBlocked ? [] : loadSalesBreakdown(user, filter, view),
     view === "kupci" || showLines ? null : loadSalesBreakdown(user, filter, "kupci"),
     showLines ? loadSalesLines(user, filter, SALES_LINES_PAGE, (page - 1) * SALES_LINES_PAGE) : [],
     loadTrend(user, filter),
@@ -139,7 +150,7 @@ export default async function AnalyticsPage({
       ? loadSalesSummary(user, { ...filter, ...previousWindow })
       : null,
     loadScopedCustomers(user),
-    loadSalespeople(),
+    seesAllCustomers(user) ? loadSalespeople() : Promise.resolve([]),
     loadProductGroups(),
   ]);
   // Filter po dodeli ima smisla samo ko vidi sve kupce.
@@ -228,33 +239,39 @@ export default async function AnalyticsPage({
                   ? "„artikli →“ otvara artikle tog brenda. Rabat je prosečan, na VP vrednost prodatog."
                   : view === "komercijalisti"
                     ? "Po komercijalisti sa fakture, a kada ga faktura nema — po današnjoj dodeli kupca. Kupac sa dva komercijaliste je u zajedničkoj grupi."
-                    : "Zbirovi nad celim izabranim periodom."}
+                    : daysBlocked
+                      ? `Prikaz po danu traži period od najviše ${DANI_MAX} dana — zadajte Od i Do iznad (npr. „Ovaj mesec"). Izvoz radi i za duži period.`
+                      : view === "dani" || view === "meseci" || view === "godine"
+                        ? "Po datumu izdavanja fakture, od najnovijeg. Dani i meseci bez prometa se ne prikazuju."
+                        : "Zbirovi nad celim izabranim periodom."}
             </p>
           </div>
         </div>
-        <SalesBreakdown
-          rows={rows}
-          totals={summary}
-          view={view}
-          drillDownBase="/portal/prodaja"
-          rowHref={(row) => {
-            // Isti filteri, samo prikaz po artiklu za izabranog kupca ili brend.
-            const next = new URLSearchParams(
-              Object.entries(params).filter(
-                (e): e is [string, string] =>
-                  typeof e[1] === "string" && (e[1] !== "" || e[0] === "from" || e[0] === "to"),
-              ),
-            );
-            next.delete("strana");
-            next.set("prikaz", "artikli");
-            if (view === "kupci" && row.customerId)
-              next.set("kupac", row.customerId);
-            else if (view === "brendovi") next.set("brend", row.key);
-            else return null;
-            return `/portal/analitika?${next.toString()}`;
-          }}
-          rowHrefLabel="artikli →"
-        />
+        {daysBlocked ? null : (
+          <SalesBreakdown
+            rows={rows}
+            totals={summary}
+            view={view}
+            drillDownBase="/portal/prodaja"
+            rowHref={(row) => {
+              // Isti filteri, samo prikaz po artiklu za izabranog kupca ili brend.
+              const next = new URLSearchParams(
+                Object.entries(params).filter(
+                  (e): e is [string, string] =>
+                    typeof e[1] === "string" && (e[1] !== "" || e[0] === "from" || e[0] === "to"),
+                ),
+              );
+              next.delete("strana");
+              next.set("prikaz", "artikli");
+              if (view === "kupci" && row.customerId)
+                next.set("kupac", row.customerId);
+              else if (view === "brendovi") next.set("brend", row.key);
+              else return null;
+              return `/portal/analitika?${next.toString()}`;
+            }}
+            rowHrefLabel="artikli →"
+          />
+        )}
       </section>}
 
       {showLines ? (

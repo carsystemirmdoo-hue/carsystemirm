@@ -1,5 +1,6 @@
 import { DateRangeField } from "@/components/portal/DateRangeField";
 import { PhaseNotice } from "@/components/portal/PhaseNotice";
+import { sortCustomersByName } from "@/lib/customers/customerListFilter.mjs";
 import Link from "next/link";
 import { periodName } from "@/lib/portal/periodShortcuts.mjs";
 import { FilterForm, FilterPop, FilterSelect } from "./FilterBar";
@@ -92,7 +93,7 @@ export function SalesFilters({
           <button type="submit" className="portal-button" data-variant="primary">Primenite</button>
         </div>
       </FilterPop>
-      <FilterSelect name="kupac" label="Kupac" value={applied.kupac ?? ""} options={all("Svi kupci", people(options.customers))} />
+      <FilterSelect name="kupac" label="Kupac" value={applied.kupac ?? ""} options={all("Svi kupci", people(sortCustomersByName(options.customers)))} />
       {options.brands && options.brands.length > 0 ? (
         <FilterSelect name="brend" label="Brend" value={applied.brend ?? ""} options={all("Svi brendovi", options.brands.map((b) => ({ value: b, label: b })))} />
       ) : null}
@@ -108,15 +109,19 @@ export function SalesFilters({
               note="Po današnjoj dodeli kupca: ceo promet tih kupaca, i iz perioda pre dodele."
             />
           ) : null}
-          <FilterSelect
-            wide
-            name="komercijalista"
-            label="Komercijalista"
-            value={applied.komercijalista ?? ""}
-            options={all("svi", people(options.salespeople))}
-            disabled={nemaKomercijaliste && !applied.komercijalista}
-            note={nemaKomercijaliste ? "Fakture iz PDF uvoza nemaju upisanog komercijalistu, pa ovaj filter za sada ne daje rezultate." : undefined}
-          />
+          {/* Polje koje ne može da vrati ništa se ne prikazuje (uvezene fakture nemaju komercijalistu;
+              filter po dodeli je „Zadužen komercijalista“). */}
+          {nemaKomercijaliste && !applied.komercijalista ? null : (
+            <FilterSelect
+              wide
+              name="komercijalista"
+              label="Komercijalista"
+              value={applied.komercijalista ?? ""}
+              options={all("svi", people(options.salespeople))}
+              disabled={nemaKomercijaliste && !applied.komercijalista}
+              note={nemaKomercijaliste ? "Fakture iz PDF uvoza nemaju upisanog komercijalistu, pa ovaj filter za sada ne daje rezultate." : undefined}
+            />
+          )}
           <FilterSelect
             wide
             name="grupa"
@@ -162,7 +167,7 @@ export function NoInvoicesYet({ screen }: { screen: string }) {
       title={`${screen} čeka prvi uvoz faktura`}
       summary="Baza je spremna i ekran radi, ali još nije uvezena nijedna faktura. Uvezite fajl na ekranu Importi da bi se brojke popunile."
       requires={[
-        "Izvoz iz BiznisSoft-a u CSV formatu (tačka-zarez ili zarez kao razdvajač).",
+        "Izvoz iz BizniSoft-a u CSV formatu (tačka-zarez ili zarez kao razdvajač).",
         "Kolone: pib, kupac, broj_dokumenta, datum, vrsta_dokumenta, sifra_artikla, kolicina, cena, iznos_stavke.",
         "Dozvola za uvoz — ekran Importi.",
       ]}

@@ -196,6 +196,9 @@ test("plaćanja: dan uplate je radni dan pre upisa; posle prekida rada raspon; p
   await snap("2026-12-08T09:00:00+01:00", "2026-12-18T09:00:00+01:00", [[custA, "P-2", 500], [custB, "P-3", 300]]);
   await snap("2026-12-31T09:00:00+01:00", "2026-12-31T09:00:00+01:00", [[custB, "P-3", 100]]);
   const now = new Date("2026-12-31T10:00:00+01:00");
+  const last = (await svc.latestSnapshot())!;
+  assert.equal(last.checkedAt, "2026-12-31T09:00:00+01:00", "vreme provere je po Beogradu, ne UTC");
+  assert.equal(Date.parse(last.checkedAt), Date.parse("2026-12-31T08:00:00Z"));
   const owner = await user("owner");
   const short = (r: Awaited<ReturnType<typeof svc.customerPayments>>) =>
     r.payments.flatMap((p) => p.paid.map((i) => [i.invoiceNumber, i.paidFrom, i.paidOn, i.paid])).sort((x, y) => String(x[0]).localeCompare(String(y[0])));

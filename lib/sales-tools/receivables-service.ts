@@ -37,10 +37,17 @@ export function receivablesSourceConfigured() {
 
 type Snapshot = { id: string; source: string; sourceRef: string; createdAt: string; checkedAt: string; rowCount: number; matchedCount: number; totalRemaining: number; warnings: { row: number; text: string }[] };
 
+/**
+ * Trenutak kao tekst u beogradskom vremenu sa pomakom („2026-12-31T09:41:07+01:00“): ekrani iz njega
+ * isecaju datum i sat, a `Date.parse` i dalje daje tačan trenutak. (Baza vraća UTC — sat manje zimi, dva leti.)
+ */
+const belgradeTime = (col: ReturnType<typeof sql>) =>
+  sql`to_char(${col} AT TIME ZONE 'Europe/Belgrade', 'YYYY-MM-DD"T"HH24:MI:SS') || '+' || to_char((${col} AT TIME ZONE 'Europe/Belgrade') - (${col} AT TIME ZONE 'UTC'), 'HH24:MI')`;
+
 export async function latestSnapshot(): Promise<Snapshot | null> {
   const [r] = [
     ...(await getDb().execute<{ id: string; source: string; source_ref: string; created_at: string; checked_at: string; row_count: number; matched_count: number; total: string; warnings: { row: number; text: string }[] }>(sql`
-      SELECT id, source, source_ref, created_at::text, checked_at::text, row_count, matched_count, total_remaining::text AS total, warnings
+      SELECT id, source, source_ref, ${belgradeTime(sql`created_at`)} AS created_at, ${belgradeTime(sql`checked_at`)} AS checked_at, row_count, matched_count, total_remaining::text AS total, warnings
         FROM receivable_snapshots ORDER BY created_at DESC, id DESC LIMIT 1`)),
   ];
   return r

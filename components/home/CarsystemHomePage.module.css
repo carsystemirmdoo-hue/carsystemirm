@@ -4356,3 +4356,8 @@
     padding-top: 0;
   }
 }
+
+/* Nosač heroja: praznična traka (HolidayStrip) se pozicionira preko njegovog vrha. */
+.campaignHolder {
+  position: relative;
+}

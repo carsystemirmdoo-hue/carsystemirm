@@ -144,8 +144,11 @@ export default function PrivacyPolicyPage() {
           ["„Zapamti me“ i cs_kupac", "Trajna prijava na ovom uređaju, samo ako je uključite", "30 dana od poslednjeg korišćenja"],
           ["cs_portal_sidebar", "Da li je bočni meni portala skupljen", "1 godina"],
           ["cs_portal_period", "Izabrani period u portalu zaposlenih", "30 dana"],
+          ["cs_zaposleni", "Oznaka da je zaposleni prijavljen, bez ličnih podataka", "8 sati"],
           ["carsystem_site_access", "Pristup sajtu dok je u pripremi", "7 dana"],
           ["Lokalno skladište pregledača", "Izabrana tema i lista za upit", "Dok ih sami ne obrišete"],
+          ["Lokalno skladište pregledača", "Poslednje izabrano mesto u pretrazi prodavnica", "Dok ga sami ne obrišete"],
+          ["Skladište sesije pregledača", "Nacrt zahteva za porudžbinu (napomena, adresa, telefon) dok ga ne pošaljete", "Dok ne zatvorite karticu"],
         ]}
       />
     </LegalPage>

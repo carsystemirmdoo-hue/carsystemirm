@@ -21,6 +21,7 @@ import { PartnerMap } from "@/components/stores/PartnerMap";
 import { type BrandKey, trustBrandKeys } from "./BrandLogoPlate";
 import { BrandMarquee } from "./BrandMarquee";
 import { HomeCampaignCarousel } from "./HomeCampaignCarousel";
+import { HolidayStrip } from "./HolidayStrip";
 import { HomeSectionRail } from "./HomeSectionRail";
 import { companyContact, toTelHref } from "@/lib/company-contact";
 import { type GeoPoint } from "@/lib/nearest-store";
@@ -418,24 +419,28 @@ export function CarsystemHomePage() {
         {locatorStatus}
       </p>
       <HomeSectionRail />
-      <HomeCampaignCarousel
-        headingPresentation="sr-only"
-        aside={
-          <LocatorCard
-            selectedDistanceKm={selectedStore ? (distanceById.get(selectedStore.id) ?? null) : null}
-            showAllByDistance={Boolean(origin)}
-            locating={locating}
-            selectedStore={selectedStore}
-            selectedCity={cityChosen ? selectedCity : ""}
-            placeLabel={place?.label}
-            placeSearch={places.searchOptions}
-            onPlaceSearchOpen={places.load}
-            locatorStatus={locatorStatus}
-            onCityChange={handleCityChange}
-            onLocationRequest={handleLocationRequest}
-          />
-        }
-      />
+      {/* Praznična traka leži preko vrha heroja (vidi HolidayStrip). */}
+      <div className={styles.campaignHolder}>
+        <HolidayStrip />
+        <HomeCampaignCarousel
+          headingPresentation="sr-only"
+          aside={
+            <LocatorCard
+              selectedDistanceKm={selectedStore ? (distanceById.get(selectedStore.id) ?? null) : null}
+              showAllByDistance={Boolean(origin)}
+              locating={locating}
+              selectedStore={selectedStore}
+              selectedCity={cityChosen ? selectedCity : ""}
+              placeLabel={place?.label}
+              placeSearch={places.searchOptions}
+              onPlaceSearchOpen={places.load}
+              locatorStatus={locatorStatus}
+              onCityChange={handleCityChange}
+              onLocationRequest={handleLocationRequest}
+            />
+          }
+        />
+      </div>
 
       <section className={styles.trustStrip} aria-label="Programski brendovi">
         <div className={styles.trustInner}>

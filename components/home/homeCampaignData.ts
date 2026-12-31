@@ -139,7 +139,7 @@ export const homeCampaignSlides: HomeCampaignSlide[] = [
       eyebrow: "Carsystem i R-M · Praznični pozdrav",
       title: "Srećna Nova godina i Božić.",
       description:
-        "Hvala radionicama i partnerima na saradnji u godini za nama. Želimo vam mirne praznike i uspešnu novu sezonu.",
+        "Hvala partnerima na saradnji u godini za nama. Želimo vam mirne praznike i uspešnu novu sezonu.",
       controlLabel: "Praznici",
     },
     transitionFrom: "#0b0e12",

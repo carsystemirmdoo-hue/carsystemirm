@@ -11104,10 +11104,15 @@ a.dg-metric { color: inherit; text-decoration: none; }
 .portal-mail-preview a { color: #0a58ca; }
 
 /* Analitika: neto promet prvi i najveći, traka udela u tabeli, strane. */
-.portal-main .portal-panel > .portal-metrics.portal-metrics--lead { grid-template-columns: minmax(240px, 1.5fr) repeat(auto-fit, minmax(170px, 1fr)); }
+.portal-main .portal-panel > .portal-metrics.portal-metrics--lead { grid-template-columns: minmax(285px, 1.5fr) repeat(auto-fit, minmax(212px, 1fr)); }
+/* Iznos ostaje u jednom redu i kad ima devet cifara. */
+.portal-metrics--lead > .portal-metric .portal-metric-value { overflow-wrap: normal; word-break: normal; white-space: nowrap; }
 .portal-metrics--lead > .portal-metric:first-child .portal-metric-value { font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; }
 .portal-table-share { width: 190px; color: var(--p-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .portal-table-share > span { display: inline-block; width: 96px; height: 8px; margin-right: 10px; border-radius: 0 4px 4px 0; background: var(--p-surface-subtle); overflow: hidden; }
+/* Sa kolonama povrata i korekcija traka je kraća, da sve kolone stanu. */
+.portal-table-share:nth-child(n + 7) { width: auto; }
+.portal-table-share:nth-child(n + 7) > span { width: 36px; margin-right: 8px; }
 .portal-table-share i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--p-chart); transform-origin: left; transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); animation: portal-share-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @keyframes portal-share-grow { from { transform: scaleX(0); } }
 .portal-pages { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; color: var(--p-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -11130,7 +11135,11 @@ a.dg-metric { color: inherit; text-decoration: none; }
 /* Kartice se na telefonu pomeraju prstom, ne sabijaju. */
 .portal-tabs > :is(a, button) { flex: none; }
 @media (max-width: 700px) {
-  .portal-metrics--lead > .portal-metric:not(:first-child) .portal-metric-value { font-size: 19px; }
+  .portal-metrics--lead > .portal-metric:not(:first-child) .portal-metric-value { font-size: 16px; letter-spacing: -0.01em; }
   .portal-metrics--lead > .portal-metric:last-child:nth-child(even) { grid-column: 1 / -1; }
   .dg-bar .rr-filters { width: 100%; }
+}
+@media (max-width: 350px) {
+  .portal-main .portal-panel > .portal-metrics.portal-metrics--lead { grid-template-columns: minmax(0, 1fr); }
+  .portal-metrics--lead > .portal-metric:first-child .portal-metric-value { font-size: 26px; }
 }

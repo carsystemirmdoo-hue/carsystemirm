@@ -11170,25 +11170,25 @@ a.dg-metric { color: inherit; text-decoration: none; }
   .portal-metrics--lead > .portal-metric:first-child .portal-metric-value { font-size: 26px; }
 }
 
-/* Analitika: promena u odnosu na period poređenja, sitno pored cifre (?poredi=). */
-.portal-table .sales-delta,
-.sales-delta {
-  display: block;
-  width: fit-content;
-  margin: 3px 0 0;
-  padding: 1px 5px;
-  border-radius: 4px;
+/* Analitika: ispod cifre promena i iznos iz perioda poređenja, sitno i svetlije (?poredi=). */
+.sales-compare-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
   font-size: 11px;
   font-weight: 400;
   line-height: 1.4;
   white-space: nowrap;
-  vertical-align: 1px;
+}
+.sales-delta {
+  padding: 1px 5px;
+  border-radius: 4px;
   color: var(--p-muted);
-  background: transparent;
-  cursor: help;
 }
 .sales-delta[data-trend="up"] { color: var(--p-green); background: var(--p-green-soft); }
 .sales-delta[data-trend="down"] { color: var(--ds-c-err, #b3261e); background: var(--ds-c-err-bg, #fce8e6); }
+.sales-prev { color: var(--p-muted); }
 .sales-compare { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: var(--p-muted); }
 .sales-compare a { padding: 3px 10px; border: 1px solid var(--p-line); border-radius: 999px; color: inherit; text-decoration: none; }
 .sales-compare a:hover { border-color: var(--p-line-strong); }

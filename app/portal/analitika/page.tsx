@@ -241,6 +241,9 @@ export default async function AnalyticsPage({
                       : view === "dani" || view === "meseci" || view === "godine"
                         ? "Po datumu izdavanja fakture, od najnovijeg. Dani i meseci bez prometa se ne prikazuju."
                         : "Zbirovi nad celim izabranim periodom."}
+              {previousRows && previousWindow
+                ? ` Ispod cifre: promena i iznos za ${previousLabel} (${dmy(previousWindow.from)} – ${dmy(previousWindow.to)})`
+                : null}
             </p>
           </div>
         </div>

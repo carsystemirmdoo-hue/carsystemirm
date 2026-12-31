@@ -208,24 +208,32 @@ export function SalesTotals({
 const BROJ = new Intl.NumberFormat("sr-Latn-RS");
 
 /**
- * Mala oznaka promene pored cifre (↑11 % / ↓6 %); iznos iz perioda poređenja je u oblačiću.
+ * Ispod cifre: promena (↑11 % / ↓6 %) i iznos iz perioda poređenja, sitno i svetlije.
  * Bez ranijeg iznosa ništa, a uz `showNew` — „novo“ kada je promet tek u ovom periodu.
  */
 function Delta({ now, before, label, showNew = false }: { now: number; before: number | null; label: string; showNew?: boolean }) {
   const change = deltaWhole(now, before);
   if (change === null) {
     return showNew && (before === null || before === 0) && now > 0 ? (
-      <small className="sales-delta" data-trend="new" title={`${label}: bez prometa`}>novo</small>
+      <small className="sales-compare-line">
+        <span className="sales-delta" data-trend="new">novo</span>
+        <span className="sr-only"> — bez prometa u periodu: {label}</span>
+      </small>
     ) : null;
   }
   const size = Math.abs(change) > 999 ? "999+" : String(Math.abs(change));
   const trend = change > 0 ? "up" : change < 0 ? "down" : "flat";
   return (
-    <small className="sales-delta" data-trend={trend} title={`${label}: ${money(before)}`}>
-      <span aria-hidden="true">{trend === "up" ? "↑" : trend === "down" ? "↓" : "±"}</span>
-      <span className="sr-only">{trend === "up" ? "više za" : trend === "down" ? "manje za" : "isto,"} </span>
-      {size} %
-      <span className="sr-only"> nego {label} ({money(before)})</span>
+    <small className="sales-compare-line">
+      <span className="sales-delta" data-trend={trend}>
+        <span aria-hidden="true">{trend === "up" ? "↑" : trend === "down" ? "↓" : "±"}</span>
+        <span className="sr-only">{trend === "up" ? "više za" : trend === "down" ? "manje za" : "isto,"} </span>
+        {size} %
+      </span>
+      <span className="sales-prev">
+        <span className="sr-only">{label}: </span>
+        {money(before)}
+      </span>
     </small>
   );
 }

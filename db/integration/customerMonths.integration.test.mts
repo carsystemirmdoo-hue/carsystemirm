@@ -79,3 +79,14 @@ test("komercijalista vidi samo svoje kupce; gazda sve ili po komercijalisti", as
   const byRep = customerMonthTable(await loadCustomerMonths(boss, { ...period, assignedTo: repId }), keys);
   assert.deepEqual(byRep.customers.map((c) => c.name), ["QA moj"]);
 });
+
+test("naplaćeno po komercijalisti: ključ kupca je isti kao red „Po komercijalisti“ u Analitici", async (t) => {
+  if (reason) return t.skip(reason);
+  const { loadCustomerRepKeys } = await import("@/lib/sales/analytics-paid");
+  const { loadSalesBreakdown } = await import("@/lib/sales/queries");
+  const keys = await loadCustomerRepKeys([cust.moj, cust.tudji]);
+  const rows = await loadSalesBreakdown(boss, { from: "2026-01-01", to: "2026-03-31", customerId: cust.moj }, "komercijalisti");
+  assert.equal(rows.length, 1);
+  assert.equal(keys.get(cust.moj), rows[0].key);
+  assert.equal(keys.get(cust.tudji), "Bez dodele");
+});

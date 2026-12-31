@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { portalNavStart } from "@/components/portal/PortalNavProgress";
-import { areaPath, linePath, sampleCurve } from "@/lib/ui/curve.mjs";
+import { CURVE_POINTS, areaPath, linePath, sampleCurve } from "@/lib/ui/curve.mjs";
 import styles from "./TrendChart.module.css";
 
 export type TrendPoint = {
@@ -17,6 +17,10 @@ export type TrendPoint = {
   before?: string;
   net: number;
   previous?: number;
+  /** Naplaćeno u istom delu perioda; `null` = pre početka praćenja naplate (tu linije nema). */
+  paid?: number | null;
+  /** Za oblačić, npr. „Naplaćeno: 1.200.000 RSD“. */
+  paidText?: string;
   href?: string;
 };
 
@@ -49,17 +53,39 @@ function curvesOf(mode: TrendMode): Curves {
 }
 
 /**
+ * Linija naplate: samo od prvog dela sa podatkom do kraja, na istoj osi kao promet.
+ * Bez pokreta — iscrtava se odmah.
+ */
+function paidPath(mode: TrendMode): string {
+  const n = mode.points.length;
+  const start = mode.points.findIndex((p) => p.paid !== undefined && p.paid !== null);
+  if (start < 0 || n < 2) return "";
+  const span = mode.high - mode.low || 1;
+  const values = mode.points.slice(start).map((p) => ((p.paid ?? 0) - mode.low) / span);
+  if (values.length === 1) {
+    const x = (start / (n - 1)) * 1000;
+    const yy = (1 - values[0]) * 1000;
+    return `M${(x - 6).toFixed(1)} ${yy.toFixed(1)}L${(x + 6).toFixed(1)} ${yy.toFixed(1)}`;
+  }
+  const count = Math.max(2, Math.round((CURVE_POINTS * (n - 1 - start)) / (n - 1)) + 1);
+  const ys = sampleCurve(values, count);
+  const x0 = start / (n - 1);
+  return ys.map((v, i) => `${i ? "L" : "M"}${((x0 + (i / (count - 1)) * (1 - x0)) * 1000).toFixed(1)} ${((1 - v) * 1000).toFixed(1)}`).join("");
+}
+
+/**
  * Linija prometa. Iscrtava se jednom sleva, a pri promeni prikaza ili filtera
  * postojeća kriva meko prelazi u novu. Pokret menja samo putanju i `transform`,
  * bez ponovnog rasporeda strane. Uz „manje pokreta“ u sistemu promena je trenutna.
  */
-export function TrendChart({ modes, initial, label, legend }: { modes: TrendMode[]; initial?: string; label: string; legend: { now: string; before: string } }) {
+export function TrendChart({ modes, initial, label, legend }: { modes: TrendMode[]; initial?: string; label: string; legend: { now: string; before: string; paid?: string } }) {
   const router = useRouter();
   const [key, setKey] = useState(initial ?? modes[0].key);
   const mode = modes.find((m) => m.key === key) ?? modes[0];
   const { points } = mode;
   const last = points.length - 1;
   const hasBefore = points.some((p) => p.previous !== undefined);
+  const paidLine = paidPath(mode);
 
   const [first] = useState(() => {
     const c = curvesOf(mode);
@@ -148,6 +174,7 @@ export function TrendChart({ modes, initial, label, legend }: { modes: TrendMode
         <ul className={styles.legend}>
           <li><i data-kind="now" />{legend.now}</li>
           {hasBefore ? <li><i data-kind="before" />{mode.beforeName ?? legend.before}{mode.beforeSpan ? `: ${mode.beforeSpan}` : ""}</li> : null}
+          {paidLine && legend.paid ? <li><i data-kind="paid" />{legend.paid}</li> : null}
         </ul>
         {modes.length > 1 ? (
           <div className={styles.modes} role="group" aria-label={label}>
@@ -189,6 +216,7 @@ export function TrendChart({ modes, initial, label, legend }: { modes: TrendMode
             <path ref={area} className={styles.area} d={first.area} />
             <path ref={before} className={styles.before} data-hidden={hasBefore ? undefined : ""} d={first.before} />
             <path ref={line} className={styles.line} d={first.line} />
+            {paidLine ? <path className={styles.paid} d={paidLine} /> : null}
           </svg>
           {points.length <= 16 ? (
             <div key={`${mode.key}-${points[0].title}-${points.length}`} className={styles.dots} aria-hidden="true">
@@ -203,9 +231,10 @@ export function TrendChart({ modes, initial, label, legend }: { modes: TrendMode
               <b>{point.value}</b>
               <span>{point.note}</span>
               {point.before ? <span>{point.before}</span> : null}
+              {point.paidText ? <span className={styles.tipPaid}>{point.paidText}</span> : null}
             </div>
           </div>
-          <p className="pn-sr" aria-live="polite">{on ? `${point.title}: ${point.value}, ${point.note}${point.before ? `, ${point.before}` : ""}` : ""}</p>
+          <p className="pn-sr" aria-live="polite">{on ? `${point.title}: ${point.value}, ${point.note}${point.before ? `, ${point.before}` : ""}${point.paidText ? `, ${point.paidText}` : ""}` : ""}</p>
         </div>
         <div key={`${mode.key}-${points[0].title}`} className={styles.labels} aria-hidden="true">
           {points.map((p, i) => ((last - i) % every === 0 ? <span key={i} data-edge={i === 0 ? "start" : i === last ? "end" : undefined} style={{ left: `${(i / Math.max(1, last)) * 100}%` }}>{p.label}</span> : null))}
@@ -215,8 +244,8 @@ export function TrendChart({ modes, initial, label, legend }: { modes: TrendMode
       <details className={styles.table}>
         <summary>Prikaži kao tabelu</summary>
         <table data-sort="off">
-          <thead><tr><th scope="col">Period</th><th scope="col">Fakture</th><th scope="col">Promet</th></tr></thead>
-          <tbody>{points.map((p, i) => <tr key={i}><th scope="row">{p.title}</th><td>{p.note}</td><td>{p.value}</td></tr>)}</tbody>
+          <thead><tr><th scope="col">Period</th><th scope="col">Fakture</th><th scope="col">Promet</th>{paidLine ? <th scope="col">Naplaćeno</th> : null}</tr></thead>
+          <tbody>{points.map((p, i) => <tr key={i}><th scope="row">{p.title}</th><td>{p.note}</td><td>{p.value}</td>{paidLine ? <td>{p.paidText?.replace(/^Naplaćeno: /, "") ?? "—"}</td> : null}</tr>)}</tbody>
         </table>
       </details>
     </div>

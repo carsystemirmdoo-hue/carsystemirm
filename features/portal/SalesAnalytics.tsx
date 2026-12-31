@@ -209,6 +209,17 @@ export function SalesTotals({
 
 const BROJ = new Intl.NumberFormat("sr-Latn-RS");
 
+/** Razlika neta prema periodu poređenja, u dinarima; zelena rast, crvena pad. */
+function DiffCell({ value }: { value: number }) {
+  const v = Math.round(value);
+  const trend = v > 0 ? "up" : v < 0 ? "down" : "flat";
+  return (
+    <td className="portal-table-number" data-sort-value={String(v)}>
+      <span className="sales-delta" data-trend={trend}>{v > 0 ? "+" : v < 0 ? "−" : ""}{MONEY.format(Math.abs(v))}</span>
+    </td>
+  );
+}
+
 /**
  * Ispod cifre: promena (↑11 % / ↓6 %) i iznos iz perioda poređenja, sitno i svetlije.
  * Bez ranijeg iznosa ništa, a uz `showNew` — „novo“ kada je promet tek u ovom periodu.
@@ -251,6 +262,8 @@ export function SalesBreakdown({
   select,
   nested,
   ordering,
+  paid,
+  labelHref,
 }: {
   /** Zbirovi po grupi nad celim skupom (`loadSalesBreakdown`). */
   rows: readonly SalesBreakdownRow[];
@@ -275,6 +288,13 @@ export function SalesBreakdown({
     /** `false` za komercijalistu: prosek je samo njegovih kupaca, pa lager ÷ prosek nije pokrivenost. */
     showCover?: boolean;
   } | null;
+  /**
+   * Analitika, po kupcu i po komercijalisti: naplaćeno (sa PDV-om) u periodu, iz tabela dugovanja.
+   * `since` = prvi dan praćenja kada je kasniji od početka perioda.
+   */
+  paid?: { byKey: ReadonlyMap<string, number>; total: number; since: string | null } | null;
+  /** Naziv reda kao veza (komercijalista → njegovi kupci). */
+  labelHref?: (row: SalesBreakdownRow) => string | null;
   /** Analitika, grupe: razvijena grupa prikazuje podgrupe (brendove) ispod sebe. */
   nested?: {
     open: (row: SalesBreakdownRow) => boolean;
@@ -291,7 +311,8 @@ export function SalesBreakdown({
   const showOrder = showQty && Boolean(ordering);
   const showStock = showOrder && Boolean(ordering?.showStock);
   const showCover = showStock && ordering?.showCover !== false;
-  const cols = (adj ? 10 : 6) + (showQty ? 1 : 0) + (showOrder ? 2 : 0) + (showStock ? 1 : 0) + (showCover ? 1 : 0);
+  const showDiff = Boolean(comparison);
+  const cols = (adj ? 10 : 6) + (showQty ? 1 : 0) + (showOrder ? 2 : 0) + (showStock ? 1 : 0) + (showCover ? 1 : 0) + (showDiff ? 1 : 0) + (paid ? 1 : 0);
   // Udeo se meri prema celom pozitivnom prometu, a dužina trake prema najvećem redu.
   const positive = rows.reduce((sum, row) => sum + Math.max(0, row.net), 0);
   const largest = rows.reduce((max, row) => Math.max(max, row.net), 0);
@@ -331,6 +352,8 @@ export function SalesBreakdown({
             <span>
               {customerId ? (
                 <Link href={`${drillDownBase}?kupac=${customerId}`}>{row.label}</Link>
+              ) : labelHref && labelHref(row) ? (
+                <Link href={labelHref(row)!}>{row.label}</Link>
               ) : (
                 row.label
               )}
@@ -394,6 +417,12 @@ export function SalesBreakdown({
           <strong>{money(row.net)}</strong>
           {before ? <Delta now={row.net} before={before.get(row.key)?.net ?? null} label={comparison!.label} showNew /> : null}
         </td>
+        {showDiff ? <DiffCell value={before ? row.net - (before.get(row.key)?.net ?? 0) : 0} /> : null}
+        {paid ? (
+          <td className="portal-table-number" data-sort-value={String(paid.byKey.get(row.key) ?? 0)}>
+            {paid.byKey.get(row.key) ? money(paid.byKey.get(row.key)!) : "—"}
+          </td>
+        ) : null}
         <td className="portal-table-share" data-sort-value={String(row.net)}>
           <span aria-hidden="true"><i style={{ transform: `scaleX(${largest > 0 ? Math.max(0, row.net) / largest : 0})` }} /></span>
           {positive > 0 ? percent(Math.round((Math.max(0, row.net) / positive) * 1000) / 10) : "—"}
@@ -433,6 +462,8 @@ export function SalesBreakdown({
               </>
             ) : null}
             <th scope="col">Neto</th>
+            {showDiff ? <th scope="col" title={`Neto sada minus neto za ${comparison!.label}; ređanjem se vidi najveći rast i najveći pad`}>Razlika</th> : null}
+            {paid ? <th scope="col" title="Uplate iz tabela dugovanja kancelarije, sa PDV-om">Naplaćeno{paid.since ? <small className="portal-table-sub"> od {dmy(paid.since).slice(0, 5)}</small> : null}</th> : null}
             <th scope="col">Udeo</th>
             <th scope="col">Faktura</th>
           </tr>
@@ -479,6 +510,8 @@ export function SalesBreakdown({
                 <strong>{money(totals.net)}</strong>
                 {comparison?.totals ? <Delta now={totals.net} before={comparison.totals.net} label={comparison.label} /> : null}
               </td>
+              {showDiff ? <DiffCell value={comparison?.totals ? totals.net - comparison.totals.net : 0} /> : null}
+              {paid ? <td className="portal-table-number"><strong>{money(paid.total)}</strong></td> : null}
               <td />
               <td className="portal-table-number">{MONEY.format(totals.invoiceCount)}</td>
             </tr>

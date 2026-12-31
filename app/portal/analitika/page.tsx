@@ -41,6 +41,16 @@ import { groupLabel, parseSelection, selectedArticleIds, serializeSelection, tog
 import { loadArticleGroups } from "@/lib/sales/article-groups";
 import { loadArticleOrderingFacts } from "@/lib/sales/article-ordering";
 import type { SalesBreakdownRow } from "@/lib/sales/queries";
+import { loadAnalyticsPaid, loadCustomerRepKeys } from "@/lib/sales/analytics-paid";
+import { paidByKey, paidInRanges } from "@/lib/sales/analyticsPaid.mjs";
+import { withVanished, sortRows, type RowOrder } from "@/lib/sales/rowOrder.mjs";
+
+/** Redosled redova uz poređenje: najveći promet, najveći rast ili najveći pad (razlika neta). */
+const ORDERS: { key: RowOrder; label: string }[] = [
+  { key: "promet", label: "Najveći promet" },
+  { key: "rast", label: "Najveći rast" },
+  { key: "pad", label: "Najveći pad" },
+];
 
 /** Brendovi za filter: isti spisak kao Lager lista i Nabavka, „Ostalo“ na kraju. */
 const BRANDS = [...new Set(BRAND_PREFIXES.map(([, b]) => b))]
@@ -134,10 +144,12 @@ export default async function AnalyticsPage({
   const span = periodDays(filter.from, filter.to);
   const daysBlocked = view === "dani" && (span === null || span > DANI_MAX);
 
+  // Naplaćeno (tabele dugovanja): linija na grafikonu i kolona po kupcu / komercijalisti.
+  const paidPromise = loadAnalyticsPaid(user, picked);
   // Zbirovi nad CELIM filtriranim skupom u bazi; lista stavki je samo prikaz.
   const [
     summary,
-    rows,
+    rawRows,
     byCustomer,
     lines,
     trend,
@@ -154,7 +166,7 @@ export default async function AnalyticsPage({
     showLines || daysBlocked ? [] : loadSalesBreakdown(user, tableFilter, view),
     view === "kupci" || showLines ? null : loadSalesBreakdown(user, picked, "kupci"),
     showLines ? loadSalesLines(user, picked, SALES_LINES_PAGE, (page - 1) * SALES_LINES_PAGE) : [],
-    loadTrend(user, picked, previousWindow),
+    loadTrend(user, picked, previousWindow, paidPromise),
     previousWindow
       ? loadSalesSummary(user, { ...picked, ...previousWindow })
       : null,
@@ -171,6 +183,26 @@ export default async function AnalyticsPage({
   ]);
   // Filter po dodeli ima smisla samo ko vidi sve kupce.
   const reps = seesAllCustomers(user) ? await listSalesReps() : [];
+  const paidData = await paidPromise;
+
+  // Uz poređenje: redovi kojih ove godine nema (pali na nulu) ulaze sa nulom, da se vidi i ceo pad.
+  const order: RowOrder = ORDERS.find((o) => o.key === params.redosled)?.key ?? "promet";
+  const comparable = Boolean(previousRows) && !timeView && view !== "grupe";
+  const rows = comparable ? sortRows(withVanished(rawRows, previousRows ?? []), previousRows ?? [], order) : rawRows;
+
+  // Naplaćeno u periodu po redu tabele: po kupcu (ID) ili po komercijalisti (današnja dodela kupca).
+  const paidView = view === "kupci" || view === "komercijalisti";
+  const paidPeriod = paidData ? { from: filter.from && filter.from > paidData.firstDay ? filter.from : paidData.firstDay, to: filter.to ?? todayKey() } : null;
+  const repKeys = paidData && view === "komercijalisti" ? await loadCustomerRepKeys([...new Set(paidData.events.map((e) => e.customerId).filter((id): id is string => Boolean(id)))]) : null;
+  const paid =
+    paidData && paidPeriod && paidView && paidPeriod.from <= paidPeriod.to
+      ? {
+          ...paidByKey(paidData.events, paidPeriod, (id) => (repKeys ? repKeys.get(id) : id), view === "komercijalisti" ? "Bez dodele" : null),
+          since: !filter.from || filter.from < paidData.firstDay ? paidData.firstDay : null,
+        }
+      : null;
+  const repByName = new Map(reps.map((r) => [r.name, r.id]));
+  const focusedRep = params.zaduzen ? reps.find((r) => r.id === params.zaduzen) ?? null : null;
 
   const hrefWith = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(
@@ -284,20 +316,35 @@ export default async function AnalyticsPage({
           lead
           previousLabel={previousLabel}
         />
-        {trend ? <TrendChart modes={[trend]} label="Kretanje prometa" legend={{ now: "neto promet", before: previousLabel }} /> : null}
+        {trend ? <TrendChart modes={[trend]} label="Kretanje prometa" legend={{ now: "neto promet", before: previousLabel, paid: "naplaćeno (sa PDV-om)" }} /> : null}
       </section>
 
       {showLines ? null : <section className="portal-panel">
         <div className="portal-section-header">
           <div>
-            <h2>{VIEWS.find((item) => item.key === view)?.label}</h2>
+            <h2>
+              {VIEWS.find((item) => item.key === view)?.label}
+              {focusedRep && view !== "komercijalisti" ? ` — ${focusedRep.name}` : ""}
+            </h2>
+            {focusedRep && view !== "komercijalisti" ? (
+              <p>
+                <Link href={hrefWith({ prikaz: "komercijalisti", zaduzen: null })} scroll={false}>← Svi komercijalisti</Link>
+                {" · "}
+                {view === "kupci" ? (
+                  <Link href={hrefWith({ prikaz: "artikli" })} scroll={false}>Artikli kupaca komercijaliste →</Link>
+                ) : (
+                  <Link href={hrefWith({ prikaz: "kupci" })} scroll={false}>Kupci komercijaliste →</Link>
+                )}
+              </p>
+            ) : null}
             <p>
               {view === "kupci"
                 ? "Naziv kupca otvara njegove fakture, a „artikli →“ šta je kupovao." + topTen
                 : view === "brendovi"
                   ? "„artikli →“ otvara artikle tog brenda. Rabat je prosečan, na VP vrednost prodatog."
                   : view === "komercijalisti"
-                    ? "Po komercijalisti sa fakture, a kada ga faktura nema — po današnjoj dodeli kupca. Kupac sa dva komercijaliste je u zajedničkoj grupi."
+                    ? "Klik na ime otvara kupce tog komercijaliste, a „artikli →“ šta su kupovali. Po komercijalisti sa fakture, a kada ga faktura nema — po današnjoj dodeli kupca. Kupac sa dva komercijaliste je u zajedničkoj grupi." +
+                      (paid ? " Naplaćeno je sa PDV-om, po današnjoj dodeli kupca." : "")
                     : view === "grupe"
                       ? "Grupe su kategorije sa sajta; ▸ razvija grupu po brendu. Kvačicom izaberite grupe ili brendove — kartice, grafikon i ostale kartice tada pokazuju samo izabrano."
                       : view === "artikli"
@@ -311,12 +358,28 @@ export default async function AnalyticsPage({
                 ? ` Ispod cifre: promena i iznos za ${previousLabel} (${dmy(previousWindow.from)} – ${dmy(previousWindow.to)})`
                 : null}
             </p>
+            {comparable ? (
+              <nav className="sales-compare" aria-label="Redosled">
+                <span>Redosled:</span>
+                {ORDERS.map((o) => (
+                  <Link key={o.key} href={hrefWith({ redosled: o.key === "promet" ? null : o.key })} scroll={false} aria-current={o.key === order ? "true" : undefined}>
+                    {o.label}
+                  </Link>
+                ))}
+              </nav>
+            ) : null}
           </div>
         </div>
         {daysBlocked || timeView ? null : <SalesBars rows={rows} previous={previousRows} label={previousLabel} />}
         {daysBlocked ? null : (
           <SalesBreakdown
             ordering={ordering}
+            paid={paid}
+            labelHref={
+              view === "komercijalisti"
+                ? (row) => (repByName.get(row.key) ? hrefWith({ prikaz: "kupci", zaduzen: repByName.get(row.key)!, komercijalista: null, kupac: null }) : null)
+                : undefined
+            }
             rows={rows}
             totals={summary}
             view={view}
@@ -334,7 +397,10 @@ export default async function AnalyticsPage({
               if (view === "kupci" && row.customerId)
                 next.set("kupac", row.customerId);
               else if (view === "brendovi") next.set("brend", row.key);
-              else return null;
+              else if (view === "komercijalisti" && repByName.get(row.key)) {
+                next.set("zaduzen", repByName.get(row.key)!);
+                next.delete("komercijalista");
+              } else return null;
               return `/portal/analitika?${next.toString()}`;
             }}
             rowHrefLabel="artikli →"
@@ -372,7 +438,12 @@ export default async function AnalyticsPage({
 }
 
 /** Kretanje neto prometa sa istim filterima kao brojke iznad; `null` kada period ima samo jedan deo. */
-async function loadTrend(user: PortalUser, filter: SalesFilter, compared: { from: string; to: string } | null) {
+async function loadTrend(
+  user: PortalUser,
+  filter: SalesFilter,
+  compared: { from: string; to: string } | null,
+  paidPromise: Promise<{ firstDay: string; events: { day: string; amount: number; customerId: string | null }[] } | null>,
+) {
   const today = belgradeDate(new Date());
   // Isprekidana linija: isti delovi pomereni na period poređenja (godinu ili period ranije).
   const shift = compared && filter.from ? dayCount(compared.from, filter.from) - 1 : 0;
@@ -389,6 +460,8 @@ async function loadTrend(user: PortalUser, filter: SalesFilter, compared: { from
   const unit = trendUnit(from, to);
   const ranges = trendRanges(from, to, unit);
   if (ranges.length < 2) return null;
+  const paidData = await paidPromise;
+  const paid = paidData && to >= paidData.firstDay ? paidInRanges(paidData.events, ranges, paidData.firstDay) : null;
   const keep = new URLSearchParams();
   for (const [name, value] of [["kupac", filter.customerId], ["komercijalista", filter.salespersonId], ["zaduzen", filter.assignedTo], ["grupa", filter.productGroup], ["brend", filter.brand]] as const)
     if (value) keep.set(name, value);
@@ -399,6 +472,7 @@ async function loadTrend(user: PortalUser, filter: SalesFilter, compared: { from
     buckets: fillRanges(days, ranges),
     // Po mesecima prva faktura u januaru može biti tek posle praznika; po danima i nedeljama 3 dana.
     before: shift > 0 ? earlierRanges(days, ranges, shift, unit === "mesec" ? 10 : 3) : null,
+    paid,
     href: unit === "dan" ? undefined : (b) => `/portal/analitika?from=${b.from}&to=${b.to}${keep.size ? `&${keep.toString()}` : ""}`,
   });
 }

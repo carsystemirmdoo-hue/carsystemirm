@@ -24,6 +24,7 @@
   --p-graphite-soft: #1a212a;
   /* Grafikoni i trake udela: plava, da crvena ostane samo za kašnjenje i greške. */
   --p-chart: #245f9e;
+  --p-chart-paid: #1f8a5c;
   --p-red: var(--ds-c-accent);
   --p-red-dark: var(--ds-c-accent-text);
   --p-red-soft: var(--ds-c-accent-soft);

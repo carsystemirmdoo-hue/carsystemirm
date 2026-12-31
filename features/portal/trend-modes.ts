@@ -39,9 +39,12 @@ export function trendMode(input: {
   before: TrendBucket[] | null;
   beforeName?: string;
   href?: (b: TrendBucket) => string;
+  /** Naplaćeno po istim delovima; `null` za deo pre početka praćenja naplate. */
+  paid?: readonly (number | null)[] | null;
 }): TrendMode {
   const { unit, buckets, before } = input;
-  const all = [...buckets, ...(before ?? [])].map((b) => b.net);
+  const paid = input.paid ?? null;
+  const all = [...buckets, ...(before ?? [])].map((b) => b.net).concat((paid ?? []).filter((n): n is number => n !== null));
   const high = axisTop(Math.max(...all));
   const lowest = Math.min(0, ...all);
   const low = lowest < 0 ? -axisTop(-lowest) : 0;
@@ -62,6 +65,8 @@ export function trendMode(input: {
       before: before ? `${unit === "nedelja" ? `${dayMonth(before[i].from)} – ${dmy(before[i].to)}` : title(before[i])}: ${wholeMoney(before[i].net)}` : undefined,
       net: b.net,
       previous: before ? before[i].net : undefined,
+      paid: paid ? (paid[i] ?? null) : undefined,
+      paidText: paid && paid[i] !== null && paid[i] !== undefined ? `Naplaćeno: ${wholeMoney(paid[i]!)}` : undefined,
       href: input.href?.(b),
     })),
   };

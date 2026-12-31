@@ -188,6 +188,8 @@ export interface SalesSummary {
   unknownNegativeCount: number;
   net: number;
   invoiceCount: number;
+  /** Broj različitih kupaca (po artiklu: koliko radionica ga uzima). */
+  customerCount: number;
   lineCount: number;
   negativeLineCount: number;
   /** Stavke sa upisanim komercijalistom (PDF uvoz ga ne nosi). */
@@ -240,6 +242,7 @@ function agregatPolja() {
     unknownNegativeCount: sql<number>`(count(*) FILTER (WHERE ${nerazvrstano}))::int`,
     net: sql<string>`round(coalesce(sum(${iznos}), 0), 2)`,
     invoiceCount: sql<number>`count(DISTINCT ${invoices.id})::int`,
+    customerCount: sql<number>`count(DISTINCT ${invoices.customerId})::int`,
     lineCount: sql<number>`count(*)::int`,
     negativeLineCount: sql<number>`(count(*) FILTER (WHERE ${iznos} < 0))::int`,
     linesWithSalesperson: sql<number>`(count(*) FILTER (WHERE ${invoices.salespersonId} IS NOT NULL))::int`,
@@ -260,6 +263,7 @@ function uBrojeve<T extends Record<string, unknown>>(row: T): SalesSummary {
     unknownNegativeCount: Number(row.unknownNegativeCount),
     net: Number(row.net),
     invoiceCount: Number(row.invoiceCount),
+    customerCount: Number(row.customerCount ?? 0),
     lineCount: Number(row.lineCount),
     negativeLineCount: Number(row.negativeLineCount),
     linesWithSalesperson: Number(row.linesWithSalesperson),
@@ -270,7 +274,7 @@ function uBrojeve<T extends Record<string, unknown>>(row: T): SalesSummary {
 
 const PRAZAN_ZBIR: SalesSummary = {
   gross: 0, listValue: 0, returnValue: 0, returnedQuantity: 0, quantity: 0, correctionValue: 0,
-  unknownNegativeValue: 0, unknownNegativeCount: 0, net: 0, invoiceCount: 0,
+  unknownNegativeValue: 0, unknownNegativeCount: 0, net: 0, invoiceCount: 0, customerCount: 0,
   lineCount: 0, negativeLineCount: 0, linesWithSalesperson: 0,
   firstIssuedOn: null, lastIssuedOn: null,
 };

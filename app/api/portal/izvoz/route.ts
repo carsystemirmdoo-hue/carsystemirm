@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { loadArticleOrderingFacts, type OrderingFact } from "@/lib/sales/article-ordering";
 import { listSalesReps } from "@/lib/partners/assignment-service";
 import { AUDIT_ACTIONS, recordAudit } from "@/lib/audit/record";
 import {
@@ -68,6 +69,10 @@ export async function GET(request: Request) {
     const breakdown =
       view === "stavke" ? [] : await loadSalesBreakdown(user, filter, view);
     const skraceno = view === "stavke" && summary.lineCount > lines.length;
+    const ordering =
+      view === "artikli"
+        ? await loadArticleOrderingFacts(user, filter, new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Belgrade" }).format(new Date()))
+        : null;
 
     const generatedAt = new Intl.DateTimeFormat("sr-Latn-RS", {
       dateStyle: "medium",
@@ -97,7 +102,7 @@ export async function GET(request: Request) {
         .join(" "),
     };
 
-    const { columns, rows } = buildReport(view, lines, breakdown, summary);
+    const { columns, rows } = buildReport(view, lines, breakdown, summary, ordering);
     const serializer = EXPORT_FORMATS[format];
     const body = serializer.render(columns, rows, meta);
 
@@ -176,6 +181,7 @@ function buildReport(
   lines: SalesLine[],
   breakdown: SalesBreakdownRow[],
   total: SalesSummary,
+  ordering: { facts: Map<string, OrderingFact>; showStock: boolean } | null = null,
 ) {
   if (view === "stavke") {
     return {
@@ -213,6 +219,8 @@ function buildReport(
     columns: [
       GROUP_COLUMN[view],
       ...(qty ? ["Količina", "JM"] : []),
+      ...(ordering ? ["Kupaca", "Prosek / mes. (6 mes.)"] : []),
+      ...(ordering?.showStock ? ["Lager", "Meseci zalihe"] : []),
       "VP vrednost",
       "Rabat",
       "Rabat %",
@@ -227,6 +235,8 @@ function buildReport(
       ...breakdown.map((row) => [
         row.label,
         ...(qty ? [row.quantity, row.unit ?? ""] : []),
+        ...(ordering ? [row.customerCount, ordering.facts.get(row.key)?.monthly ?? ""] : []),
+        ...(ordering?.showStock ? [ordering.facts.get(row.key)?.stock ?? "", ordering.facts.get(row.key)?.cover ?? ""] : []),
         row.listValue,
         ...rabat(row),
         row.gross,
@@ -239,6 +249,8 @@ function buildReport(
       [
         "UKUPNO",
         ...(qty ? ["", ""] : []),
+        ...(ordering ? [total.customerCount, ""] : []),
+        ...(ordering?.showStock ? ["", ""] : []),
         total.listValue,
         ...rabat(total),
         total.gross,

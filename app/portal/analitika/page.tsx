@@ -39,6 +39,7 @@ import { BRAND_PREFIXES } from "@/lib/procurement/suggest.mjs";
 import { type CompareMode, compareLabel, compareRange, parseCompareMode } from "@/lib/sales/compareRange.mjs";
 import { groupLabel, parseSelection, selectedArticleIds, serializeSelection, toggleSelection } from "@/lib/sales/articleCategory.mjs";
 import { loadArticleGroups } from "@/lib/sales/article-groups";
+import { loadArticleOrderingFacts } from "@/lib/sales/article-ordering";
 import type { SalesBreakdownRow } from "@/lib/sales/queries";
 
 /** Brendovi za filter: isti spisak kao Lager lista i Nabavka, „Ostalo“ na kraju. */
@@ -147,6 +148,7 @@ export default async function AnalyticsPage({
     customers,
     salespeople,
     productGroups,
+    ordering,
   ] = await Promise.all([
     loadSalesSummary(user, picked),
     showLines || daysBlocked ? [] : loadSalesBreakdown(user, tableFilter, view),
@@ -165,6 +167,7 @@ export default async function AnalyticsPage({
     loadScopedCustomers(user),
     seesAllCustomers(user) ? loadSalespeople() : Promise.resolve([]),
     loadProductGroups(),
+    view === "artikli" ? loadArticleOrderingFacts(user, filter, todayKey()) : null,
   ]);
   // Filter po dodeli ima smisla samo ko vidi sve kupce.
   const reps = seesAllCustomers(user) ? await listSalesReps() : [];
@@ -298,7 +301,7 @@ export default async function AnalyticsPage({
                     : view === "grupe"
                       ? "Grupe su kategorije sa sajta; ▸ razvija grupu po brendu. Kvačicom izaberite grupe ili brendove — kartice, grafikon i ostale kartice tada pokazuju samo izabrano."
                       : view === "artikli"
-                        ? "Kvačicom izaberite artikle — kartice, grafikon i ostale kartice tada pokazuju samo izabrano."
+                        ? `Kvačicom izaberite artikle — kartice, grafikon i ostale kartice tada pokazuju samo izabrano. Prosek / mes. je za poslednjih 6 meseci${ordering?.showStock ? `; lager i meseci zalihe po lageru od ${ordering.stockDate ? dmy(ordering.stockDate) : "poslednjeg uvoza"}` : ""}.`
                         : daysBlocked
                       ? `Prikaz po danu traži period od najviše ${DANI_MAX} dana — zadajte Od i Do iznad (npr. „Ovaj mesec"). Izvoz radi i za duži period.`
                       : view === "dani" || view === "meseci" || view === "godine"
@@ -313,6 +316,7 @@ export default async function AnalyticsPage({
         {daysBlocked || timeView ? null : <SalesBars rows={rows} previous={previousRows} label={previousLabel} />}
         {daysBlocked ? null : (
           <SalesBreakdown
+            ordering={ordering}
             rows={rows}
             totals={summary}
             view={view}
@@ -425,4 +429,9 @@ function CompareSwitch({ params, mode }: { params: Record<string, string | undef
       })}
     </nav>
   );
+}
+
+/** Današnji datum u Beogradu („YYYY-MM-DD“), za prosek poslednjih 6 meseci. */
+function todayKey() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Belgrade" }).format(new Date());
 }

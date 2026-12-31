@@ -35,6 +35,7 @@ import type { SalesFilter } from "@/lib/sales/queries";
 import { normalizeSalesFilter } from "@/lib/sales/filterInput.mjs";
 import { readPortalPeriod } from "@/lib/portal/period";
 import { BRAND_PREFIXES } from "@/lib/procurement/suggest.mjs";
+import { type CompareMode, compareLabel, compareRange, parseCompareMode } from "@/lib/sales/compareRange.mjs";
 
 /** Brendovi za filter: isti spisak kao Lager lista i Nabavka, „Ostalo“ na kraju. */
 const BRANDS = [...new Set(BRAND_PREFIXES.map(([, b]) => b))]
@@ -76,21 +77,6 @@ function periodDays(from?: string | null, to?: string | null): number | null {
   return Number.isFinite(span) && span >= 0 ? span + 1 : null;
 }
 
-/** Prethodni period iste dužine — osnova za poređenje. */
-function previousRange(from?: string, to?: string) {
-  if (!from || !to) return null;
-  const start = new Date(from);
-  const end = new Date(to);
-  const span = end.getTime() - start.getTime();
-  if (!Number.isFinite(span) || span < 0) return null;
-  const previousEnd = new Date(start.getTime() - 86400000);
-  const previousStart = new Date(previousEnd.getTime() - span);
-  return {
-    from: previousStart.toISOString().slice(0, 10),
-    to: previousEnd.toISOString().slice(0, 10),
-  };
-}
-
 export default async function AnalyticsPage({
   searchParams,
 }: {
@@ -125,7 +111,11 @@ export default async function AnalyticsPage({
   const showLines = params.prikaz === "stavke";
   const page = pageNumber(params.strana);
 
-  const previousWindow = previousRange(filter.from ?? undefined, filter.to ?? undefined);
+  // Sa čim se poredi: isti period prošle godine (podrazumevano) ili neposredno prethodni period.
+  const compareMode = parseCompareMode(params.poredi);
+  const previousWindow = compareRange(filter.from, filter.to, compareMode);
+  const previousLabel = compareLabel(compareMode);
+  const timeView = view === "dani" || view === "meseci" || view === "godine";
   const span = periodDays(filter.from, filter.to);
   const daysBlocked = view === "dani" && (span === null || span > DANI_MAX);
 
@@ -137,6 +127,7 @@ export default async function AnalyticsPage({
     lines,
     trend,
     previous,
+    previousRows,
     customers,
     salespeople,
     productGroups,
@@ -145,9 +136,13 @@ export default async function AnalyticsPage({
     showLines || daysBlocked ? [] : loadSalesBreakdown(user, filter, view),
     view === "kupci" || showLines ? null : loadSalesBreakdown(user, filter, "kupci"),
     showLines ? loadSalesLines(user, filter, SALES_LINES_PAGE, (page - 1) * SALES_LINES_PAGE) : [],
-    loadTrend(user, filter),
+    loadTrend(user, filter, previousWindow),
     previousWindow
       ? loadSalesSummary(user, { ...filter, ...previousWindow })
+      : null,
+    // Isti prikaz za period poređenja; po danu/mesecu/godini redovi su sami datumi, pa nema para.
+    previousWindow && !showLines && !daysBlocked && !timeView
+      ? loadSalesBreakdown(user, { ...filter, ...previousWindow }, view)
       : null,
     loadScopedCustomers(user),
     seesAllCustomers(user) ? loadSalespeople() : Promise.resolve([]),
@@ -214,9 +209,10 @@ export default async function AnalyticsPage({
             <h2>Ukupno u periodu</h2>
             <p>
               {previousWindow
-                ? `Poređenje sa periodom ${dmy(previousWindow.from)} – ${dmy(previousWindow.to)}.`
-                : "Zadajte period da bi se prikazalo poređenje sa prethodnim periodom."}
+                ? `Poređenje sa periodom ${dmy(previousWindow.from)} – ${dmy(previousWindow.to)} (${previousLabel}).`
+                : "Zadajte period da bi se prikazalo poređenje."}
             </p>
+            <CompareSwitch params={params} mode={compareMode} />
           </div>
         </div>
         <SalesTotals
@@ -224,8 +220,9 @@ export default async function AnalyticsPage({
           previous={previous}
           byCustomer={byCustomer ?? rows}
           lead
+          previousLabel={previousLabel}
         />
-        {trend ? <TrendChart modes={[trend]} label="Kretanje prometa" legend={{ now: "neto promet", before: "prethodni period" }} /> : null}
+        {trend ? <TrendChart modes={[trend]} label="Kretanje prometa" legend={{ now: "neto promet", before: previousLabel }} /> : null}
       </section>
 
       {showLines ? null : <section className="portal-panel">
@@ -270,6 +267,7 @@ export default async function AnalyticsPage({
               return `/portal/analitika?${next.toString()}`;
             }}
             rowHrefLabel="artikli →"
+            comparison={previousRows ? { rows: previousRows, totals: previous, label: previousLabel } : null}
           />
         )}
       </section>}
@@ -291,10 +289,11 @@ export default async function AnalyticsPage({
 }
 
 /** Kretanje neto prometa sa istim filterima kao brojke iznad; `null` kada period ima samo jedan deo. */
-async function loadTrend(user: PortalUser, filter: SalesFilter) {
+async function loadTrend(user: PortalUser, filter: SalesFilter, compared: { from: string; to: string } | null) {
   const today = belgradeDate(new Date());
-  const span = filter.from && filter.to ? dayCount(filter.from, filter.to) : 0;
-  const earliest = filter.from && span ? precedingStart(filter.from, span) : filter.from;
+  // Isprekidana linija: isti delovi pomereni na period poređenja (godinu ili period ranije).
+  const shift = compared && filter.from ? dayCount(compared.from, filter.from) - 1 : 0;
+  const earliest = compared && shift > 0 ? compared.from : filter.from;
   const rows = await loadSalesBreakdown(user, { ...filter, from: earliest }, "dani");
   const days = rows.map((r) => ({ day: r.key, net: r.net, invoiceCount: r.invoiceCount }));
   // Bez prometa u zadatom periodu ostaje ravna linija, da strana ne poskoči pri promeni filtera.
@@ -315,11 +314,35 @@ async function loadTrend(user: PortalUser, filter: SalesFilter) {
     name: "Period",
     unit,
     buckets: fillRanges(days, ranges),
-    before: span ? earlierRanges(days, ranges, span) : null,
+    before: shift > 0 ? earlierRanges(days, ranges, shift) : null,
     href: unit === "dan" ? undefined : (b) => `/portal/analitika?from=${b.from}&to=${b.to}${keep.size ? `&${keep.toString()}` : ""}`,
   });
 }
 
-function precedingStart(from: string, span: number) {
-  return new Date(Date.parse(`${from}T00:00:00Z`) - span * 86_400_000).toISOString().slice(0, 10);
+/** Izbor „Poredi sa“; čuva sve ostale filtere iz adrese. */
+function CompareSwitch({ params, mode }: { params: Record<string, string | undefined>; mode: CompareMode }) {
+  const options: { key: CompareMode; label: string }[] = [
+    { key: "godina", label: "Isti period prošle godine" },
+    { key: "period", label: "Prethodni period" },
+  ];
+  return (
+    <nav className="sales-compare" aria-label="Poredi sa">
+      <span>Poredi sa:</span>
+      {options.map((option) => {
+        const next = new URLSearchParams(
+          Object.entries(params).filter(
+            (e): e is [string, string] => typeof e[1] === "string" && (e[1] !== "" || e[0] === "from" || e[0] === "to"),
+          ),
+        );
+        next.delete("strana");
+        if (option.key === "godina") next.delete("poredi");
+        else next.set("poredi", option.key);
+        return (
+          <Link key={option.key} href={`/portal/analitika?${next.toString()}`} scroll={false} aria-current={option.key === mode ? "true" : undefined}>
+            {option.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
 }

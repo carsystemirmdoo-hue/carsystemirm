@@ -12,6 +12,7 @@ import type {
   SalesSummary,
 } from "@/lib/sales/queries";
 import { dmy, percent } from "@/lib/ordering/panelFormat.mjs";
+import { deltaWhole } from "@/lib/sales/compareRange.mjs";
 
 const MONEY = new Intl.NumberFormat("sr-Latn-RS", {
   maximumFractionDigits: 0,
@@ -69,9 +70,12 @@ export function SalesTotals({
   alwaysShowAdjustments = false,
   lead = false,
   debts,
+  previousLabel = "prethodni period",
 }: {
   totals: SalesSummary;
   previous?: SalesSummary | null;
+  /** Sa čim se poredi (`compareLabel`), za tekst „u odnosu na …“. */
+  previousLabel?: string;
   /** Zbirovi po kupcu (ceo skup) — za koncentraciju top 10. */
   byCustomer: readonly SalesBreakdownRow[];
   /** Povrati i korekcije i kada su nula (strana „Povrati“). */
@@ -132,7 +136,7 @@ export function SalesTotals({
       context:
         change === null
           ? "posle rabata, bez PDV-a"
-          : `${change > 0 ? "+" : ""}${percent(change)} u odnosu na prethodni period`,
+          : `${change > 0 ? "+" : ""}${percent(change)} u odnosu na ${previousLabel}`,
       tone: "success",
     },
     {
@@ -203,6 +207,29 @@ export function SalesTotals({
 
 const BROJ = new Intl.NumberFormat("sr-Latn-RS");
 
+/**
+ * Mala oznaka promene pored cifre (↑11 % / ↓6 %); iznos iz perioda poređenja je u oblačiću.
+ * Bez ranijeg iznosa ništa, a uz `showNew` — „novo“ kada je promet tek u ovom periodu.
+ */
+function Delta({ now, before, label, showNew = false }: { now: number; before: number | null; label: string; showNew?: boolean }) {
+  const change = deltaWhole(now, before);
+  if (change === null) {
+    return showNew && (before === null || before === 0) && now > 0 ? (
+      <small className="sales-delta" data-trend="new" title={`${label}: bez prometa`}>novo</small>
+    ) : null;
+  }
+  const size = Math.abs(change) > 999 ? "999+" : String(Math.abs(change));
+  const trend = change > 0 ? "up" : change < 0 ? "down" : "flat";
+  return (
+    <small className="sales-delta" data-trend={trend} title={`${label}: ${money(before)}`}>
+      <span aria-hidden="true">{trend === "up" ? "↑" : trend === "down" ? "↓" : "±"}</span>
+      <span className="sr-only">{trend === "up" ? "više za" : trend === "down" ? "manje za" : "isto,"} </span>
+      {size} %
+      <span className="sr-only"> nego {label} ({money(before)})</span>
+    </small>
+  );
+}
+
 export function SalesBreakdown({
   rows,
   totals,
@@ -210,9 +237,15 @@ export function SalesBreakdown({
   drillDownBase,
   rowHref,
   rowHrefLabel,
+  comparison,
 }: {
   /** Zbirovi po grupi nad celim skupom (`loadSalesBreakdown`). */
   rows: readonly SalesBreakdownRow[];
+  /**
+   * Isti prikaz za period poređenja (Analitika, `?poredi=`): mala oznaka promene pored
+   * VP vrednosti i neta, iznos iz tog perioda u oblačiću. Bez nje tabela je kao ranije.
+   */
+  comparison?: { rows: readonly SalesBreakdownRow[]; totals: SalesSummary | null; label: string } | null;
   totals: SalesSummary;
   view: GroupView;
   /** Osnova za drill-down; kada je zadata, red vodi na fakture. */
@@ -222,6 +255,7 @@ export function SalesBreakdown({
   rowHrefLabel?: string;
 }) {
   const grouped = rows;
+  const earlier = comparison ? new Map(comparison.rows.map((row) => [row.key, row])) : null;
   const adj = hasAdjustments(totals);
   const cols = adj ? 10 : 6;
   // Udeo se meri prema celom pozitivnom prometu, a dužina trake prema najvećem redu.
@@ -281,7 +315,10 @@ export function SalesBreakdown({
                     </>
                   ) : null}
                 </th>
-                <td className="portal-table-number">{money(row.listValue)}</td>
+                <td className="portal-table-number">
+                  {money(row.listValue)}
+                  {earlier ? <Delta now={row.listValue} before={earlier.get(row.key)?.listValue ?? null} label={comparison!.label} /> : null}
+                </td>
                 <td className="portal-table-number">{rebateCell(row)}</td>
                 {adj ? (
                   <>
@@ -295,6 +332,7 @@ export function SalesBreakdown({
                 ) : null}
                 <td className="portal-table-number">
                   <strong>{money(row.net)}</strong>
+                  {earlier ? <Delta now={row.net} before={earlier.get(row.key)?.net ?? null} label={comparison!.label} showNew /> : null}
                 </td>
                 <td className="portal-table-share" data-sort-value={String(row.net)}>
                   <span aria-hidden="true"><i style={{ transform: `scaleX(${largest > 0 ? Math.max(0, row.net) / largest : 0})` }} /></span>
@@ -311,7 +349,10 @@ export function SalesBreakdown({
           ) : (
             <tr>
               <th scope="row">UKUPNO</th>
-              <td className="portal-table-number">{money(totals.listValue)}</td>
+              <td className="portal-table-number">
+                {money(totals.listValue)}
+                {comparison?.totals ? <Delta now={totals.listValue} before={comparison.totals.listValue} label={comparison.label} /> : null}
+              </td>
               <td className="portal-table-number">{rebateCell(totals)}</td>
               {adj ? (
                 <>
@@ -323,6 +364,7 @@ export function SalesBreakdown({
               ) : null}
               <td className="portal-table-number">
                 <strong>{money(totals.net)}</strong>
+                {comparison?.totals ? <Delta now={totals.net} before={comparison.totals.net} label={comparison.label} /> : null}
               </td>
               <td />
               <td className="portal-table-number">{MONEY.format(totals.invoiceCount)}</td>

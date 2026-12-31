@@ -13,7 +13,7 @@ export type TrendPoint = {
   title: string;
   value: string;
   note: string;
-  /** Vrednost u ranijem periodu, npr. „ranije 120.000 RSD“. */
+  /** Isti deo ranijeg perioda sa datumom, npr. „16/07 – 22/07: 120.000 RSD“. */
   before?: string;
   net: number;
   previous?: number;
@@ -24,6 +24,8 @@ export type TrendMode = {
   key: string;
   name: string;
   points: TrendPoint[];
+  /** Tačni datumi isprekidane linije, za legendu. */
+  beforeSpan?: string;
   /** Okrugle granice ose i njihovi natpisi. */
   low: number;
   high: number;
@@ -143,7 +145,7 @@ export function TrendChart({ modes, initial, label, legend }: { modes: TrendMode
       <div className={styles.top}>
         <ul className={styles.legend}>
           <li><i data-kind="now" />{legend.now}</li>
-          {hasBefore ? <li><i data-kind="before" />{legend.before}</li> : null}
+          {hasBefore ? <li><i data-kind="before" />{legend.before}{mode.beforeSpan ? `: ${mode.beforeSpan}` : ""}</li> : null}
         </ul>
         {modes.length > 1 ? (
           <div className={styles.modes} role="group" aria-label={label}>

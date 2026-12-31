@@ -298,7 +298,7 @@ function Trend({ trend }: { trend: OwnerOverviewData["trend"] }) {
         </div>
         <Link className="portal-section-link" href={`/portal/analitika?from=${buckets[0].from}&to=${buckets[buckets.length - 1].to}`}>Analitika →</Link>
       </div>
-      <TrendChart modes={modes} initial="12n" label="Kretanje prometa" legend={{ now: "promet", before: "isti period ranije" }} />
+      <TrendChart modes={modes} initial="12n" label="Kretanje prometa" legend={{ now: "promet", before: "ranije" }} />
     </section>
   );
 }

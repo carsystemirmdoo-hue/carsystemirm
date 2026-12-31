@@ -27,6 +27,9 @@ function month(iso: string, style: "short" | "long") {
   return new Intl.DateTimeFormat("sr-Latn-RS", style === "short" ? { month: "short", timeZone: "UTC" } : { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 }
 
+/** Ceo obuhvat delova, npr. „16/07/2026 – 07/10/2026“. */
+const spanOf = (list: TrendBucket[]) => `${dmy(list[0].from)} – ${dmy(list[list.length - 1].to)}`;
+
 /** Delovi perioda → gotovi natpisi i osa za `TrendChart`. */
 export function trendMode(input: {
   key: string;
@@ -41,18 +44,20 @@ export function trendMode(input: {
   const high = axisTop(Math.max(...all));
   const lowest = Math.min(0, ...all);
   const low = lowest < 0 ? -axisTop(-lowest) : 0;
+  const title = (b: TrendBucket) => (unit === "dan" ? dmy(b.to) : unit === "mesec" ? month(b.from, "long") : `${dayMonth(b.from)} – ${dayMonth(b.to)}`);
   return {
     key: input.key,
     name: input.name,
+    beforeSpan: before?.length ? spanOf(before) : undefined,
     low,
     high,
     ticks: [...(low < 0 ? [low] : []), 0, ...(all.some((n) => n > 0) ? [high / 2, high] : [])].map((at) => ({ at, text: short(at) })),
     points: buckets.map((b, i) => ({
       label: unit === "mesec" ? month(b.from, "short") : dayMonth(b.to),
-      title: unit === "dan" ? dmy(b.to) : unit === "mesec" ? month(b.from, "long") : `${dayMonth(b.from)} – ${dayMonth(b.to)}`,
+      title: title(b),
       value: wholeMoney(b.net),
       note: `${quantity(b.invoiceCount)} ${plural(b.invoiceCount, ["faktura", "fakture", "faktura"])}`,
-      before: before ? `ranije ${wholeMoney(before[i].net)}` : undefined,
+      before: before ? `${title(before[i])}: ${wholeMoney(before[i].net)}` : undefined,
       net: b.net,
       previous: before ? before[i].net : undefined,
       href: input.href?.(b),

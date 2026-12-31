@@ -11229,3 +11229,17 @@ a.dg-metric { color: inherit; text-decoration: none; }
 .sales-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; color: var(--p-muted); }
 .sales-selection a { padding: 3px 10px; border-radius: 999px; background: var(--p-blue-soft); color: var(--p-ink); text-decoration: none; }
 .sales-selection a.sales-selection-clear { background: transparent; text-decoration: underline; color: var(--p-muted); }
+
+/*
+ * Naizmenične boje redova (zahtev 2026-12-31): lakše se prati red artikla preko cele tabele.
+ * `:where` drži nisku prioritetnost — pređeni, izabrani i aktivni red zadržavaju svoju boju.
+ * Stariji pregledači bez color-mix dobijaju punu boju druge površine.
+ */
+.portal-table tbody tr:where(:nth-child(even)) > :is(td, th) {
+  background: var(--p-surface-subtle);
+  background: color-mix(in srgb, var(--ds-c-surface-2) 75%, var(--p-surface));
+}
+/* Pređeni red ostaje jasan i preko pruge: jača nijansa iste površine. */
+.portal-table tbody tr:hover > :is(td, th) {
+  background: color-mix(in srgb, var(--ds-c-surface-2) 96%, var(--p-ink) 4%);
+}

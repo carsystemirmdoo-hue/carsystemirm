@@ -5,26 +5,37 @@ const money = (n: number) => n.toLocaleString("sr-Latn-RS", { minimumFractionDig
 const dmy = (d: string | null) => (d ? `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}.` : "—");
 const day = (s: string | null) => (s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.` : "—");
 
+/** Dan uplate; kad portal danima nije čitao tabelu, raspon mogućih dana. */
+const paidWhen = (p: { paidOn: string; paidFrom: string | null }, fmt: (d: string) => string) => (p.paidFrom ? `${fmt(p.paidFrom)}–${fmt(p.paidOn)}` : fmt(p.paidOn));
+
 /**
- * Uplaćeno u poslednjih 5 dana (2026-11-24): kupac → koliko je uplatio; klik otvara plaćene
+ * Uplaćeno u poslednjih 5/10/30 dana ili od početka (`days` = null, 2026-12-21) (2026-11-24): kupac → koliko je uplatio; klik otvara plaćene
  * fakture i šta mu je ostalo da plati. Izvor je tabela dugovanja kancelarije.
  */
-export function RecentPayments({ payments, since, days }: { payments: RecentPayment[]; since: string | null; days: number }) {
+export function RecentPayments({ payments, since, days }: { payments: RecentPayment[]; since: string | null; days: number | null }) {
   const total = payments.reduce((s, p) => s + p.paidTotal, 0);
+  const title = days === null ? `Uplaćeno od ${since ? dmy(since) : "početka"} do danas` : `Uplaćeno u poslednjih ${days} dana`;
+  // Od početka lista prelazi godinu — datum uplate sa godinom.
+  const when = days === null ? dmy : day;
   return (
-    <section className="portal-panel" id="uplaceno" aria-label={`Uplaćeno u poslednjih ${days} dana`}>
+    <section className="portal-panel" id="uplaceno" aria-label={title}>
       <div className="portal-section-header">
         <div>
-          <h2>Uplaćeno u poslednjih {days} dana{payments.length ? ` — ${payments.length} ${payments.length === 1 ? "kupac" : "kupaca"}, ${money(total)} RSD` : ""}</h2>
+          <h2>{title}{payments.length ? ` — ${payments.length} ${payments.length === 1 ? "kupac" : "kupaca"}, ${money(total)} RSD` : ""}</h2>
           <p>
-            Po tabeli dugovanja kancelarije: faktura koja je nestala iz tabele je plaćena, smanjen ostatak je delimična uplata. Datum je dan
-            kada je kancelarija to upisala. Kliknite na kupca da vidite plaćene fakture i šta mu je ostalo.
-            {since ? ` Poređenje od ${day(since)}` : ""}
+            Po tabeli dugovanja kancelarije: faktura koja je nestala iz tabele je plaćena, smanjen ostatak je delimična uplata. Kancelarija
+            upisuje uplate prethodnog radnog dana, pa je datum uplate radni dan pre upisa. Dva datuma znače da portal tih dana nije
+            čitao tabelu, pa se zna samo raspon. Kliknite na kupca da vidite plaćene fakture i šta mu je ostalo.
+            {days === null
+              ? " Podaci postoje od prvog povezivanja tabele dugovanja — ranije uplate portal ne zna."
+              : since
+                ? ` Uplate od ${day(since)}`
+                : ""}
           </p>
         </div>
       </div>
       {payments.length === 0 ? (
-        <p className="portal-empty">U ovom periodu nema evidentiranih uplata{since ? "" : " — tabela dugovanja još nema dovoljno snimaka za poređenje"}.</p>
+        <p className="portal-empty">U ovom periodu nema evidentiranih uplata{since ? "" : " — tabela dugovanja još nije učitana"}.</p>
       ) : (
         <div className="up-list">
           {payments.map((p) => (
@@ -35,14 +46,14 @@ export function RecentPayments({ payments, since, days }: { payments: RecentPaym
                 <span className={p.remainingTotal > 0 ? "up-rest" : "up-rest up-rest--zero"}>
                   {p.remainingTotal > 0 ? <>ostalo <b>{money(p.remainingTotal)}</b>{p.overdueTotal > 0 ? <span className="pk-late"> · dospelo {money(p.overdueTotal)}</span> : null}</> : "nema više duga"}
                 </span>
-                <span className="up-when">{day(p.paid[0]?.seenOn ?? null)}</span>
+                <span className="up-when">{paidWhen(p.paid[0], when)}</span>
               </summary>
               <div className="up-body">
                 <h3>Plaćeno</h3>
                 <div className="portal-table-wrap">
                   <table className="portal-table" data-sort="off">
                     <thead>
-                      <tr><th>Faktura</th><th>Datum fakture</th><th className="portal-table-number">Bilo</th><th className="portal-table-number">Uplaćeno</th><th>Evidentirano</th></tr>
+                      <tr><th>Faktura</th><th>Datum fakture</th><th className="portal-table-number">Bilo</th><th className="portal-table-number">Uplaćeno</th><th>Datum uplate</th></tr>
                     </thead>
                     <tbody>
                       {p.paid.map((i, n) => (
@@ -51,7 +62,7 @@ export function RecentPayments({ payments, since, days }: { payments: RecentPaym
                           <td>{dmy(i.issuedOn)}</td>
                           <td className="portal-table-number">{money(i.before)}</td>
                           <td className="portal-table-number"><b>{money(i.paid)}</b>{i.full ? " · cela" : ` · ostalo ${money(i.after)}`}</td>
-                          <td>{day(i.seenOn)}</td>
+                          <td>{paidWhen(i, when)}</td>
                         </tr>
                       ))}
                     </tbody>

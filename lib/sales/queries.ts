@@ -73,6 +73,7 @@ export async function loadSalesLines(
   user: PortalUser,
   filter: SalesFilter = {},
   limit = SALES_LINES_LIMIT,
+  offset = 0,
 ): Promise<SalesLine[]> {
   const scope = await customerScope(user);
   if (scope !== null && scope.length === 0) return [];
@@ -106,8 +107,10 @@ export async function loadSalesLines(
     .leftJoin(salespeople, eq(salespeople.id, invoices.salespersonId))
     .leftJoin(articles, eq(articles.id, invoiceLines.articleId))
     .where(and(...conditions))
-    .orderBy(desc(invoices.issuedOn), asc(invoices.number))
-    .limit(limit);
+    // ID na kraju: bez njega bi stavke iste fakture mogle da se ponove ili nestanu između strana.
+    .orderBy(desc(invoices.issuedOn), asc(invoices.number), asc(invoiceLines.id))
+    .limit(limit)
+    .offset(offset);
 
   return rows.map((row) => ({
     ...row,

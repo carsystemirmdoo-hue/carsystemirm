@@ -3,17 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { DateField } from "@/components/portal/DateField";
 import { danasBeograd, izIso, precica } from "@/lib/dates/dmy.mjs";
+import { PERIOD_SHORTCUTS, shortcutFor } from "@/lib/portal/periodShortcuts.mjs";
 import { encodePeriod, PERIOD_COOKIE, PERIOD_COOKIE_MAX_AGE } from "@/lib/portal/periodMemory.mjs";
-
-const PRECICE = [
-  { kod: "30_dana", tekst: "30 dana" },
-  { kod: "90_dana", tekst: "90 dana" },
-  { kod: "ovaj_mesec", tekst: "Ovaj mesec" },
-  { kod: "prethodni_mesec", tekst: "Prethodni mesec" },
-  { kod: "ova_godina", tekst: "Ova godina" },
-  { kod: "prosla_godina", tekst: "Prošla godina" },
-  { kod: "sve", tekst: "Sve vreme" },
-] as const;
 
 /**
  * Period „Od – Do" sa prečicama.
@@ -73,10 +64,7 @@ export function DateRangeField({
     return () => forma.removeEventListener("submit", upisi);
   }, [zapamti, nameOd, nameDo]);
 
-  const izabrana = PRECICE.find((p) => {
-    const r = precica(p.kod, danasBeograd());
-    return r.od === od && r.do === doD;
-  })?.kod;
+  const izabrana = shortcutFor(od, doD)?.kod;
 
   return (
     <fieldset className="pd-range" ref={omotRef}>
@@ -95,7 +83,7 @@ export function DateRangeField({
         />
       </div>
       <div className="pd-shortcuts" role="group" aria-label="Brz izbor perioda">
-        {PRECICE.map((p) => (
+        {PERIOD_SHORTCUTS.map((p) => (
           <button
             key={p.kod}
             type="button"

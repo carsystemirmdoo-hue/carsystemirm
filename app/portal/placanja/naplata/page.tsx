@@ -97,7 +97,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
           <div>
             <h2>{key === "sve" ? `${dm(today)}${today.slice(0, 4)}.` : `${dm(from)}–${dm(to)}${to.slice(0, 4)}.`}</h2>
             <p>
-              Dan uplate je dan kada je kancelarija ažurirala tabelu (posle vikenda se skupi više dana). Nestanak fakture iz tabele
+              Kancelarija upisuje uplate prethodnog radnog dana, pa je dan uplate radni dan pre upisa u tabelu. Nestanak fakture iz tabele
               može biti i storno ili ispravka — iz tabele se to ne razlikuje.
             </p>
           </div>
@@ -212,7 +212,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
           <div className="portal-section-header">
             <div>
               <h2>Po danima</h2>
-              <p>Dan ažuriranja tabele.</p>
+              <p>Dan uplate. Dva datuma znače da portal tih dana nije čitao tabelu, pa se zna samo raspon.</p>
             </div>
           </div>
           {s.byDay.length === 0 ? (
@@ -228,8 +228,8 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
                 </thead>
                 <tbody>
                   {[...s.byDay].reverse().map((d) => (
-                    <tr key={d.day}>
-                      <th scope="row">{dm(d.day)}{d.day.slice(0, 4)}.</th>
+                    <tr key={`${d.day}|${d.from ?? ""}`}>
+                      <th scope="row" data-sort-value={d.day}>{d.from ? `${dm(d.from)}–` : ""}{dm(d.day)}{d.day.slice(0, 4)}.</th>
                       <td>{whole(d.amount)}</td>
                     </tr>
                   ))}

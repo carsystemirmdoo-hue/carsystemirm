@@ -2,10 +2,11 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import { notReversedCondition } from "@/lib/ledger/effective-invoice";
+import { groupKeysFor } from "@/lib/pricing/rebateTable.mjs";
 import { brandOf } from "@/lib/procurement/suggest.mjs";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { splitPhones } from "@/lib/sales-tools/customerDesk.mjs";
-import { isIdle, isNewStock, MIN_IDLE_MONTHS } from "./idleStock.mjs";
+import { groupStockKey, isIdle, isNewStock, MIN_IDLE_MONTHS } from "./idleStock.mjs";
 import { isOutOfProgrammeBrand, searchHaystack } from "./lagerSearch.mjs";
 import { internalStockQuantities } from "./stock-import-service";
 
@@ -24,6 +25,8 @@ export type IdleRow = {
   code: string;
   name: string;
   brand: string;
+  /** Linija proizvoda iz naziva (CS F19, BASLAC 35-M…) — ista podela kao tabela rabata. */
+  group: string;
   unit: string | null;
   stock: number;
   /** Osnovna VP cena bez PDV-a; null = nema je u cenovniku. */
@@ -48,6 +51,11 @@ export type IdleStock = {
   /** Artikala na stanju ukupno i njihova VP vrednost (za udeo). */
   inStock: number;
   inStockValue: number;
+  /**
+   * VP vrednost CELOG lagera po grupi (`brend|grupa`), i robe koja se prodaje — za udeo
+   * „koliko od lagera grupe stoji“.
+   */
+  stockValueByGroup: Record<string, number>;
   /** Šifre sa lagera bez veze sa šifarnikom: prodaja im se ne zna, pa nisu u spisku. */
   unlinked: number;
   rows: IdleRow[];
@@ -99,6 +107,7 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
   const rows: IdleRow[] = [];
   let inStock = 0;
   let inStockValue = 0;
+  const stockValueByGroup: Record<string, number> = {};
   for (const a of arts) {
     const q = stock.byArticle.get(a.id);
     if (q === undefined || q === null || q <= 0) continue;
@@ -106,16 +115,20 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
     const value = price === null ? null : round2(price * q);
     inStock += 1;
     inStockValue += value ?? 0;
+    const brand = brandOf(a.name, a.brand);
+    const group = groupKeysFor({ name: a.name, brand: a.brand }).group;
+    const gk = groupStockKey(brand, group);
+    stockValueByGroup[gk] = round2((stockValueByGroup[gk] ?? 0) + (value ?? 0));
     const s = saleOf.get(a.id);
     const lastSaleOn = s?.last ?? null;
     if (!isIdle(lastSaleOn, String(MIN_IDLE_MONTHS), today)) continue;
     const h = histOf.get(a.id);
-    const brand = brandOf(a.name, a.brand);
     rows.push({
       id: a.id,
       code: a.code,
       name: a.name,
       brand,
+      group,
       unit: a.unit,
       stock: q,
       price,
@@ -127,7 +140,7 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
       outOfProgramme: a.oop || isOutOfProgrammeBrand(a),
       isNew: isNewStock({ lastSaleOn, firstSeenOn: h?.first ?? null, historySince: h?.since ?? null, today }),
       arrivedOn: h?.arrived ?? null,
-      hay: searchHaystack({ code: a.code, name: a.name, brand }),
+      hay: searchHaystack({ code: a.code, name: a.name, brand, group }),
     });
   }
   rows.sort((x, y) => (y.value ?? -1) - (x.value ?? -1) || x.name.localeCompare(y.name, "sr-Latn", { numeric: true }));
@@ -137,6 +150,7 @@ export async function loadIdleStock(now = new Date()): Promise<IdleStock> {
     salesSince: [...since][0]?.since ?? null,
     inStock,
     inStockValue: round2(inStockValue),
+    stockValueByGroup,
     unlinked: stock.unlinked.filter((u) => u.quantity !== null && u.quantity > 0).length,
     rows,
   };
@@ -163,30 +177,45 @@ export type IdleBuyer = {
 
 /**
  * Kupci koji su uzimali artikal: najviše uzete količine prvo. Ko je sve vratio, nije na spisku.
- * Poziva se tek na klik, po jednom artiklu (manje čitanja iz baze).
+ * Na ekranu se poziva tek na klik, po jednom artiklu (manje čitanja iz baze).
  */
 export async function loadArticleBuyers(articleId: string): Promise<{ total: number; buyers: IdleBuyer[] }> {
+  return (await loadBuyersFor([articleId])).get(articleId) ?? { total: 0, buyers: [] };
+}
+
+/**
+ * Isto za više artikala odjednom (Excel): do `BUYERS_SHOWN` kupaca po artiklu, jednim upitom za
+ * kupce i po jednim za poslednju fakturu, kontakte i komercijaliste.
+ */
+export async function loadBuyersFor(articleIds: readonly string[]): Promise<Map<string, { total: number; buyers: IdleBuyer[] }>> {
+  const out = new Map<string, { total: number; buyers: IdleBuyer[] }>();
+  if (!articleIds.length) return out;
   const db = getDb();
+  const arts = sql.join(articleIds.map((id) => sql`${id}::uuid`), sql`, `);
   const rows = [
-    ...(await db.execute<{ id: string; name: string; city: string | null; qty: string; n: number; last: string; price: string | null; total: number }>(sql`
-      SELECT c.id, c.name, c.city, b.qty::text, b.n, b.last::text, b.price::text, (count(*) OVER ())::int AS total
+    ...(await db.execute<{ article: string; id: string; name: string; city: string | null; qty: string; n: number; last: string; price: string | null; total: number }>(sql`
+      SELECT x.article, c.id, c.name, c.city, x.qty::text, x.n, x.last::text, x.price::text, x.total
         FROM (
-          SELECT i.customer_id, sum(${SIGNED}) AS qty,
-                 (count(DISTINCT i.id) FILTER (WHERE il.line_amount >= 0))::int AS n,
-                 max(i.issued_on) FILTER (WHERE il.line_amount >= 0) AS last,
-                 (array_agg(il.line_amount / il.quantity ORDER BY i.issued_on DESC, il.line_amount DESC)
-                   FILTER (WHERE il.line_amount > 0 AND il.quantity > 0))[1] AS price
-            FROM invoice_lines il
-            JOIN invoices i ON i.id = il.invoice_id
-           WHERE il.article_id = ${articleId}::uuid AND ${SOLD_KINDS} AND ${COUNTS}
-           GROUP BY i.customer_id
-        ) b JOIN customers c ON c.id = b.customer_id
-       WHERE b.qty > 0 AND b.last IS NOT NULL
-       ORDER BY b.qty DESC, b.last DESC, c.name
-       LIMIT ${BUYERS_SHOWN}`)),
+          SELECT b.*, row_number() OVER (PARTITION BY b.article ORDER BY b.qty DESC, b.last DESC, b.customer_id) AS rn,
+                 (count(*) OVER (PARTITION BY b.article))::int AS total
+            FROM (
+              SELECT il.article_id AS article, i.customer_id, sum(${SIGNED}) AS qty,
+                     (count(DISTINCT i.id) FILTER (WHERE il.line_amount >= 0))::int AS n,
+                     max(i.issued_on) FILTER (WHERE il.line_amount >= 0) AS last,
+                     (array_agg(il.line_amount / il.quantity ORDER BY i.issued_on DESC, il.line_amount DESC)
+                       FILTER (WHERE il.line_amount > 0 AND il.quantity > 0))[1] AS price
+                FROM invoice_lines il
+                JOIN invoices i ON i.id = il.invoice_id
+               WHERE il.article_id IN (${arts}) AND ${SOLD_KINDS} AND ${COUNTS}
+               GROUP BY il.article_id, i.customer_id
+            ) b
+           WHERE b.qty > 0 AND b.last IS NOT NULL
+        ) x JOIN customers c ON c.id = x.customer_id
+       WHERE x.rn <= ${BUYERS_SHOWN}
+       ORDER BY x.article, x.rn`)),
   ];
-  if (!rows.length) return { total: 0, buyers: [] };
-  const ids = sql.join(rows.map((r) => sql`${r.id}::uuid`), sql`, `);
+  if (!rows.length) return out;
+  const ids = sql.join([...new Set(rows.map((r) => r.id))].map((id) => sql`${id}::uuid`), sql`, `);
   const [any, contacts, cards, reps] = await Promise.all([
     db.execute<{ id: string; last: string }>(sql`
       SELECT i.customer_id AS id, max(i.issued_on)::text AS last FROM invoices i
@@ -202,28 +231,31 @@ export async function loadArticleBuyers(articleId: string): Promise<{ total: num
   ]);
   const anyOf = new Map([...any].map((r) => [r.id, r.last]));
   const contactOf = new Map([...contacts].map((r) => [r.id, r]));
-  return {
-    total: rows[0].total,
-    buyers: rows.map((r) => {
-      const c = contactOf.get(r.id);
-      const phones: string[] = [];
-      const raw = [c?.phone, c?.alt, ...[...cards].filter((x) => x.id === r.id).map((x) => x.phone)];
-      for (const p of raw.flatMap((x) => splitPhones(x))) {
-        if (!phones.some((y) => y.replace(/\D/g, "") === p.replace(/\D/g, ""))) phones.push(p);
-      }
-      return {
-        customerId: r.id,
-        name: r.name,
-        city: r.city,
-        quantity: Number(r.qty),
-        purchases: r.n,
-        lastOn: r.last,
-        lastPrice: r.price === null ? null : round2(Number(r.price)),
-        lastAnyOn: anyOf.get(r.id) ?? null,
-        contactName: c?.contact ?? null,
-        phones: phones.slice(0, 3),
-        reps: [...reps].filter((x) => x.id === r.id).map((x) => x.name),
-      };
-    }),
-  };
+  const cardPhones = new Map<string, string[]>();
+  for (const c of cards) cardPhones.set(c.id, [...(cardPhones.get(c.id) ?? []), c.phone]);
+  const repsOf = new Map<string, string[]>();
+  for (const r of reps) repsOf.set(r.id, [...(repsOf.get(r.id) ?? []), r.name]);
+  for (const r of rows) {
+    const c = contactOf.get(r.id);
+    const phones: string[] = [];
+    for (const p of [c?.phone, c?.alt, ...(cardPhones.get(r.id) ?? [])].flatMap((x) => splitPhones(x))) {
+      if (!phones.some((y) => y.replace(/\D/g, "") === p.replace(/\D/g, ""))) phones.push(p);
+    }
+    const entry = out.get(r.article) ?? { total: r.total, buyers: [] };
+    entry.buyers.push({
+      customerId: r.id,
+      name: r.name,
+      city: r.city,
+      quantity: Number(r.qty),
+      purchases: r.n,
+      lastOn: r.last,
+      lastPrice: r.price === null ? null : round2(Number(r.price)),
+      lastAnyOn: anyOf.get(r.id) ?? null,
+      contactName: c?.contact ?? null,
+      phones: phones.slice(0, 3),
+      reps: repsOf.get(r.id) ?? [],
+    });
+    out.set(r.article, entry);
+  }
+  return out;
 }

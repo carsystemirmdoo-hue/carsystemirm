@@ -4,9 +4,11 @@ import { PageHeader } from "@/components/portal/PortalPrimitives";
 import { SortHeader } from "@/components/portal/SortHeader";
 import { can, seesAllCustomers } from "@/lib/authz/permissions.mjs";
 import { requireCapability } from "@/lib/authz/session";
+import { countOf } from "@/lib/ordering/plural.mjs";
 import { sortRows } from "@/lib/ui/sortRows.mjs";
 import {
   autoRefreshReceivables,
+  debtSchedule,
   debtsByCustomer,
   latestSnapshot,
   customersForLinking,
@@ -15,6 +17,7 @@ import {
   unmatchedDebtLines,
   type CustomerDebt,
 } from "@/lib/sales-tools/receivables-service";
+import { DebtDue } from "./DebtDue";
 import { DebtTools } from "./DebtTools";
 import { SheetMatching } from "./SheetMatching";
 
@@ -46,7 +49,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const configured = receivablesSourceConfigured();
   const refreshProblem = await autoRefreshReceivables(user.id);
-  const [snap, rows] = await Promise.all([latestSnapshot(), debtsByCustomer(user)]);
+  const [snap, rows, schedule] = await Promise.all([latestSnapshot(), debtsByCustomer(user), debtSchedule(user)]);
   const all = seesAllCustomers(user);
   const [unmatched, suggestions, linkable] = all && snap ? await Promise.all([unmatchedDebtLines(), sheetAssignmentSuggestions(), customersForLinking()]) : [[], [], []];
   const canUpload = can(user, "imports:write");
@@ -79,7 +82,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             ? "Neplaćene i delimično plaćene fakture iz tabele kancelarije, po kupcu. Faktura koje nema u tabeli je plaćena."
             : "Neplaćene i delimično plaćene fakture Vaših kupaca. Kliknite na kupca da vidite fakture."
         }
-        actions={<Link href="/portal/dugovanja/starost" className="portal-button">Dug po starosti</Link>}
+        actions={
+          <>
+            {snap && (configured || canUpload) ? <DebtTools canRefresh={configured} canUpload={canUpload} /> : null}
+            <Link href="/portal/dugovanja/starost" className="portal-button">Dug po starosti</Link>
+          </>
+        }
         meta={snap ? <span>Stanje iz tabele: provereno {stamp(snap.checkedAt)}{snap.source === "upload" ? ` (otpremljen fajl ${snap.sourceRef})` : ""}</span> : undefined}
       />
 
@@ -109,9 +117,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         <>
           <div className="dg-metrics">
             <div className="dg-metric"><span>Ukupno duguju</span><strong>{whole(total)} RSD</strong></div>
-            <div className="dg-metric dg-metric--late"><span>Dospelo (prošla valuta)</span><strong>{whole(overdue)} RSD</strong></div>
+            <div className="dg-metric dg-metric--late" data-late={overdue > 0 ? "" : undefined}><span>Dospelo (prošla valuta)</span><strong>{whole(overdue)} RSD</strong></div>
             <div className="dg-metric"><span>Kupaca sa dugom</span><strong>{rows.length}</strong></div>
           </div>
+
+          {schedule ? <DebtDue schedule={schedule} /> : null}
 
           <p className="portal-footnote">Ko je uplatio u poslednjih 5 dana i šta mu je ostalo: <Link href="/portal/placanja">Plaćanja →</Link> · Ko danas ne dobija robu bez dogovora: <Link href="/portal/dugovanja/stop-lista">Stop lista →</Link></p>
 
@@ -119,14 +129,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             <div className="dg-bar">
               <form method="get" className="rr-filters" role="search" aria-label="Pretraga kupaca">
                 <label>
-                  <span>Kupac</span>
+                  <span className="pn-sr">Kupac</span>
                   <input type="search" name="q" defaultValue={q} placeholder="Upišite ime kupca" autoComplete="off" />
                 </label>
                 <input type="hidden" name="red" value={key} />
                 <input type="hidden" name="smer" value={dir} />
                 <button type="submit">Traži</button>
               </form>
-              <DebtTools canRefresh={configured} canUpload={canUpload} />
             </div>
             <ClickableRows className="portal-table-wrap">
               <table className="portal-table rr-table rr-table--rows pk-table dg-table">
@@ -149,7 +158,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                       <td className="pk-num" data-label="Duguje"><b>{whole(r.total)}</b></td>
                       <td className="pk-num" data-label="Dospelo">{r.overdueTotal > 0 ? <span className="pk-late">{whole(r.overdueTotal)}</span> : "—"}</td>
                       <td className="pk-num" data-label="Fakture">{r.invoices}</td>
-                      <td className="pk-num" data-label="Najduže kasni">{r.maxDaysOverdue ? `${r.maxDaysOverdue} d` : "—"}</td>
+                      <td className="pk-num" data-label="Najduže kasni">{r.maxDaysOverdue ? <span className="dg-days">{countOf(r.maxDaysOverdue, ["dan", "dana", "dana"])}</span> : "—"}</td>
                       <td className="pk-open">Otvorite →</td>
                     </tr>
                   ))}

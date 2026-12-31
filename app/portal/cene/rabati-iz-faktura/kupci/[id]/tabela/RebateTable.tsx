@@ -9,6 +9,8 @@ import { dominantPercent, netCentsFor, parseAmount, parsePercent, planChanges, r
 import type { RebateTableRow } from "@/lib/pricing/rebate-table-service";
 import { applyRebateTableAction } from "./actions";
 import styles from "./RebateTable.module.css";
+import { onlyVisible } from "@/lib/ui/selection.mjs";
+import { useVisibleSelection } from "@/lib/ui/useVisibleSelection";
 
 type Filter = "svi" | "uzima" | "ne";
 type View = "stablo" | "ravno";
@@ -129,6 +131,11 @@ export function RebateTable({
     [rows, filter, brandFilter, needle],
   );
 
+  // Izabrano je samo iz prikazanog: filter, brend ili pretraga skidaju sakrivene artikle, da grupna
+  // izmena ne upiše rabat artiklima koje korisnik ne vidi.
+  const visibleIds = useMemo(() => visible.map((r) => r.articleId), [visible]);
+  useVisibleSelection(setSel, visibleIds);
+
   const tree = useMemo(() => {
     const m = new Map<string, Map<string, RebateTableRow[]>>();
     for (const r of visible) {
@@ -185,7 +192,7 @@ export function RebateTable({
     if (p === null && pa === null) return;
     const put = (v: number) => (s: Inputs) => {
       const n = { ...s };
-      for (const id of sel) {
+      for (const id of onlyVisible(sel, visibleIds)) {
         n[`a:${id}`] = String(v).replace(".", ",");
         delete n[`n:${id}`];
       }

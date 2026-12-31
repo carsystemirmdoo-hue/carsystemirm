@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
+import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { AUDIT_ACTIONS, recordAudit } from "@/lib/audit/record";
 import type { PortalUser } from "@/lib/authz/user-repository";
@@ -9,9 +10,9 @@ import { resolveLedgerScope } from "@/lib/ledger/effective-sales";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { readSheets, SheetReadError, sheetConfig } from "@/lib/sales-tools/googleSheets.mjs";
 import { matchCustomer, repForSheet } from "@/lib/sales-tools/customerMatch.mjs";
+import { dailyReadDue } from "@/lib/sales-tools/dailyRead.mjs";
 import { daysOverdue, nameKey, parseReceivables } from "@/lib/sales-tools/receivablesParse.mjs";
-import { paymentsByCustomer } from "@/lib/sales-tools/recentPayments.mjs";
-import { paymentEvents } from "@/lib/sales-tools/collections.mjs";
+import { paymentEvents, paymentsByCustomerFromEvents } from "@/lib/sales-tools/collections.mjs";
 import { notReversedCondition } from "@/lib/ledger/effective-invoice";
 import { CsvReadError, readCsvGrid } from "@/lib/stock/csvGrid.mjs";
 
@@ -38,10 +39,17 @@ export function receivablesSourceConfigured() {
 
 type Snapshot = { id: string; source: string; sourceRef: string; createdAt: string; checkedAt: string; rowCount: number; matchedCount: number; totalRemaining: number; warnings: { row: number; text: string }[] };
 
+/**
+ * Trenutak kao tekst u beogradskom vremenu sa pomakom („2026-12-31T09:41:07+01:00“): ekrani iz njega
+ * isecaju datum i sat, a `Date.parse` i dalje daje tačan trenutak. (Baza vraća UTC — sat manje zimi, dva leti.)
+ */
+const belgradeTime = (col: ReturnType<typeof sql>) =>
+  sql`to_char(${col} AT TIME ZONE 'Europe/Belgrade', 'YYYY-MM-DD"T"HH24:MI:SS') || '+' || to_char((${col} AT TIME ZONE 'Europe/Belgrade') - (${col} AT TIME ZONE 'UTC'), 'HH24:MI')`;
+
 export async function latestSnapshot(): Promise<Snapshot | null> {
   const [r] = [
     ...(await getDb().execute<{ id: string; source: string; source_ref: string; created_at: string; checked_at: string; row_count: number; matched_count: number; total: string; warnings: { row: number; text: string }[] }>(sql`
-      SELECT id, source, source_ref, created_at::text, checked_at::text, row_count, matched_count, total_remaining::text AS total, warnings
+      SELECT id, source, source_ref, ${belgradeTime(sql`created_at`)} AS created_at, ${belgradeTime(sql`checked_at`)} AS checked_at, row_count, matched_count, total_remaining::text AS total, warnings
         FROM receivable_snapshots ORDER BY created_at DESC, id DESC LIMIT 1`)),
   ];
   return r
@@ -205,6 +213,32 @@ export async function autoRefreshReceivables(triggeredBy: string | null = null):
   }
 }
 
+/**
+ * Dnevno čitanje (`dailyReadDue`): radnim danom, jednom posle 13 h. Nikad ne baca; neuspeh ostaje u
+ * logu, a sledeće javljanje računara pokušava ponovo jer se vreme provere nije pomerilo.
+ */
+export async function dailyReceivablesRead(now = new Date()): Promise<"nije vreme" | "pročitano" | "neuspeh"> {
+  if (!receivablesSourceConfigured()) return "nije vreme";
+  try {
+    const last = await latestSnapshot();
+    if (!dailyReadDue({ now, checkedAt: last?.source === "google_sheet" ? last.checkedAt : null })) return "nije vreme";
+    await refreshFromGoogle(null);
+    return "pročitano";
+  } catch (error) {
+    console.error("dnevno čitanje dugovanja:", error instanceof ReceivablesError ? error.message : "greška pri čitanju ili upisu");
+    return "neuspeh";
+  }
+}
+
+/** Posle odgovora uređaju, da javljanje ne čeka Google. */
+export function scheduleDailyReceivablesRead() {
+  try {
+    after(() => dailyReceivablesRead().then(() => undefined));
+  } catch {
+    // Izvan zahteva: nema šta da se odloži.
+  }
+}
+
 /** Otpremljen XLSX/CSV (rezerva ako Google tabela nije povezana). Prvi list sa zaglavljem dugovanja. */
 export async function importReceivablesFile(actor: Pick<PortalUser, "id">, fileName: string, bytes: Uint8Array) {
   const buf = Buffer.from(bytes);
@@ -299,6 +333,27 @@ async function debtsInScope(customerIds: string[] | null, today: string): Promis
     maxDaysOverdue: r.max_od,
     oldestIssuedOn: r.oldest,
   }));
+}
+
+export type DebtSchedule = { late30: number; late: number; week: number; later: number; undated: number };
+
+/** Kada dug dospeva: kasni preko 30 dana, kasni do 30, dospeva za 7 dana, kasnije, bez roka. Zbir je ukupan dug u opsegu, bez „starog duga“ (0068). */
+export async function debtSchedule(viewer: PortalUser, today = belgradeDate(new Date())): Promise<DebtSchedule | null> {
+  const last = await latestSnapshot();
+  const { customerIds } = await resolveLedgerScope(viewer);
+  if (!last || (customerIds !== null && customerIds.length === 0)) return null;
+  const inScope = customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const notOld = await notOldDebt();
+  const sum = (when: ReturnType<typeof sql>) => sql`coalesce(sum(l.remaining) FILTER (WHERE ${when}), 0)::text`;
+  const [row] = [...(await getDb().execute<Record<keyof DebtSchedule, string>>(sql`
+    SELECT ${sum(sql`l.due_on < ${today}::date - 30`)} AS late30,
+           ${sum(sql`l.due_on < ${today}::date AND l.due_on >= ${today}::date - 30`)} AS late,
+           ${sum(sql`l.due_on >= ${today}::date AND l.due_on <= ${today}::date + 7`)} AS week,
+           ${sum(sql`l.due_on > ${today}::date + 7`)} AS later,
+           ${sum(sql`l.due_on IS NULL`)} AS undated
+      FROM receivable_lines l ${LINKS} JOIN customers c ON c.id = ${EFFECTIVE}
+     WHERE l.snapshot_id = ${last.id}::uuid AND ${inScope} AND ${notOld}`))];
+  return { late30: Number(row.late30), late: Number(row.late), week: Number(row.week), later: Number(row.later), undated: Number(row.undated) };
 }
 
 export type DebtLine = { invoiceNumber: string | null; issuedOn: string | null; dueOn: string | null; amount: number | null; paid: number | null; remaining: number; daysOverdue: number | null; note: string | null };
@@ -491,79 +546,11 @@ export type RecentPayment = {
   customerId: string;
   customerName: string;
   paidTotal: number;
-  paid: { invoiceNumber: string | null; issuedOn: string | null; before: number; after: number; paid: number; full: boolean; seenOn: string | null }[];
+  paid: { invoiceNumber: string | null; issuedOn: string | null; before: number; after: number; paid: number; full: boolean; paidOn: string; paidFrom: string | null }[];
   remainingTotal: number;
   overdueTotal: number;
   open: DebtLine[];
 };
-
-/**
- * Uplaćeno u poslednjih `days` dana (2026-11-24): poređenje snimka tabele dugovanja sa početka
- * perioda i poslednjeg (`paymentsByCustomer`). Za svakog kupca koji je platio ide i šta mu je
- * ostalo da plati (otvorene fakture iz poslednjeg snimka). Komercijalista vidi samo svoje kupce.
- */
-export async function recentPayments(viewer: PortalUser, days = 5, now = new Date()): Promise<{ since: string | null; payments: RecentPayment[] }> {
-  const last = await latestSnapshot();
-  if (!last) return { since: null, payments: [] };
-  const scope = await resolveLedgerScope(viewer);
-  if (scope.customerIds !== null && scope.customerIds.length === 0) return { since: null, payments: [] };
-  const db = getDb();
-  const cutoff = new Date(now.getTime() - days * 86400000).toISOString();
-  const snaps = [
-    ...(await db.execute<{ id: string; created_at: string }>(sql`
-      SELECT id, created_at::text FROM receivable_snapshots
-       WHERE created_at > (SELECT coalesce(max(created_at), '-infinity') FROM receivable_snapshots WHERE created_at <= ${cutoff}::timestamptz)
-          OR created_at = (SELECT max(created_at) FROM receivable_snapshots WHERE created_at <= ${cutoff}::timestamptz)
-       ORDER BY created_at, id`)),
-  ];
-  // Bez snimka pre početka perioda polazi se od prvog snimka (prvih dana posle povezivanja tabele).
-  if (snaps.length < 2) return { since: snaps[0]?.created_at ?? null, payments: [] };
-  const inScope = scope.customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
-  const rows = await db.execute<{ snapshot_id: string; customer_id: string; source_label: string | null; inv: string | null; issued: string | null; due: string | null; amount: string | null; rem: string }>(sql`
-    SELECT l.snapshot_id, ${EFFECTIVE} AS customer_id, l.source_label, l.invoice_number AS inv, l.issued_on::text AS issued, l.due_on::text AS due, l.amount::text, l.remaining::text AS rem
-      FROM receivable_lines l ${LINKS}
-     WHERE l.snapshot_id IN (${sql.join(snaps.map((s) => sql`${s.id}::uuid`), sql`, `)}) AND ${EFFECTIVE} IS NOT NULL AND ${inScope} AND ${await notOldDebt()}`);
-  const bySnap = new Map<string, Parameters<typeof paymentsByCustomer>[0]["before"]>();
-  for (const r of rows) {
-    const list = bySnap.get(r.snapshot_id) ?? [];
-    list.push({ customerId: r.customer_id, sourceLabel: r.source_label, invoiceNumber: r.inv, issuedOn: r.issued, dueOn: r.due, amount: r.amount === null ? null : Number(r.amount), remaining: Number(r.rem) });
-    bySnap.set(r.snapshot_id, list);
-  }
-  // Oznake tabela iz POSLEDNJEG snimka za ceo snimak (ne samo opseg), da „tabela nedostaje“ ne bi bila lažna.
-  const labels = [...(await db.execute<{ source_label: string | null }>(sql`SELECT DISTINCT source_label FROM receivable_lines WHERE snapshot_id = ${last.id}::uuid`))]
-    .map((r) => r.source_label)
-    .filter((x): x is string => Boolean(x));
-  const after = [...(bySnap.get(last.id) ?? []), ...labels.map((sourceLabel) => ({ customerId: "", sourceLabel, invoiceNumber: null, issuedOn: null, amount: null, remaining: 0 }))];
-  const found = paymentsByCustomer({
-    before: bySnap.get(snaps[0].id) ?? [],
-    after,
-    between: snaps.slice(1).map((s) => ({ createdAt: s.created_at, lines: bySnap.get(s.id) ?? [] })),
-  });
-  if (!found.size) return { since: snaps[0].created_at, payments: [] };
-  const ids = [...found.keys()];
-  const names = new Map(
-    [...(await db.execute<{ id: string; name: string }>(sql`SELECT id, name FROM customers WHERE id IN (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`))].map((r) => [r.id, r.name]),
-  );
-  const today = belgradeDate(now);
-  const payments: RecentPayment[] = ids.map((id) => {
-    const f = found.get(id)!;
-    const open = (bySnap.get(last.id) ?? [])
-      .filter((l) => l.customerId === id)
-      .map((l) => ({ invoiceNumber: l.invoiceNumber, issuedOn: l.issuedOn, dueOn: l.dueOn ?? null, amount: l.amount, paid: null, remaining: l.remaining, daysOverdue: daysOverdue(l.dueOn ?? null, today), note: null }))
-      .sort((a, b) => String(a.dueOn ?? "9").localeCompare(String(b.dueOn ?? "9")));
-    return {
-      customerId: id,
-      customerName: names.get(id) ?? "—",
-      paidTotal: f.paidTotal,
-      paid: f.invoices,
-      remainingTotal: open.reduce((s, l) => s + l.remaining, 0),
-      overdueTotal: open.filter((l) => (l.daysOverdue ?? 0) > 0).reduce((s, l) => s + l.remaining, 0),
-      open,
-    };
-  });
-  payments.sort((a, b) => String(b.paid[0]?.seenOn ?? "").localeCompare(String(a.paid[0]?.seenOn ?? "")) || b.paidTotal - a.paidTotal);
-  return { since: snaps[0].created_at, payments };
-}
 
 /**
  * Stavke poslednjeg snimka za starost duga (2026-12-01): komercijalista = tabela iz koje je
@@ -623,36 +610,33 @@ export async function agingSnapshots(viewer: PortalUser) {
 }
 
 /**
- * Naplata (2026-12-01): sve uplate viđene kroz snimke tabela (`paymentEvents`) i fakturisano
- * (sa PDV-om, kao u tabelama) po danu i komercijalisti. Komercijalista fakture = tabela u kojoj
- * je kupac u poslednjem snimku; kupac kog nema ni u jednoj tabeli ide pod „Van tabela“.
- * Komercijalista vidi samo svoje (povezane) kupce.
+ * Snimci tabele dugovanja u opsegu korisnika i uplate viđene snimak po snimak (`paymentEvents`).
+ * Zajedničko za Naplatu i Plaćanja. `fromDay` ograničava čitanje na snimke od tog dana i jedan pre
+ * njega (polazno stanje) — uplata se u tabeli nikad ne vidi pre dana uplate.
  */
-export async function collectionsData(viewer: PortalUser, opts: { onlyCustomers?: string[] } = {}) {
-  const full = await resolveLedgerScope(viewer);
-  // `onlyCustomers` sme samo da SUZI opseg korisnika (izabran komercijalista), nikad da ga proširi.
-  const only = opts.onlyCustomers;
-  const scope = only ? { customerIds: full.customerIds === null ? only : full.customerIds.filter((id) => only.includes(id)) } : full;
-  const empty = { firstDay: null, events: [], invoiced: [], debtByDay: [] as { day: string; total: number }[] };
-  if (scope.customerIds !== null && scope.customerIds.length === 0) return empty;
+async function scopedPaymentEvents(scope: { customerIds: string[] | null }, fromDay: string | null = null) {
   const db = getDb();
-  const snapRows = [
-    ...(await db.execute<{ id: string; created: string; day: string }>(sql`
-      SELECT id, created_at::text AS created, (created_at AT TIME ZONE 'Europe/Belgrade')::date::text AS day
+  const allSnaps = [
+    ...(await db.execute<{ id: string; created: string; day: string; checked: string }>(sql`
+      SELECT id, created_at::text AS created, (created_at AT TIME ZONE 'Europe/Belgrade')::date::text AS day,
+             (checked_at AT TIME ZONE 'Europe/Belgrade')::date::text AS checked
         FROM receivable_snapshots ORDER BY created_at, id`)),
   ];
-  if (!snapRows.length) return empty;
+  if (!allSnaps.length) return null;
+  const firstIn = fromDay === null ? 0 : allSnaps.findIndex((s) => s.day >= fromDay);
+  const snapRows = firstIn < 0 ? allSnaps.slice(-1) : allSnaps.slice(Math.max(0, firstIn - 1));
+  const inSnaps = snapRows.length === allSnaps.length ? sql`true` : sql`l.snapshot_id IN (${sql.join(snapRows.map((s) => sql`${s.id}::uuid`), sql`, `)})`;
   const inScope = scope.customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(scope.customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
   const [lines, labels] = await Promise.all([
     db.execute<{ sid: string; cid: string | null; cname: string | null; label: string; lkey: string | null; rep: string | null; inv: string | null; issued: string | null; amount: string | null; rem: string }>(sql`
       SELECT l.snapshot_id AS sid, c.id AS cid, c.name AS cname, l.customer_label AS label, l.label_key AS lkey, l.source_label AS rep,
              l.invoice_number AS inv, l.issued_on::text AS issued, l.amount::text, l.remaining::text AS rem
         FROM receivable_lines l ${LINKS} LEFT JOIN customers c ON c.id = ${EFFECTIVE}
-       WHERE ${inScope} AND ${await notOldDebt()}`),
+       WHERE ${inSnaps} AND ${inScope} AND ${await notOldDebt()}`),
     // Tabele pročitane u svakom snimku — za CEO snimak, ne samo opseg (inače bi „tabela nedostaje“ bila lažna).
-    db.execute<{ sid: string; rep: string }>(sql`SELECT DISTINCT snapshot_id AS sid, source_label AS rep FROM receivable_lines WHERE source_label IS NOT NULL`),
+    db.execute<{ sid: string; rep: string }>(sql`SELECT DISTINCT l.snapshot_id AS sid, l.source_label AS rep FROM receivable_lines l WHERE l.source_label IS NOT NULL AND ${inSnaps}`),
   ]);
-  const snaps = new Map(snapRows.map((s) => [s.id, { id: s.id, day: s.day, createdAt: s.created, lines: [] as Parameters<typeof paymentEvents>[0][number]["lines"], labels: [] as string[] }]));
+  const snaps = new Map(snapRows.map((s) => [s.id, { id: s.id, day: s.day, checkedDay: s.checked, createdAt: s.created, lines: [] as Parameters<typeof paymentEvents>[0][number]["lines"], labels: [] as string[] }]));
   for (const r of labels) snaps.get(r.sid)?.labels.push(r.rep);
   for (const r of lines) {
     snaps.get(r.sid)?.lines.push({
@@ -667,7 +651,81 @@ export async function collectionsData(viewer: PortalUser, opts: { onlyCustomers?
     });
   }
   const events = paymentEvents([...snaps.values()]);
+  return { snapRows, snaps, events };
+}
+
+/**
+ * Plaćanja: kupci koji su platili u poslednjih `days` dana (null = od prvog snimka tabele), sa danom
+ * svake uplate (`paymentDay`) i onim što im je ostalo. Snimak po snimak, kao Naplata — pa se broje i
+ * fakture izdate posle prvog snimka. Period se računa po danu uplate, ne po danu upisa u tabelu.
+ * Komercijalista vidi samo svoje kupce.
+ */
+export async function customerPayments(viewer: PortalUser, days: number | null, now = new Date()): Promise<{ since: string | null; payments: RecentPayment[] }> {
+  const fromDay = days === null ? null : belgradeDate(new Date(now.getTime() - days * 86400000));
+  const last = await latestSnapshot();
+  if (!last) return { since: null, payments: [] };
+  const scope = await resolveLedgerScope(viewer);
+  if (scope.customerIds !== null && scope.customerIds.length === 0) return { since: null, payments: [] };
+  const tracked = await scopedPaymentEvents(scope, fromDay);
+  if (!tracked) return { since: null, payments: [] };
+  const since = fromDay ?? tracked.snapRows[0].day;
+  const found = paymentsByCustomerFromEvents(fromDay === null ? tracked.events : tracked.events.filter((e) => e.day >= fromDay));
+  if (!found.size) return { since, payments: [] };
+  const ids = [...found.keys()];
+  const db = getDb();
+  const idList = sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
+  const [names, openRows] = await Promise.all([
+    db.execute<{ id: string; name: string }>(sql`SELECT id, name FROM customers WHERE id IN (${idList})`),
+    db.execute<{ customer_id: string; inv: string | null; issued: string | null; due: string | null; amount: string | null; rem: string }>(sql`
+      SELECT ${EFFECTIVE} AS customer_id, l.invoice_number AS inv, l.issued_on::text AS issued, l.due_on::text AS due, l.amount::text, l.remaining::text AS rem
+        FROM receivable_lines l ${LINKS}
+       WHERE l.snapshot_id = ${last.id}::uuid AND ${EFFECTIVE} IN (${idList}) AND ${await notOldDebt()}`),
+  ]);
+  const nameOf = new Map([...names].map((r) => [r.id, r.name]));
+  const today = belgradeDate(now);
+  const openBy = new Map<string, DebtLine[]>();
+  for (const r of openRows) {
+    const list = openBy.get(r.customer_id) ?? [];
+    list.push({ invoiceNumber: r.inv, issuedOn: r.issued, dueOn: r.due, amount: r.amount === null ? null : Number(r.amount), paid: null, remaining: Number(r.rem), daysOverdue: daysOverdue(r.due, today), note: null });
+    openBy.set(r.customer_id, list);
+  }
+  const payments: RecentPayment[] = ids.map((id) => {
+    const f = found.get(id)!;
+    const open = (openBy.get(id) ?? []).sort((a, b) => String(a.dueOn ?? "9").localeCompare(String(b.dueOn ?? "9")));
+    return {
+      customerId: id,
+      customerName: nameOf.get(id) ?? "—",
+      paidTotal: f.paidTotal,
+      paid: f.invoices,
+      remainingTotal: open.reduce((s, l) => s + l.remaining, 0),
+      overdueTotal: open.filter((l) => (l.daysOverdue ?? 0) > 0).reduce((s, l) => s + l.remaining, 0),
+      open,
+    };
+  });
+  payments.sort((a, b) => b.paid[0].paidOn.localeCompare(a.paid[0].paidOn) || b.paidTotal - a.paidTotal);
+  return { since, payments };
+}
+
+/**
+ * Naplata (2026-12-01): sve uplate viđene kroz snimke tabela (`paymentEvents`) i fakturisano
+ * (sa PDV-om, kao u tabelama) po danu i komercijalisti. Komercijalista fakture = tabela u kojoj
+ * je kupac u poslednjem snimku; kupac kog nema ni u jednoj tabeli ide pod „Van tabela“.
+ * Komercijalista vidi samo svoje (povezane) kupce.
+ */
+export async function collectionsData(viewer: PortalUser, opts: { onlyCustomers?: string[] } = {}) {
+  const full = await resolveLedgerScope(viewer);
+  // `onlyCustomers` sme samo da SUZI opseg korisnika (izabran komercijalista), nikad da ga proširi.
+  const only = opts.onlyCustomers;
+  const scope = only ? { customerIds: full.customerIds === null ? only : full.customerIds.filter((id) => only.includes(id)) } : full;
+  const empty = { firstDay: null, events: [], invoiced: [], debtByDay: [] as { day: string; total: number }[] };
+  if (scope.customerIds !== null && scope.customerIds.length === 0) return empty;
+  const db = getDb();
+  const tracked = await scopedPaymentEvents(scope);
+  if (!tracked) return empty;
+  const { snapRows, snaps } = tracked;
   const firstDay = snapRows[0].day;
+  // Naplata počinje prvim snimkom: uplata viđena tog istog dana ne ide u dan pre početka praćenja.
+  const events = tracked.events.map((e) => (e.day < firstDay ? { ...e, day: firstDay, from: null } : e));
   // Stanje duga (u opsegu) po danu: poslednji snimak tog dana.
   const debtByDay = new Map<string, number>();
   for (const sn of snaps.values()) debtByDay.set(sn.day, Math.round(sn.lines.reduce((t, l) => t + l.remaining, 0) * 100) / 100);

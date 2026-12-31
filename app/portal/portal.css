@@ -22,6 +22,8 @@
   /* Bočni meni: uvek tamna kompozicija portala (ne prati temu). */
   --p-graphite: #0e141c;
   --p-graphite-soft: #1a212a;
+  /* Grafikoni i trake udela: plava, da crvena ostane samo za kašnjenje i greške. */
+  --p-chart: #245f9e;
   --p-red: var(--ds-c-accent);
   --p-red-dark: var(--ds-c-accent-text);
   --p-red-soft: var(--ds-c-accent-soft);
@@ -9007,7 +9009,8 @@ section.portal-metrics {
 .rr-filters label { display: grid; gap: 4px; font-size: 12px; color: var(--p-muted); font-weight: 600; }
 .rr-filters input:not(.pd-range input), .rr-filters select { height: 36px; min-width: 180px; padding: 0 10px; border: 1px solid var(--p-line); border-radius: 2px; background: var(--p-surface); color: var(--p-ink); font-size: 14px; }
 .rr-filters input:not(.pd-range input) { min-width: 240px; }
-.rr-filters button:not(.pd-range button) { height: 36px; padding: 0 16px; border: 1px solid var(--p-ink); border-radius: 2px; background: var(--p-ink); color: var(--p-surface); font-size: 13px; font-weight: 700; cursor: pointer; }
+.rr-filters button:not(.pd-range button) { height: 40px; padding: 0 16px; border: 1px solid var(--p-line-strong); border-radius: 2px; background: var(--p-surface); color: var(--p-ink); font-size: 14px; font-weight: 600; cursor: pointer; }
+.rr-filters button:not(.pd-range button):hover { border-color: var(--p-ink); }
 .rr-table th small, .rr-table td small, .rr-block td small, .rr-block th small { display: block; margin-top: 2px; color: var(--p-muted); font-size: 12px; font-weight: 400; }
 .rr-table th a { color: var(--p-ink); font-weight: 600; }
 .rr-exc { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -10703,7 +10706,7 @@ html:has(.portal-customer-area) { scroll-padding-top: 104px; }
 .pk-table td, .pk-table th { padding-top: 14px; padding-bottom: 14px; vertical-align: middle; }
 .pk-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pk-count { display: inline-block; min-width: 38px; padding: 3px 10px; border-radius: 999px; background: var(--p-red); color: #fff; font-weight: 700; text-align: center; }
-.pk-late { color: var(--p-red-dark); font-weight: 700; }
+.pk-late { color: var(--ds-c-err); font-weight: 700; }
 .pk-open { text-align: right; white-space: nowrap; font-weight: 600; color: var(--p-ink); }
 .pk-empty { margin: 0; padding: 18px 16px; color: var(--p-muted); }
 /* Za razgovor — tabela (2026-11-10). */
@@ -10726,20 +10729,19 @@ html:has(.portal-customer-area) { scroll-padding-top: 104px; }
 
 /* Dugovanja (2026-11-10). */
 .dg-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
-.dg-metric { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--p-line); border-radius: 8px; background: var(--p-surface); }
+.dg-metric { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--p-line); border-radius: 2px; background: var(--p-surface); }
 .dg-metric span { font-size: 12px; color: var(--p-muted); font-weight: 600; }
 .dg-metric strong { font-size: 22px; font-variant-numeric: tabular-nums; }
-.dg-metric--late strong { color: var(--p-red-dark); }
+.dg-metric--late[data-late] { border-color: #f0bcb7; background: #fff8f7; }
+.dg-metric--late[data-late] strong { color: var(--ds-c-err); }
+.dg-days { display: inline-block; padding: 3px 9px; border-radius: 2px; background: var(--ds-c-err-bg); color: #8f1d17; font-size: 13px; font-weight: 600; white-space: nowrap; }
 .dg-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; border-bottom: 1px solid var(--p-line); }
 .dg-bar .rr-filters { border-bottom: 0; }
 .dg-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; padding: 14px 16px; }
-.dg-btn { min-height: 38px; padding: 0 16px; border: 1px solid var(--p-ink); border-radius: 6px; background: var(--p-ink); color: var(--p-surface); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.dg-btn { min-height: 38px; padding: 0 16px; border: 1px solid var(--p-ink); border-radius: 2px; background: var(--p-ink); color: var(--p-surface); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .dg-btn:disabled { opacity: 0.5; cursor: progress; }
 .portal-root .dg-btn { color: var(--p-surface); }
 .portal-root .dg-btn.dg-btn--light { background: var(--p-surface); color: var(--p-ink); }
-.dg-upload { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
-.dg-upload label { display: grid; gap: 4px; font-size: 12px; color: var(--p-muted); font-weight: 600; }
-.dg-upload input[type="file"] { font-size: 13px; color: var(--p-ink); }
 .dg-msg { flex-basis: 100%; margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; font-size: 14px; background: var(--p-green-soft); color: var(--p-green); }
 .dg-msg--err { background: var(--p-amber-soft); color: var(--p-amber); }
 .dg-tools .dg-msg { margin: 0; }
@@ -10994,13 +10996,14 @@ a.dg-metric { color: inherit; text-decoration: none; }
 .up-name { font-weight: 600; }
 .up-paid b { color: #137333; }
 .up-rest--zero { color: #137333; }
-.up-when { font-size: 13px; opacity: 0.75; }
+.up-when { font-size: 13px; opacity: 0.75; min-width: 92px; text-align: right; white-space: nowrap; }
 .up-body { padding: 12px 14px 4px; }
 .up-body h3 { font-size: 14px; margin: 4px 0 8px; }
 .up-body .portal-table-wrap { margin-bottom: 12px; }
 @media (max-width: 720px) {
   .up-item > summary { grid-template-columns: 1fr auto; }
   .up-rest { grid-column: 1 / -1; }
+  .up-when { text-align: left; }
 }
 
 /* Brza dodela komercijaliste (2026-11-24) */
@@ -11125,3 +11128,35 @@ a.dg-metric { color: inherit; text-decoration: none; }
   overflow-x: auto;
 }
 .portal-mail-preview a { color: #0a58ca; }
+
+/* Analitika: neto promet prvi i najveći, traka udela u tabeli, strane. */
+.portal-main .portal-panel > .portal-metrics.portal-metrics--lead { grid-template-columns: minmax(240px, 1.5fr) repeat(auto-fit, minmax(170px, 1fr)); }
+.portal-metrics--lead > .portal-metric:first-child .portal-metric-value { font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; }
+.portal-table-share { width: 190px; color: var(--p-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.portal-table-share > span { display: inline-block; width: 96px; height: 8px; margin-right: 10px; border-radius: 0 4px 4px 0; background: var(--p-surface-subtle); overflow: hidden; }
+.portal-table-share i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--p-chart); transform-origin: left; transition: transform 460ms cubic-bezier(0.2, 0.8, 0.2, 1); animation: portal-share-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes portal-share-grow { from { transform: scaleX(0); } }
+.portal-pages { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; color: var(--p-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) {
+  .portal-main .portal-panel > .portal-metrics.portal-metrics--lead { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .portal-metrics--lead > .portal-metric:first-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { .portal-table-share i { animation: none; transition: none; } }
+
+/* Dugovanja: alati u zaglavlju, redovi poravnati po sredini. */
+.portal-page-actions .dg-tools { justify-content: flex-end; padding: 0; }
+.dg-file { position: relative; cursor: pointer; }
+.dg-file input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.dg-file:focus-within { outline: 2px solid var(--ds-c-focus); outline-offset: 2px; }
+.dg-file[data-busy] { opacity: 0.6; }
+.portal-main .dg-table :is(th, td) { vertical-align: middle; }
+.dg-bar .rr-filters { align-items: center; padding-inline: 0; }
+.portal-main .dg-bar .rr-filters :is(input[type="search"], button) { height: 42px; min-height: 42px; }
+.portal-panel + .portal-footnote { margin-top: 12px; }
+/* Kartice se na telefonu pomeraju prstom, ne sabijaju. */
+.portal-tabs > :is(a, button) { flex: none; }
+@media (max-width: 700px) {
+  .portal-metrics--lead > .portal-metric:not(:first-child) .portal-metric-value { font-size: 19px; }
+  .portal-metrics--lead > .portal-metric:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .dg-bar .rr-filters { width: 100%; }
+}

@@ -1,0 +1,61 @@
+import type { TrendMode } from "@/components/charts/TrendChart";
+import { dmy, quantity } from "@/lib/ordering/panelFormat.mjs";
+import { plural } from "@/lib/ordering/plural.mjs";
+import { axisTop } from "@/lib/sales/ownerOverview.mjs";
+import type { TrendBucket, TrendUnit } from "@/lib/sales/trend.mjs";
+
+/** Ceo iznos sa valutom; decimale na pregledu samo smetaju. */
+export function wholeMoney(n: number) {
+  const text = quantity(Math.abs(Math.round(n)));
+  const sign = Math.round(n) < 0 ? "−" : "";
+  return `${sign}${text}\u00a0RSD`;
+}
+
+/** Kratak iznos za osu: 1,5 mil. / 500 hilj. */
+function short(n: number) {
+  const abs = Math.abs(n);
+  const sign = n < 0 ? "−" : "";
+  if (abs >= 1e6) return `${sign}${quantity(abs / 1e6)}\u00a0mil.`;
+  if (abs >= 1e3) return `${sign}${quantity(abs / 1e3)}\u00a0hilj.`;
+  return `${sign}${quantity(abs)}`;
+}
+
+/** Dan i mesec bez godine. */
+const dayMonth = (iso: string) => dmy(iso).slice(0, 5);
+
+function month(iso: string, style: "short" | "long") {
+  return new Intl.DateTimeFormat("sr-Latn-RS", style === "short" ? { month: "short", timeZone: "UTC" } : { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+}
+
+/** Delovi perioda → gotovi natpisi i osa za `TrendChart`. */
+export function trendMode(input: {
+  key: string;
+  name: string;
+  unit: TrendUnit;
+  buckets: TrendBucket[];
+  before: TrendBucket[] | null;
+  href?: (b: TrendBucket) => string;
+}): TrendMode {
+  const { unit, buckets, before } = input;
+  const all = [...buckets, ...(before ?? [])].map((b) => b.net);
+  const high = axisTop(Math.max(...all));
+  const lowest = Math.min(0, ...all);
+  const low = lowest < 0 ? -axisTop(-lowest) : 0;
+  return {
+    key: input.key,
+    name: input.name,
+    low,
+    high,
+    ticks: [...(low < 0 ? [low] : []), 0, ...(all.some((n) => n > 0) ? [high / 2, high] : [])].map((at) => ({ at, text: short(at) })),
+    points: buckets.map((b, i) => ({
+      label: unit === "mesec" ? month(b.from, "short") : dayMonth(b.to),
+      title: unit === "dan" ? dmy(b.to) : unit === "mesec" ? month(b.from, "long") : `${dayMonth(b.from)} – ${dayMonth(b.to)}`,
+      value: wholeMoney(b.net),
+      note: `${quantity(b.invoiceCount)} ${plural(b.invoiceCount, ["faktura", "fakture", "faktura"])}`,
+      before: before ? `ranije ${wholeMoney(before[i].net)}` : undefined,
+      net: b.net,
+      previous: before ? before[i].net : undefined,
+      href: input.href?.(b),
+    })),
+  };
+}

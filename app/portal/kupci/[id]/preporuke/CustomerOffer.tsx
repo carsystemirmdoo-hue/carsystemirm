@@ -11,6 +11,7 @@ import { staleNote, stockRank, stockShort, workdaysSince } from "@/lib/stock/sto
 import { dismissArticleAction, restoreArticleAction } from "./actions";
 import { RepOrderDialog } from "./RepOrderDialog";
 import styles from "./CustomerOffer.module.css";
+import { useVisibleSelection } from "@/lib/ui/useVisibleSelection";
 
 /**
  * Preporuke kupca (2026-11-10) — po odobrenom nacrtu: artikli u ritmu, šta je bilo na poslednjoj
@@ -101,7 +102,11 @@ export function CustomerOffer({
       onClick={() => setSort((cur) => nextSort(cur, key, SORT[key].first) as { key: SortKey; dir: "asc" | "desc" })}
     />
   );
-  const chosen = live.filter((r) => sel.has(r.articleCode));
+  // Označeno je samo iz prikazanog: filter i pretraga skidaju sakrivene artikle sa izbora,
+  // da zbir, Excel ponuda i zahtev ne obuhvate ono što komercijalista ne vidi.
+  const visibleCodes = useMemo(() => visible.map((r) => r.articleCode), [visible]);
+  useVisibleSelection(setSel, visibleCodes);
+  const chosen = visible.filter((r) => sel.has(r.articleCode));
   const sum = chosen.reduce((s, r) => s + (r.today && r.last ? r.today.netCents * r.last.quantity : 0), 0);
 
   const toggle = (set: Set<string>, code: string) => {

@@ -67,6 +67,7 @@ export function SalesTotals({
   previous,
   byCustomer,
   alwaysShowAdjustments = false,
+  lead = false,
   debts,
 }: {
   totals: SalesSummary;
@@ -75,6 +76,8 @@ export function SalesTotals({
   byCustomer: readonly SalesBreakdownRow[];
   /** Povrati i korekcije i kada su nula (strana „Povrati“). */
   alwaysShowAdjustments?: boolean;
+  /** Analitika: neto promet prvi i najveći; VP vrednost i koncentracija su uz tabelu. */
+  lead?: boolean;
   /**
    * Trenutna dugovanja iz tabele kancelarije (2026-11-11). Nisu vezana za period —
    * to je stanje danas. `undefined` = kartica se ne prikazuje (korisnik ne vidi dugovanja).
@@ -88,7 +91,7 @@ export function SalesTotals({
   // Bez povrata i korekcija „bruto“ (pozitivne stavke) je isto što i neto — ne prikazuje se dva puta.
   const adjustments = alwaysShowAdjustments || hasAdjustments(totals);
 
-  const cards = [
+  const every = [
     {
       label: "Promet po VP ceni",
       value: moneyRsd(totals.listValue),
@@ -152,9 +155,13 @@ export function SalesTotals({
     },
   ];
 
+  const cards = lead
+    ? [...every.filter((c) => c.label === "Neto promet"), ...every.filter((c) => !["Neto promet", "Promet po VP ceni", "Koncentracija top 10"].includes(c.label))]
+    : every;
+
   return (
     <>
-      <div className="portal-metrics">
+      <div className={lead ? "portal-metrics portal-metrics--lead" : "portal-metrics"}>
         {cards.map((card) => (
           <div key={card.label} className="portal-metric" data-tone={card.tone}>
             <span className="portal-metric-label">{card.label}</span>
@@ -216,7 +223,10 @@ export function SalesBreakdown({
 }) {
   const grouped = rows;
   const adj = hasAdjustments(totals);
-  const cols = adj ? 9 : 5;
+  const cols = adj ? 10 : 6;
+  // Udeo se meri prema celom pozitivnom prometu, a dužina trake prema najvećem redu.
+  const positive = rows.reduce((sum, row) => sum + Math.max(0, row.net), 0);
+  const largest = rows.reduce((max, row) => Math.max(max, row.net), 0);
   const rebateCell = (t: Pick<SalesSummary, "listValue" | "gross">) => {
     const r = rebateOf(t);
     return (
@@ -244,6 +254,7 @@ export function SalesBreakdown({
               </>
             ) : null}
             <th scope="col">Neto</th>
+            <th scope="col">Udeo</th>
             <th scope="col">Faktura</th>
           </tr>
         </thead>
@@ -285,6 +296,10 @@ export function SalesBreakdown({
                 <td className="portal-table-number">
                   <strong>{money(row.net)}</strong>
                 </td>
+                <td className="portal-table-share" data-sort-value={String(row.net)}>
+                  <span aria-hidden="true"><i style={{ transform: `scaleX(${largest > 0 ? Math.max(0, row.net) / largest : 0})` }} /></span>
+                  {positive > 0 ? percent(Math.round((Math.max(0, row.net) / positive) * 1000) / 10) : "—"}
+                </td>
                 <td className="portal-table-number">{MONEY.format(row.invoiceCount)}</td>
               </tr>
             );
@@ -309,6 +324,7 @@ export function SalesBreakdown({
               <td className="portal-table-number">
                 <strong>{money(totals.net)}</strong>
               </td>
+              <td />
               <td className="portal-table-number">{MONEY.format(totals.invoiceCount)}</td>
             </tr>
           )}
@@ -322,7 +338,10 @@ export function SalesBreakdown({
 export function SalesLines({
   lines,
   totalLines,
+  paged = false,
 }: {
+  /** Lista je jedna strana (Analitika); napomena o granici tada ne važi. */
+  paged?: boolean;
   lines: SalesLine[];
   /** Broj stavki u celom filtriranom skupu (iz agregata). */
   totalLines: number;
@@ -330,7 +349,7 @@ export function SalesLines({
   const PRIKAZ = SALES_LINES_DISPLAY;
   return (
     <>
-      {totalLines > Math.min(lines.length, PRIKAZ) ? (
+      {!paged && totalLines > Math.min(lines.length, PRIKAZ) ? (
         <p className="portal-data-note">
           Lista prikazuje najnovijih {BROJ.format(Math.min(lines.length, PRIKAZ))}{" "}
           od {BROJ.format(totalLines)} stavki. Zbirovi iznad obuhvataju sve
@@ -392,3 +411,31 @@ export function SalesLines({
     </>
   );
 }
+
+/** Strane spiska stavki; `null` kada sve staje na jednu. */
+export function SalesPages({ page, total, size, href }: { page: number; total: number; size: number; href: (page: number) => string }) {
+  const pages = Math.ceil(total / size);
+  if (pages < 2) return null;
+  return (
+    <nav className="portal-pages" aria-label="Strane">
+      {page > 1 ? <Link className="portal-button" href={href(page - 1)}>← Novije</Link> : <span />}
+      <span>{`Strana ${BROJ.format(page)} od ${BROJ.format(pages)}`}</span>
+      {page < pages ? <Link className="portal-button" href={href(page + 1)}>Starije →</Link> : <span />}
+    </nav>
+  );
+}
+
+/** Broj strane iz adrese; neispravan je prva. */
+export function pageNumber(raw: string | undefined) {
+  return Math.max(1, Math.min(10_000, Math.trunc(Number(raw)) || 1));
+}
+
+/** Ista adresa, druga strana spiska. Prazan period („sve vreme“) mora da ostane u adresi. */
+export function pageLink(path: string, params: Record<string, string | undefined>, page: number) {
+  const next = new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => typeof e[1] === "string" && (e[1] !== "" || e[0] === "from" || e[0] === "to")));
+  next.set("strana", String(page));
+  return `${path}?${next.toString()}`;
+}
+
+/** Stavki po strani. */
+export const SALES_LINES_PAGE = 50;

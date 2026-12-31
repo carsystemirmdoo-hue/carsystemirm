@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { TrendChart } from "@/components/charts/TrendChart";
 import type { PortalUser } from "@/lib/authz/session";
@@ -32,6 +33,7 @@ export async function OwnerHome({
   debts,
   customersToCall,
   accountsWaiting,
+  workQueue,
 }: {
   user: PortalUser;
   followUps: Awaited<ReturnType<typeof dueFollowUps>>;
@@ -39,6 +41,8 @@ export async function OwnerHome({
   debts: CustomerDebt[] | null;
   customersToCall: number;
   accountsWaiting: number;
+  /** Posao kancelarije („Čeka obradu“): kod vlasnika stoji ispod grafikona. */
+  workQueue?: ReactNode;
 }) {
   const today = belgradeDate(new Date());
   const [data, rules, orderCounts, newOrders, priceRequests] = await Promise.all([
@@ -141,6 +145,8 @@ export async function OwnerHome({
       </section>
 
       <Trend trend={data.trend} />
+
+      {workQueue}
 
       <section className="portal-panel" aria-labelledby="ceka-vas-naslov">
         <div className="portal-section-header">
@@ -284,9 +290,9 @@ function Spark({ values }: { values: number[] }) {
 function Trend({ trend }: { trend: OwnerOverviewData["trend"] }) {
   const href = (b: { from: string; to: string }) => `/portal/analitika?from=${b.from}&to=${b.to}`;
   const modes = [
-    trendMode({ key: "30", name: "30 dana", unit: "dan", ...trend.days }),
-    trendMode({ key: "12n", name: "12 nedelja", unit: "nedelja", ...trend.weeks, href }),
-    ...(trend.months ? [trendMode({ key: "12m", name: "12 meseci", unit: "mesec", ...trend.months, href })] : []),
+    trendMode({ key: "30", name: "30 dana", unit: "dan", ...trend.days, beforeName: "prethodnih 30 dana" }),
+    trendMode({ key: "12n", name: "12 nedelja", unit: "nedelja", ...trend.weeks, beforeName: "prošle godine", href }),
+    ...(trend.months ? [trendMode({ key: "12m", name: "12 meseci", unit: "mesec", ...trend.months, beforeName: "prošle godine", href })] : []),
   ];
   const { buckets } = trend.weeks;
   return (

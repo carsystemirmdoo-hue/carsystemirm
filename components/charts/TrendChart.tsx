@@ -26,6 +26,8 @@ export type TrendMode = {
   points: TrendPoint[];
   /** Tačni datumi isprekidane linije, za legendu. */
   beforeSpan?: string;
+  /** Naziv isprekidane linije kad se razlikuje po prikazu; inače `legend.before`. */
+  beforeName?: string;
   /** Okrugle granice ose i njihovi natpisi. */
   low: number;
   high: number;
@@ -145,7 +147,7 @@ export function TrendChart({ modes, initial, label, legend }: { modes: TrendMode
       <div className={styles.top}>
         <ul className={styles.legend}>
           <li><i data-kind="now" />{legend.now}</li>
-          {hasBefore ? <li><i data-kind="before" />{legend.before}{mode.beforeSpan ? `: ${mode.beforeSpan}` : ""}</li> : null}
+          {hasBefore ? <li><i data-kind="before" />{mode.beforeName ?? legend.before}{mode.beforeSpan ? `: ${mode.beforeSpan}` : ""}</li> : null}
         </ul>
         {modes.length > 1 ? (
           <div className={styles.modes} role="group" aria-label={label}>

@@ -122,21 +122,7 @@ export default async function PortalHomePage() {
       </section>
   );
 
-  return (
-    <>
-      <PageHeader
-        eyebrow="Pregled"
-        title={`Dobar dan, ${user.name.split(" ")[0]}`}
-        description={
-          owner
-            ? "Promet, mesečni cilj i ono što danas čeka Vašu odluku. Brojke se odnose na sve kupce."
-            : scoped
-            ? `Prijavljeni ste kao ${ROLE_LABELS[user.role]}. Brojke ispod se odnose samo na Vaše dodeljene kupce.`
-            : `Prijavljeni ste kao ${ROLE_LABELS[user.role]}. Brojke ispod se odnose na sve kupce.`
-        }
-      />
-
-      {work.length > 0 ? (
+  const workQueue = work.length > 0 ? (
         <section className="portal-panel" aria-labelledby="ceka-obradu">
           <div className="portal-section-header">
             <div>
@@ -152,7 +138,23 @@ export default async function PortalHomePage() {
             ))}
           </div>
         </section>
-      ) : null}
+      ) : null;
+
+  return (
+    <>
+      <PageHeader
+        eyebrow="Pregled"
+        title={`Dobar dan, ${user.name.split(" ")[0]}`}
+        description={
+          owner
+            ? "Promet, mesečni cilj i ono što danas čeka Vašu odluku. Brojke se odnose na sve kupce."
+            : scoped
+            ? `Prijavljeni ste kao ${ROLE_LABELS[user.role]}. Brojke ispod se odnose samo na Vaše dodeljene kupce.`
+            : `Prijavljeni ste kao ${ROLE_LABELS[user.role]}. Brojke ispod se odnose na sve kupce.`
+        }
+      />
+
+      {owner ? null : workQueue}
 
       {backups !== undefined ? <BackupStatusPanel items={backups} compact /> : null}
 
@@ -163,6 +165,7 @@ export default async function PortalHomePage() {
           debts={debtSnap ? debts : null}
           customersToCall={state.recommendations.asOfDate ? state.recommendations.customersNeedingAttention : 0}
           accountsWaiting={accounts?.awaitingVerification ?? 0}
+          workQueue={workQueue}
         />
       ) : null}
 

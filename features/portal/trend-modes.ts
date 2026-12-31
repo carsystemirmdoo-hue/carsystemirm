@@ -37,6 +37,7 @@ export function trendMode(input: {
   unit: TrendUnit;
   buckets: TrendBucket[];
   before: TrendBucket[] | null;
+  beforeName?: string;
   href?: (b: TrendBucket) => string;
 }): TrendMode {
   const { unit, buckets, before } = input;
@@ -48,6 +49,7 @@ export function trendMode(input: {
   return {
     key: input.key,
     name: input.name,
+    beforeName: input.beforeName,
     beforeSpan: before?.length ? spanOf(before) : undefined,
     low,
     high,
@@ -57,7 +59,7 @@ export function trendMode(input: {
       title: title(b),
       value: wholeMoney(b.net),
       note: `${quantity(b.invoiceCount)} ${plural(b.invoiceCount, ["faktura", "fakture", "faktura"])}`,
-      before: before ? `${title(before[i])}: ${wholeMoney(before[i].net)}` : undefined,
+      before: before ? `${unit === "nedelja" ? `${dayMonth(before[i].from)} – ${dmy(before[i].to)}` : title(before[i])}: ${wholeMoney(before[i].net)}` : undefined,
       net: b.net,
       previous: before ? before[i].net : undefined,
       href: input.href?.(b),

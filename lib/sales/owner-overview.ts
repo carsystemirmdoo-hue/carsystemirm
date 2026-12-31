@@ -12,6 +12,8 @@ import { loadSalesBreakdown } from "@/lib/sales/queries";
 /** Mesečni cilj prometa (neto, bez PDV-a): `{ amount: number }`. */
 export const MONTHLY_GOAL_SETTING = "prodaja.mesecniCilj";
 const WEEKS = 12;
+/** 52 pune nedelje: iste nedelje prošle godine, isti dani u nedelji. Prodaja je sezonska. */
+const YEAR_OF_WEEKS = 364;
 /** Dve godine: 12 meseci i isto toliko pre njih za poređenje. */
 const DAYS_BACK = 761;
 
@@ -66,7 +68,7 @@ export async function loadOwnerOverview(user: PortalUser, today: string) {
     weeks: weekBuckets(days, today, WEEKS),
     trend: {
       days: { buckets: fillRanges(days, dayRanges), before: earlierRanges(days, dayRanges, 30) },
-      weeks: { buckets: fillRanges(days, weekRanges), before: earlierRanges(days, weekRanges, 7 * WEEKS) },
+      weeks: { buckets: fillRanges(days, weekRanges), before: earlierRanges(days, weekRanges, YEAR_OF_WEEKS) },
       months: monthRanges.length >= 4 ? { buckets: fillRanges(days, monthRanges), before: earlierRanges(days, monthRanges, 365) } : null,
     },
     month: { sold, goal, progress: goal ? goalProgress({ sold, goal, today }) : null },

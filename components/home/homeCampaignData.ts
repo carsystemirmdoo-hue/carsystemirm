@@ -74,7 +74,6 @@ export type HomeCampaignSeasonalLayer = {
   eyebrow: string;
   title: string;
   description: string;
-  controlLabel: string;
 };
 
 const rmAgilis = rmCampaignSlides.find(
@@ -140,7 +139,6 @@ export const homeCampaignSlides: HomeCampaignSlide[] = [
       title: "Srećna Nova godina i Božić.",
       description:
         "Hvala partnerima na saradnji u godini za nama. Želimo vam mirne praznike i uspešnu novu sezonu.",
-      controlLabel: "Praznici",
     },
     transitionFrom: "#0b0e12",
     transitionTo: "#3a0d10",

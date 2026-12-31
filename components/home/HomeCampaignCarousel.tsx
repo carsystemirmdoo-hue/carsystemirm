@@ -4,6 +4,7 @@ import { useIdleReady } from "@/components/motion/useIdleReady";
 import Link from "next/link";
 import {
   useCallback,
+  useEffect,
   useRef,
   type CSSProperties,
   type ReactNode,
@@ -75,6 +76,17 @@ export function HomeCampaignCarousel({
     slideCount: homeCampaignSlides.length,
     stageRef,
   });
+
+  /*
+   * U sezoni (HomeSeasonBoot, `data-home-season` na <html>) Carsystem poster stoji: autoplay
+   * kreće pauziran, a strelice i Play i dalje rade (odluka vlasnika 2026-12-31).
+   */
+  const seasonPinned = useRef(false);
+  useEffect(() => {
+    if (seasonPinned.current) return;
+    seasonPinned.current = true;
+    if (document.documentElement.hasAttribute("data-home-season") && !userPaused) toggleUserPause();
+  }, [toggleUserPause, userPaused]);
 
   /*
    * Tranzicija koristi paletu odlazećeg i dolazećeg slajda, ne jednu globalnu
@@ -215,14 +227,7 @@ export function HomeCampaignCarousel({
               >
                 <span className={styles.campaignPaginationLabel}>
                   <strong>{String(index + 1).padStart(2, "0")}</strong>
-                  {slide.seasonal ? (
-                    <>
-                      <small data-season-layer="base">{slide.controlLabel}</small>
-                      <small data-season-layer="season">{slide.seasonal.controlLabel}</small>
-                    </>
-                  ) : (
-                    <small>{slide.controlLabel}</small>
-                  )}
+                  <small>{slide.controlLabel}</small>
                 </span>
                 <span
                   className={styles.campaignPaginationTrack}

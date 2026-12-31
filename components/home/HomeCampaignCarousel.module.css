@@ -731,3 +731,12 @@
     max-width: none;
   }
 }
+
+/*
+ * Sezonski sloj Carsystem slajda (homeCampaignData `seasonal`). Atribut na <html> postavlja
+ * HomeSeasonBoot pre prvog prikaza; van sezone sezonski sloj ne postoji za prikaz ni čitače.
+ */
+:global(html:not([data-home-season="nova-godina"])) .campaignStage [data-season-layer="season"],
+:global(html[data-home-season="nova-godina"]) .campaignStage [data-season-layer="base"] {
+  display: none;
+}

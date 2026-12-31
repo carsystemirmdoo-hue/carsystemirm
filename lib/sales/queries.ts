@@ -13,6 +13,8 @@ import { loadAssignedCustomerIds } from "@/lib/authz/user-repository";
 import type { PortalUser } from "@/lib/authz/session";
 import { effectiveInvoiceCondition } from "@/lib/ledger/effective-invoice";
 import { SALES_LINES_LIMIT } from "@/lib/sales/limits";
+import { articleGroupKeys } from "@/lib/sales/article-groups";
+import { groupLabel } from "@/lib/sales/articleCategory.mjs";
 import { brandPrefixesForPostgres } from "@/lib/procurement/suggest.mjs";
 import {
   PHYSICAL_RETURN_KINDS,
@@ -30,6 +32,8 @@ export interface SalesFilter {
   productGroup?: string | null;
   /** Brend artikla (isto pravilo kao Lager lista i Nabavka: `brandOf`). */
   brand?: string | null;
+  /** Analitika, izbor grupa/podgrupa/artikala: samo stavke ovih artikala (prazan spisak = ništa). */
+  articleIds?: readonly string[] | null;
   /** Samo negativne stavke (povrati, korekcije, nerazvrstano) — za listu na ekranu Povrati. */
   onlyNegative?: boolean;
 }
@@ -156,6 +160,12 @@ function filterConditions(scope: string[] | null, filter: SalesFilter): SQL[] {
   if (filter.productGroup)
     conditions.push(eq(articles.productGroup, filter.productGroup));
   if (filter.brand) conditions.push(sql`${BRAND_SQL} = ${filter.brand}`);
+  if (filter.articleIds)
+    conditions.push(
+      filter.articleIds.length
+        ? sql`${invoiceLines.articleId} IN (${sql.join(filter.articleIds.map((id) => sql`${id}::uuid`), sql`, `)})`
+        : sql`false`,
+    );
   if (filter.onlyNegative) conditions.push(lt(invoiceLines.lineAmount, "0"));
   return conditions;
 }
@@ -191,7 +201,8 @@ export interface SalesBreakdownRow extends SalesSummary {
   customerId: string | null;
 }
 
-export type SalesBreakdownView = "kupci" | "komercijalisti" | "brendovi" | "artikli" | "grupe" | TimeView;
+/** `podgrupe`: grupa › brend (ključ „abrazivi|C.A.R.FIT“), za razvijenu grupu u Analitici. */
+export type SalesBreakdownView = "kupci" | "komercijalisti" | "brendovi" | "artikli" | "grupe" | "podgrupe" | TimeView;
 
 /** Prikazi kroz vreme (datum izdavanja fakture); ređaju se hronološki, ne po iznosu. */
 export type TimeView = "dani" | "meseci" | "godine";
@@ -302,6 +313,8 @@ export async function loadSalesBreakdown(
   const conditions = [effectiveInvoiceCondition()];
   conditions.push(...filterConditions(scope, filter));
 
+  const groupKeys =
+    view === "grupe" || view === "podgrupe" ? JSON.stringify(await articleGroupKeys(view)) : "{}";
   const kljuc: Record<SalesBreakdownView, { key: SQL<string>; label: SQL<string>; customerId: SQL<string | null> }> = {
     kupci: {
       key: sql<string>`${customers.id}::text`,
@@ -325,14 +338,21 @@ export async function loadSalesBreakdown(
       label: BRAND_SQL,
       customerId: sql<string | null>`NULL::text`,
     },
+    // Ključ je ID artikla (izbor u Analitici); stavka bez veze sa artiklom ostaje po šifri.
     artikli: {
-      key: sql<string>`${invoiceLines.articleCode} || ' · ' || coalesce(${articles.name}, '')`,
+      key: sql<string>`coalesce(${invoiceLines.articleId}::text, 'sifra:' || ${invoiceLines.articleCode})`,
       label: sql<string>`trim(${invoiceLines.articleCode} || ' · ' || coalesce(${articles.name}, ''))`,
       customerId: sql<string | null>`NULL::text`,
     },
+    // Grupa = kategorija sajta (BizniSoft grupe su prazne) — `article-groups.ts`; oznaka posle upita.
     grupe: {
-      key: sql<string>`coalesce(${articles.productGroup}, 'Bez grupe')`,
-      label: sql<string>`coalesce(${articles.productGroup}, 'Bez grupe')`,
+      key: sql<string>`coalesce(${groupKeys}::jsonb ->> ${invoiceLines.articleId}::text, 'nerazvrstano')`,
+      label: sql<string>`''`,
+      customerId: sql<string | null>`NULL::text`,
+    },
+    podgrupe: {
+      key: sql<string>`coalesce(${groupKeys}::jsonb ->> ${invoiceLines.articleId}::text, 'nerazvrstano|Ostalo')`,
+      label: sql<string>`''`,
       customerId: sql<string | null>`NULL::text`,
     },
     // Ključ je ISO (sortira se hronološki), oznaka u obliku ostatka portala.
@@ -371,7 +391,12 @@ export async function loadSalesBreakdown(
 
   return rows.map((row) => ({
     key: String(row.key),
-    label: String(row.label),
+    label:
+      view === "grupe"
+        ? groupLabel(String(row.key))
+        : view === "podgrupe"
+          ? String(row.key).split("|").slice(1).join("|")
+          : String(row.label),
     customerId: (row.customerId as string | null) ?? null,
     ...uBrojeve(row),
   }));

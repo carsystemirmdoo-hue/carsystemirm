@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/portal/PortalPrimitives";
 import {
+  SalesBars,
   SalesBreakdown,
   SalesLines,
   SalesPages,
@@ -36,6 +37,9 @@ import { normalizeSalesFilter } from "@/lib/sales/filterInput.mjs";
 import { readPortalPeriod } from "@/lib/portal/period";
 import { BRAND_PREFIXES } from "@/lib/procurement/suggest.mjs";
 import { type CompareMode, compareLabel, compareRange, parseCompareMode } from "@/lib/sales/compareRange.mjs";
+import { groupLabel, parseSelection, selectedArticleIds, serializeSelection, toggleSelection } from "@/lib/sales/articleCategory.mjs";
+import { loadArticleGroups } from "@/lib/sales/article-groups";
+import type { SalesBreakdownRow } from "@/lib/sales/queries";
 
 /** Brendovi za filter: isti spisak kao Lager lista i Nabavka, „Ostalo“ na kraju. */
 const BRANDS = [...new Set(BRAND_PREFIXES.map(([, b]) => b))]
@@ -46,14 +50,13 @@ export const metadata = { title: "Analitika" };
 
 export const dynamic = "force-dynamic";
 
-/** Kartice iznad filtera: najčešći pogledi menadžera prodaje, bez traženja polja „Prikaz“. */
+/** Kartice iznad filtera: najčešći pogledi menadžera prodaje. Stavke faktura su van kartica (odluka 2026-12-31), adresa `?prikaz=stavke` i dalje radi. */
 const TABS: { key: GroupView | "stavke"; label: string }[] = [
   { key: "brendovi", label: "Izlaznost po brendovima" },
   { key: "kupci", label: "Izlaznost po kupcima" },
   { key: "artikli", label: "Po artiklima" },
   { key: "komercijalisti", label: "Po komercijalistima" },
   { key: "grupe", label: "Po grupama proizvoda" },
-  { key: "stavke", label: "Stavke faktura" },
 ];
 
 
@@ -116,6 +119,17 @@ export default async function AnalyticsPage({
   const previousWindow = compareRange(filter.from, filter.to, compareMode);
   const previousLabel = compareLabel(compareMode);
   const timeView = view === "dani" || view === "meseci" || view === "godine";
+
+  // Izbor grupa, podgrupa i artikala (kvačice u tabeli): kartice, grafikon i ostale kartice
+  // prikazuju samo izabrano; tabela grupa/artikala ostaje cela, da se izbor vidi i menja.
+  const selection = parseSelection(params.izbor);
+  const hasSelection = selection.groups.length + selection.subs.length + selection.articles.length > 0;
+  const groups = hasSelection || view === "grupe" ? await loadArticleGroups() : null;
+  const picked: SalesFilter = hasSelection && groups ? { ...filter, articleIds: selectedArticleIds(selection, groups) } : filter;
+  const pickTable = view === "grupe" || view === "artikli";
+  const tableFilter = pickTable ? filter : picked;
+  const opened = (params.otvori ?? "").split(",").filter(Boolean);
+  const showSubs = view === "grupe" && opened.length > 0;
   const span = periodDays(filter.from, filter.to);
   const daysBlocked = view === "dani" && (span === null || span > DANI_MAX);
 
@@ -128,28 +142,62 @@ export default async function AnalyticsPage({
     trend,
     previous,
     previousRows,
+    subRows,
+    previousSubRows,
     customers,
     salespeople,
     productGroups,
   ] = await Promise.all([
-    loadSalesSummary(user, filter),
-    showLines || daysBlocked ? [] : loadSalesBreakdown(user, filter, view),
-    view === "kupci" || showLines ? null : loadSalesBreakdown(user, filter, "kupci"),
-    showLines ? loadSalesLines(user, filter, SALES_LINES_PAGE, (page - 1) * SALES_LINES_PAGE) : [],
-    loadTrend(user, filter, previousWindow),
+    loadSalesSummary(user, picked),
+    showLines || daysBlocked ? [] : loadSalesBreakdown(user, tableFilter, view),
+    view === "kupci" || showLines ? null : loadSalesBreakdown(user, picked, "kupci"),
+    showLines ? loadSalesLines(user, picked, SALES_LINES_PAGE, (page - 1) * SALES_LINES_PAGE) : [],
+    loadTrend(user, picked, previousWindow),
     previousWindow
-      ? loadSalesSummary(user, { ...filter, ...previousWindow })
+      ? loadSalesSummary(user, { ...picked, ...previousWindow })
       : null,
     // Isti prikaz za period poređenja; po danu/mesecu/godini redovi su sami datumi, pa nema para.
     previousWindow && !showLines && !daysBlocked && !timeView
-      ? loadSalesBreakdown(user, { ...filter, ...previousWindow }, view)
+      ? loadSalesBreakdown(user, { ...tableFilter, ...previousWindow }, view)
       : null,
+    showSubs ? loadSalesBreakdown(user, filter, "podgrupe") : null,
+    showSubs && previousWindow ? loadSalesBreakdown(user, { ...filter, ...previousWindow }, "podgrupe") : null,
     loadScopedCustomers(user),
     seesAllCustomers(user) ? loadSalespeople() : Promise.resolve([]),
     loadProductGroups(),
   ]);
   // Filter po dodeli ima smisla samo ko vidi sve kupce.
   const reps = seesAllCustomers(user) ? await listSalesReps() : [];
+
+  const hrefWith = (changes: Record<string, string | null>) => {
+    const next = new URLSearchParams(
+      Object.entries(params).filter(
+        (e): e is [string, string] => typeof e[1] === "string" && (e[1] !== "" || e[0] === "from" || e[0] === "to"),
+      ),
+    );
+    next.delete("strana");
+    for (const [k, v] of Object.entries(changes)) if (v) next.set(k, v); else next.delete(k);
+    return `/portal/analitika?${next.toString()}`;
+  };
+  const selectionHref = (kind: "groups" | "subs" | "articles", value: string) =>
+    hrefWith({ izbor: serializeSelection(toggleSelection(selection, kind, value)) || null });
+  const rowSelect =
+    view === "grupe"
+      ? {
+          checked: (row: SalesBreakdownRow) => (row.key.includes("|") ? selection.subs.includes(row.key) : selection.groups.includes(row.key)),
+          href: (row: SalesBreakdownRow) => selectionHref(row.key.includes("|") ? "subs" : "groups", row.key),
+        }
+      : view === "artikli"
+        ? {
+            checked: (row: SalesBreakdownRow) => selection.articles.includes(row.key),
+            href: (row: SalesBreakdownRow) => (/^[0-9a-f-]{36}$/i.test(row.key) ? selectionHref("articles", row.key) : hrefWith({})),
+          }
+        : null;
+  const selectionChips = [
+    ...selection.groups.map((g) => ({ label: groupLabel(g), href: selectionHref("groups", g) })),
+    ...selection.subs.map((k) => ({ label: `${groupLabel(k.split("|")[0])} › ${k.split("|").slice(1).join("|")}`, href: selectionHref("subs", k) })),
+    ...selection.articles.map((id) => ({ label: rows.find((r) => r.key === id)?.label ?? "artikal", href: selectionHref("articles", id) })),
+  ];
 
   const share = view === "kupci" && rows.length > 10 ? concentration(rows) : null;
   const topTen = share === null ? "" : ` Deset najvećih čini ${percent(share)} prometa.`;
@@ -195,7 +243,7 @@ export default async function AnalyticsPage({
           productGroups,
           brands: BRANDS,
         }}
-        applied={applied}
+        applied={{ ...applied, izbor: params.izbor, otvori: params.otvori }}
         view={showLines ? "stavke" : view}
         exportView={showLines ? "stavke" : view}
         salespersonOnInvoices={
@@ -213,6 +261,17 @@ export default async function AnalyticsPage({
                 : "Zadajte period da bi se prikazalo poređenje."}
             </p>
             <CompareSwitch params={params} mode={compareMode} />
+            {selectionChips.length ? (
+              <div className="sales-selection" role="group" aria-label="Izabrano">
+                <span>Samo izabrano:</span>
+                {selectionChips.map((chip) => (
+                  <Link key={chip.href} href={chip.href} scroll={false} aria-label={`Uklonite „${chip.label}“ iz izbora`}>
+                    {chip.label} <span aria-hidden="true">×</span>
+                  </Link>
+                ))}
+                <Link href={hrefWith({ izbor: null })} scroll={false} className="sales-selection-clear">Poništite izbor</Link>
+              </div>
+            ) : null}
           </div>
         </div>
         <SalesTotals
@@ -236,7 +295,11 @@ export default async function AnalyticsPage({
                   ? "„artikli →“ otvara artikle tog brenda. Rabat je prosečan, na VP vrednost prodatog."
                   : view === "komercijalisti"
                     ? "Po komercijalisti sa fakture, a kada ga faktura nema — po današnjoj dodeli kupca. Kupac sa dva komercijaliste je u zajedničkoj grupi."
-                    : daysBlocked
+                    : view === "grupe"
+                      ? "Grupe su kategorije sa sajta; ▸ razvija grupu po brendu. Kvačicom izaberite grupe ili brendove — kartice, grafikon i ostale kartice tada pokazuju samo izabrano."
+                      : view === "artikli"
+                        ? "Kvačicom izaberite artikle — kartice, grafikon i ostale kartice tada pokazuju samo izabrano."
+                        : daysBlocked
                       ? `Prikaz po danu traži period od najviše ${DANI_MAX} dana — zadajte Od i Do iznad (npr. „Ovaj mesec"). Izvoz radi i za duži period.`
                       : view === "dani" || view === "meseci" || view === "godine"
                         ? "Po datumu izdavanja fakture, od najnovijeg. Dani i meseci bez prometa se ne prikazuju."
@@ -247,6 +310,7 @@ export default async function AnalyticsPage({
             </p>
           </div>
         </div>
+        {daysBlocked || timeView ? null : <SalesBars rows={rows} previous={previousRows} label={previousLabel} />}
         {daysBlocked ? null : (
           <SalesBreakdown
             rows={rows}
@@ -271,6 +335,18 @@ export default async function AnalyticsPage({
             }}
             rowHrefLabel="artikli →"
             comparison={previousRows ? { rows: previousRows, totals: previous, label: previousLabel } : null}
+            select={rowSelect}
+            nested={
+              view === "grupe"
+                ? {
+                    open: (row) => opened.includes(row.key),
+                    toggleHref: (row) =>
+                      hrefWith({ otvori: (opened.includes(row.key) ? opened.filter((o) => o !== row.key) : [...opened, row.key]).join(",") || null }),
+                    rows: subRows ?? [],
+                    earlier: previousSubRows,
+                  }
+                : null
+            }
           />
         )}
       </section>}
@@ -317,7 +393,8 @@ async function loadTrend(user: PortalUser, filter: SalesFilter, compared: { from
     name: "Period",
     unit,
     buckets: fillRanges(days, ranges),
-    before: shift > 0 ? earlierRanges(days, ranges, shift) : null,
+    // Po mesecima prva faktura u januaru može biti tek posle praznika; po danima i nedeljama 3 dana.
+    before: shift > 0 ? earlierRanges(days, ranges, shift, unit === "mesec" ? 10 : 3) : null,
     href: unit === "dan" ? undefined : (b) => `/portal/analitika?from=${b.from}&to=${b.to}${keep.size ? `&${keep.toString()}` : ""}`,
   });
 }

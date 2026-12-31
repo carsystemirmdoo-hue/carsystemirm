@@ -246,6 +246,8 @@ export function SalesBreakdown({
   rowHref,
   rowHrefLabel,
   comparison,
+  select,
+  nested,
 }: {
   /** Zbirovi po grupi nad celim skupom (`loadSalesBreakdown`). */
   rows: readonly SalesBreakdownRow[];
@@ -261,8 +263,18 @@ export function SalesBreakdown({
   /** Kupac → njegovi artikli, brend → artikli brenda (Analitika). */
   rowHref?: (row: SalesBreakdownRow) => string | null;
   rowHrefLabel?: string;
+  /** Analitika: kvačica za izbor reda (grupa, podgrupa, artikal) — link koji menja `?izbor=`. */
+  select?: { checked: (row: SalesBreakdownRow) => boolean; href: (row: SalesBreakdownRow) => string } | null;
+  /** Analitika, grupe: razvijena grupa prikazuje podgrupe (brendove) ispod sebe. */
+  nested?: {
+    open: (row: SalesBreakdownRow) => boolean;
+    toggleHref: (row: SalesBreakdownRow) => string;
+    rows: readonly SalesBreakdownRow[];
+    earlier?: readonly SalesBreakdownRow[] | null;
+  } | null;
 }) {
   const grouped = rows;
+  const earlierChild = nested?.earlier ? new Map(nested.earlier.map((row) => [row.key, row])) : null;
   const earlier = comparison ? new Map(comparison.rows.map((row) => [row.key, row])) : null;
   const adj = hasAdjustments(totals);
   const cols = adj ? 10 : 6;
@@ -276,6 +288,74 @@ export function SalesBreakdown({
         {money(r.amount)}
         {r.share !== null ? <small className="portal-table-sub"> {percent(r.share)}</small> : null}
       </>
+    );
+  };
+
+  const renderRow = (row: SalesBreakdownRow, child: boolean, open: boolean) => {
+    const customerId = view === "kupci" && drillDownBase ? row.customerId : null;
+    const before = child ? earlierChild : earlier;
+    const checked = select ? select.checked(row) : false;
+    return (
+      <tr key={row.key} data-sort-attach={child ? "" : undefined} data-child={child ? "" : undefined} data-selected={checked ? "" : undefined}>
+        <th scope="row">
+          <span className="sales-row-label">
+            {select ? (
+              <Link
+                className="sales-check"
+                href={select.href(row)}
+                scroll={false}
+                role="checkbox"
+                aria-checked={checked}
+                aria-label={`${checked ? "Isključite" : "Uključite"} „${row.label}“ u izbor`}
+              />
+            ) : null}
+            {nested && !child ? (
+              <Link className="sales-toggle" href={nested.toggleHref(row)} scroll={false} aria-expanded={open} aria-label={`${open ? "Skupite" : "Razvijte"} „${row.label}“ po brendu`}>
+                {open ? "▾" : "▸"}
+              </Link>
+            ) : null}
+            <span>
+              {customerId ? (
+                <Link href={`${drillDownBase}?kupac=${customerId}`}>{row.label}</Link>
+              ) : (
+                row.label
+              )}
+              {rowHref && rowHref(row) ? (
+                <>
+                  {" "}
+                  <Link className="portal-table-sub" href={rowHref(row)!}>
+                    {rowHrefLabel ?? "artikli"}
+                  </Link>
+                </>
+              ) : null}
+            </span>
+          </span>
+        </th>
+        <td className="portal-table-number">
+          {money(row.listValue)}
+          {before ? <Delta now={row.listValue} before={before.get(row.key)?.listValue ?? null} label={comparison!.label} /> : null}
+        </td>
+        <td className="portal-table-number">{rebateCell(row)}</td>
+        {adj ? (
+          <>
+            <td className="portal-table-number">{money(row.gross)}</td>
+            <td className="portal-table-number">{money(row.returnValue)}</td>
+            <td className="portal-table-number">{money(row.correctionValue)}</td>
+            <td className="portal-table-number">
+              {row.unknownNegativeValue === 0 ? "—" : money(row.unknownNegativeValue)}
+            </td>
+          </>
+        ) : null}
+        <td className="portal-table-number">
+          <strong>{money(row.net)}</strong>
+          {before ? <Delta now={row.net} before={before.get(row.key)?.net ?? null} label={comparison!.label} showNew /> : null}
+        </td>
+        <td className="portal-table-share" data-sort-value={String(row.net)}>
+          <span aria-hidden="true"><i style={{ transform: `scaleX(${largest > 0 ? Math.max(0, row.net) / largest : 0})` }} /></span>
+          {positive > 0 ? percent(Math.round((Math.max(0, row.net) / positive) * 1000) / 10) : "—"}
+        </td>
+        <td className="portal-table-number">{MONEY.format(row.invoiceCount)}</td>
+      </tr>
     );
   };
 
@@ -301,54 +381,13 @@ export function SalesBreakdown({
           </tr>
         </thead>
         <tbody>
-          {grouped.map((row) => {
-            const customerId =
-              view === "kupci" && drillDownBase ? row.customerId : null;
-            return (
-              <tr key={row.key}>
-                <th scope="row">
-                  {customerId ? (
-                    <Link href={`${drillDownBase}?kupac=${customerId}`}>
-                      {row.label}
-                    </Link>
-                  ) : (
-                    row.label
-                  )}
-                  {rowHref && rowHref(row) ? (
-                    <>
-                      {" "}
-                      <Link className="portal-table-sub" href={rowHref(row)!}>
-                        {rowHrefLabel ?? "artikli"}
-                      </Link>
-                    </>
-                  ) : null}
-                </th>
-                <td className="portal-table-number">
-                  {money(row.listValue)}
-                  {earlier ? <Delta now={row.listValue} before={earlier.get(row.key)?.listValue ?? null} label={comparison!.label} /> : null}
-                </td>
-                <td className="portal-table-number">{rebateCell(row)}</td>
-                {adj ? (
-                  <>
-                    <td className="portal-table-number">{money(row.gross)}</td>
-                    <td className="portal-table-number">{money(row.returnValue)}</td>
-                    <td className="portal-table-number">{money(row.correctionValue)}</td>
-                    <td className="portal-table-number">
-                      {row.unknownNegativeValue === 0 ? "—" : money(row.unknownNegativeValue)}
-                    </td>
-                  </>
-                ) : null}
-                <td className="portal-table-number">
-                  <strong>{money(row.net)}</strong>
-                  {earlier ? <Delta now={row.net} before={earlier.get(row.key)?.net ?? null} label={comparison!.label} showNew /> : null}
-                </td>
-                <td className="portal-table-share" data-sort-value={String(row.net)}>
-                  <span aria-hidden="true"><i style={{ transform: `scaleX(${largest > 0 ? Math.max(0, row.net) / largest : 0})` }} /></span>
-                  {positive > 0 ? percent(Math.round((Math.max(0, row.net) / positive) * 1000) / 10) : "—"}
-                </td>
-                <td className="portal-table-number">{MONEY.format(row.invoiceCount)}</td>
-              </tr>
-            );
+          {grouped.flatMap((row) => {
+            const open = nested ? nested.open(row) : false;
+            const children = open && nested ? nested.rows.filter((c) => c.key.startsWith(`${row.key}|`)) : [];
+            return [
+              renderRow(row, false, open),
+              ...children.map((child) => renderRow(child, true, false)),
+            ];
           })}
           {grouped.length === 0 ? (
             <tr>
@@ -489,3 +528,57 @@ export function pageLink(path: string, params: Record<string, string | undefined
 
 /** Stavki po strani. */
 export const SALES_LINES_PAGE = 50;
+
+/**
+ * Stubići za redove tabele ispod: tamno izabrani period, svetlo period poređenja.
+ * Najviše `limit` najvećih redova po netu; dužina je u odnosu na najveći iznos oba perioda.
+ */
+export function SalesBars({
+  rows,
+  previous,
+  label,
+  limit = 10,
+}: {
+  rows: readonly SalesBreakdownRow[];
+  previous?: readonly SalesBreakdownRow[] | null;
+  /** Naziv perioda poređenja (`compareLabel`). */
+  label?: string;
+  limit?: number;
+}) {
+  const shown = [...rows].filter((r) => r.net > 0).sort((a, b) => b.net - a.net).slice(0, limit);
+  if (shown.length < 2) return null;
+  const before = previous ? new Map(previous.map((r) => [r.key, r.net])) : null;
+  const max = Math.max(...shown.map((r) => Math.max(r.net, before?.get(r.key) ?? 0)));
+  const width = (v: number) => `${max > 0 ? Math.max(0, (v / max) * 100) : 0}%`;
+  return (
+    <figure className="sales-bars">
+      <figcaption>
+        <span className="sales-bars-key" data-now="" aria-hidden="true" /> neto, izabrani period
+        {before ? (
+          <>
+            <span className="sales-bars-key" aria-hidden="true" /> {label ?? "period poređenja"}
+          </>
+        ) : null}
+        {rows.filter((r) => r.net > 0).length > shown.length ? ` · prikazano ${shown.length} najvećih` : null}
+      </figcaption>
+      <ul>
+        {shown.map((r) => {
+          const prev = before?.get(r.key) ?? null;
+          return (
+            <li key={r.key}>
+              <span className="sales-bars-label" title={r.label}>{r.label}</span>
+              <span className="sales-bars-track" aria-hidden="true">
+                <i data-now="" style={{ width: width(r.net) }} />
+                {before ? <i style={{ width: width(prev ?? 0) }} /> : null}
+              </span>
+              <span className="sales-bars-value">
+                {money(r.net)}
+                {before ? <small>{prev === null ? "—" : money(prev)}</small> : null}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </figure>
+  );
+}

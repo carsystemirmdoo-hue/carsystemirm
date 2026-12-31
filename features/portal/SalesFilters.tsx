@@ -27,6 +27,9 @@ export interface AppliedFilter {
   prikaz?: string;
   /** Analitika: sa čim se poredi (`godina` | `period`). */
   poredi?: string;
+  /** Analitika: izbor grupa/artikala i razvijene grupe — ostaju posle primene filtera. */
+  izbor?: string;
+  otvori?: string;
 }
 
 /**
@@ -138,6 +141,8 @@ export function SalesFilters({
       {view ? <input type="hidden" name="prikaz" value={view} /> : null}
       {/* Analitika: izbor „Poredi sa“ ostaje posle primene filtera. */}
       {applied.poredi ? <input type="hidden" name="poredi" value={applied.poredi} /> : null}
+      {applied.izbor ? <input type="hidden" name="izbor" value={applied.izbor} /> : null}
+      {applied.otvori ? <input type="hidden" name="otvori" value={applied.otvori} /> : null}
       {applied.kupac || applied.brend || more ? (
         <Link className={styles.reset} href={`${action}?${reset.toString()}`} scroll={false}>Poništite filtere</Link>
       ) : null}

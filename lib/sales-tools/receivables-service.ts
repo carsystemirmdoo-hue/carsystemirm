@@ -335,6 +335,27 @@ async function debtsInScope(customerIds: string[] | null, today: string): Promis
   }));
 }
 
+export type DebtSchedule = { late30: number; late: number; week: number; later: number; undated: number };
+
+/** Kada dug dospeva: kasni preko 30 dana, kasni do 30, dospeva za 7 dana, kasnije, bez roka. Zbir je ukupan dug u opsegu, bez „starog duga“ (0068). */
+export async function debtSchedule(viewer: PortalUser, today = belgradeDate(new Date())): Promise<DebtSchedule | null> {
+  const last = await latestSnapshot();
+  const { customerIds } = await resolveLedgerScope(viewer);
+  if (!last || (customerIds !== null && customerIds.length === 0)) return null;
+  const inScope = customerIds === null ? sql`true` : sql`${EFFECTIVE} IN (${sql.join(customerIds.map((id) => sql`${id}::uuid`), sql`, `)})`;
+  const notOld = await notOldDebt();
+  const sum = (when: ReturnType<typeof sql>) => sql`coalesce(sum(l.remaining) FILTER (WHERE ${when}), 0)::text`;
+  const [row] = [...(await getDb().execute<Record<keyof DebtSchedule, string>>(sql`
+    SELECT ${sum(sql`l.due_on < ${today}::date - 30`)} AS late30,
+           ${sum(sql`l.due_on < ${today}::date AND l.due_on >= ${today}::date - 30`)} AS late,
+           ${sum(sql`l.due_on >= ${today}::date AND l.due_on <= ${today}::date + 7`)} AS week,
+           ${sum(sql`l.due_on > ${today}::date + 7`)} AS later,
+           ${sum(sql`l.due_on IS NULL`)} AS undated
+      FROM receivable_lines l ${LINKS} JOIN customers c ON c.id = ${EFFECTIVE}
+     WHERE l.snapshot_id = ${last.id}::uuid AND ${inScope} AND ${notOld}`))];
+  return { late30: Number(row.late30), late: Number(row.late), week: Number(row.week), later: Number(row.later), undated: Number(row.undated) };
+}
+
 export type DebtLine = { invoiceNumber: string | null; issuedOn: string | null; dueOn: string | null; amount: number | null; paid: number | null; remaining: number; daysOverdue: number | null; note: string | null };
 
 const toLine = (r: { inv: string | null; issued: string | null; due: string | null; amount: string | null; paid: string | null; rem: string; note: string | null }, today: string): DebtLine => ({

@@ -1,8 +1,11 @@
 import { PageHeader } from "@/components/portal/PortalPrimitives";
 import {
-  SALES_LINES_DISPLAY,
   SalesBreakdown,
   SalesLines,
+  SalesPages,
+  SALES_LINES_PAGE,
+  pageLink,
+  pageNumber,
   SalesTotals,
 } from "@/features/portal/SalesAnalytics";
 import { NoInvoicesYet, SalesFilters } from "@/features/portal/SalesFilters";
@@ -51,12 +54,14 @@ export default async function SalesPage({
   const applied = { ...params, from: period.from ?? "", to: period.to ?? "" };
   const filter = normalizeSalesFilter(applied);
 
+  const page = pageNumber(params.strana);
+
   // Zbirovi nad CELIM filtriranim skupom u bazi; lista stavki je samo prikaz.
   const [summary, byCustomer, lines, customers, salespeople, productGroups] =
     await Promise.all([
       loadSalesSummary(user, filter),
       loadSalesBreakdown(user, filter, "kupci"),
-      loadSalesLines(user, filter, SALES_LINES_DISPLAY),
+      loadSalesLines(user, filter, SALES_LINES_PAGE, (page - 1) * SALES_LINES_PAGE),
       loadScopedCustomers(user),
       loadSalespeople(),
       loadProductGroups(),
@@ -126,7 +131,8 @@ export default async function SalesPage({
             <h2>Stavke faktura</h2>
           </div>
         </div>
-        <SalesLines lines={lines} totalLines={summary.lineCount} />
+        <SalesLines lines={lines} totalLines={summary.lineCount} paged />
+        <SalesPages page={page} total={summary.lineCount} size={SALES_LINES_PAGE} href={(n) => pageLink("/portal/prodaja", params, n)} />
       </section>
     </>
   );

@@ -1,0 +1,63 @@
+/* Linija prometa. Pokret ide samo kroz `transform`, `opacity` i `clip-path`. */
+.root { padding: 4px 0 12px; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; min-height: 36px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; color: var(--p-muted); font-size: 13px; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { width: 20px; height: 0; border-top: 3px solid var(--p-chart); }
+.legend i[data-kind="before"] { border-top: 2px dashed #7c8490; }
+.modes { display: flex; padding: 3px; border-radius: 2px; background: var(--p-surface-subtle); box-shadow: inset 0 0 0 1px var(--p-line); }
+.modes button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 2px; background: transparent; color: var(--p-muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.modes button:hover { color: var(--p-ink); }
+.modes button[aria-pressed="true"] { background: var(--p-surface); box-shadow: 0 0 0 1px var(--p-line-strong); color: var(--p-ink); font-weight: 600; }
+
+.chart { display: grid; grid-template-columns: 68px minmax(0, 1fr); margin-top: 20px; padding-right: 10px; }
+.axis { position: relative; color: var(--p-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.axis span { position: absolute; right: 12px; transform: translateY(-50%); white-space: nowrap; }
+.plot { position: relative; height: 250px; outline: 0; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.plot[data-link] { cursor: pointer; }
+.plot:focus-visible { box-shadow: 0 0 0 2px var(--ds-c-focus); }
+.grid { position: absolute; right: 0; left: 0; height: 1px; background: var(--p-line); }
+/* `.plot` povećava prednost nad opštim stilom portala koji svaki svg svodi na ikonicu. */
+.plot .svg { position: absolute; inset: 0; display: block; width: 100%; max-width: none; height: 100%; flex: none; overflow: visible; animation: reveal 900ms cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+.svg path { vector-effect: non-scaling-stroke; }
+.line { fill: none; stroke: var(--p-chart); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.area { fill: var(--p-chart); opacity: 0.09; }
+.before { fill: none; stroke: #7c8490; stroke-width: 1.5; stroke-dasharray: 4 5; transition: opacity 240ms ease; }
+.before[data-hidden] { opacity: 0; }
+.dots i { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border: 2px solid var(--p-chart); border-radius: 50%; background: var(--p-surface); animation: appear 260ms ease 420ms both; }
+
+.pointer { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+.pointer[data-on] { opacity: 1; }
+.cross, .dot, .tip { position: absolute; top: 0; left: 0; transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }
+.cross { bottom: 0; width: 1px; background: var(--p-ink); opacity: 0.35; }
+.dot { width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 3px solid var(--p-surface); border-radius: 50%; background: var(--p-chart); box-shadow: 0 0 0 1px var(--p-chart); }
+.tip { z-index: 3; top: auto; bottom: calc(100% + 4px); display: grid; gap: 1px; padding: 9px 12px; border-radius: 2px; background: #0e141c; color: #c9ced6; font-size: 13px; line-height: 1.45; }
+.tip b { color: #fff; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.labels { position: relative; grid-column: 2; height: 28px; color: var(--p-muted); font-size: 12px; font-variant-numeric: tabular-nums; animation: appear 260ms ease both; }
+.labels span { position: absolute; top: 10px; transform: translateX(-50%); white-space: nowrap; }
+.labels span[data-edge="start"] { transform: none; }
+.labels span[data-edge="end"] { transform: translateX(-100%); }
+
+.table > summary { display: inline-flex; min-height: 36px; align-items: center; color: var(--p-ink); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.table > summary::-webkit-details-marker { display: none; }
+.table table { width: 100%; max-width: 620px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 7px 0; border-top: 1px solid var(--p-line); font-weight: 400; text-align: right; }
+.table th:first-child { text-align: left; }
+.table thead th { border-top: 0; color: var(--p-muted); font-size: 13px; }
+
+@keyframes reveal { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 640px) {
+  .modes { width: 100%; }
+  .modes button { flex: 1; min-height: 40px; padding: 0 6px; }
+  .chart { grid-template-columns: 58px minmax(0, 1fr); padding-right: 6px; }
+  .axis span { right: 8px; }
+  .plot { height: 210px; }
+  .labels span:nth-last-child(even):not([data-edge="end"]) { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svg, .dots i, .labels { animation: none; }
+  .cross, .dot, .tip, .pointer, .before, .modes button { transition: none; }
+}

@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/portal/PortalPrimitives";
 import {
-  SALES_LINES_DISPLAY,
   SalesBreakdown,
   SalesLines,
+  SalesPages,
+  SALES_LINES_PAGE,
+  pageLink,
+  pageNumber,
   SalesTotals,
   type GroupView,
 } from "@/features/portal/SalesAnalytics";
@@ -20,6 +23,15 @@ import {
   loadSalespeople,
   loadScopedCustomers,
 } from "@/lib/sales/queries";
+import { TrendChart } from "@/components/charts/TrendChart";
+import { trendMode } from "@/features/portal/trend-modes";
+import { danasBeograd, precica } from "@/lib/dates/dmy.mjs";
+import { dmy, percent } from "@/lib/ordering/panelFormat.mjs";
+import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
+import { concentration } from "@/lib/sales/totals.mjs";
+import { dayCount, earlierRanges, fillRanges, trendRanges, trendUnit } from "@/lib/sales/trend.mjs";
+import type { PortalUser } from "@/lib/authz/session";
+import type { SalesFilter } from "@/lib/sales/queries";
 import { normalizeSalesFilter } from "@/lib/sales/filterInput.mjs";
 import { readPortalPeriod } from "@/lib/portal/period";
 import { BRAND_PREFIXES } from "@/lib/procurement/suggest.mjs";
@@ -34,13 +46,15 @@ export const metadata = { title: "Analitika" };
 export const dynamic = "force-dynamic";
 
 /** Kartice iznad filtera: najčešći pogledi menadžera prodaje, bez traženja polja „Prikaz“. */
-const TABS: { key: GroupView; label: string }[] = [
+const TABS: { key: GroupView | "stavke"; label: string }[] = [
   { key: "brendovi", label: "Izlaznost po brendovima" },
   { key: "kupci", label: "Izlaznost po kupcima" },
   { key: "artikli", label: "Po artiklima" },
   { key: "komercijalisti", label: "Po komercijalistima" },
   { key: "grupe", label: "Po grupama proizvoda" },
+  { key: "stavke", label: "Stavke faktura" },
 ];
+
 
 const VIEWS: { key: GroupView; label: string }[] = [
   { key: "kupci", label: "Po kupcu" },
@@ -89,10 +103,15 @@ export default async function AnalyticsPage({
   // Neispravan datum ili ID iz adrese ne sme da obori stranu (B7).
   // Period iz adrese ili zapamćen sa drugog ekrana portala (Kupci, kartica kupca, Prodaja, Analitika).
   const period = await readPortalPeriod(params);
-  const applied = { ...params, from: period.from ?? "", to: period.to ?? "" };
+  // Bez izabranog perioda: poslednjih 30 dana, da se odmah vidi i poređenje. „Sve vreme“ ostaje na izbor.
+  const last30 = precica("30_dana", danasBeograd());
+  const fresh = period.source === "podrazumevano";
+  const applied = { ...params, from: fresh ? last30.od : (period.from ?? ""), to: fresh ? last30.do : (period.to ?? "") };
   const filter = normalizeSalesFilter(applied);
   const view = (VIEWS.find((item) => item.key === params.prikaz)?.key ??
     "kupci") as GroupView;
+  const showLines = params.prikaz === "stavke";
+  const page = pageNumber(params.strana);
 
   const previousWindow = previousRange(
     filter.from ?? undefined,
@@ -105,15 +124,17 @@ export default async function AnalyticsPage({
     rows,
     byCustomer,
     lines,
+    trend,
     previous,
     customers,
     salespeople,
     productGroups,
   ] = await Promise.all([
     loadSalesSummary(user, filter),
-    loadSalesBreakdown(user, filter, view),
-    view === "kupci" ? null : loadSalesBreakdown(user, filter, "kupci"),
-    loadSalesLines(user, filter, SALES_LINES_DISPLAY),
+    showLines ? [] : loadSalesBreakdown(user, filter, view),
+    view === "kupci" || showLines ? null : loadSalesBreakdown(user, filter, "kupci"),
+    showLines ? loadSalesLines(user, filter, SALES_LINES_PAGE, (page - 1) * SALES_LINES_PAGE) : [],
+    loadTrend(user, filter),
     previousWindow
       ? loadSalesSummary(user, { ...filter, ...previousWindow })
       : null,
@@ -124,12 +145,15 @@ export default async function AnalyticsPage({
   // Filter po dodeli ima smisla samo ko vidi sve kupce.
   const reps = seesAllCustomers(user) ? await listSalesReps() : [];
 
+  const share = view === "kupci" && rows.length > 10 ? concentration(rows) : null;
+  const topTen = share === null ? "" : ` Deset najvećih čini ${percent(share)} prometa.`;
+
   return (
     <>
       <PageHeader
         eyebrow="Pregled"
         title="Analitika"
-        description="Bruto, povrati, korekcije i neto promet nad uvezenim fakturama. Pokazatelji naplate nisu deo ovog izvora podataka."
+        description="Promet, rabat i fakture za izabrani period."
         actions={<Link href="/portal/analitika/godine" className="portal-button">Prodaja po godinama</Link>}
       />
 
@@ -138,7 +162,7 @@ export default async function AnalyticsPage({
           const next = new URLSearchParams(
             Object.entries(params).filter(
               (e): e is [string, string] =>
-                typeof e[1] === "string" && e[1] !== "" && e[0] !== "kupac" && e[0] !== "brend",
+                typeof e[1] === "string" && (e[1] !== "" || e[0] === "from" || e[0] === "to") && e[0] !== "kupac" && e[0] !== "brend" && e[0] !== "strana",
             ),
           );
           next.set("prikaz", tab.key);
@@ -146,8 +170,9 @@ export default async function AnalyticsPage({
             <Link
               key={tab.key}
               href={`/portal/analitika?${next.toString()}`}
-              data-active={view === tab.key ? "true" : undefined}
-              aria-current={view === tab.key ? "page" : undefined}
+              scroll={false}
+              data-active={tab.key === (showLines ? "stavke" : view) ? "true" : undefined}
+              aria-current={tab.key === (showLines ? "stavke" : view) ? "page" : undefined}
             >
               {tab.label}
             </Link>
@@ -165,8 +190,8 @@ export default async function AnalyticsPage({
           brands: BRANDS,
         }}
         applied={applied}
-        views={VIEWS}
-        exportView={view}
+        view={showLines ? "stavke" : view}
+        exportView={showLines ? "stavke" : view}
         salespersonOnInvoices={
           summary.lineCount === 0 || summary.linesWithSalesperson > 0
         }
@@ -178,7 +203,7 @@ export default async function AnalyticsPage({
             <h2>Ukupno u periodu</h2>
             <p>
               {previousWindow
-                ? `Poređenje sa prethodnim periodom ${previousWindow.from} — ${previousWindow.to}.`
+                ? `Poređenje sa periodom ${dmy(previousWindow.from)} – ${dmy(previousWindow.to)}.`
                 : "Zadajte period da bi se prikazalo poređenje sa prethodnim periodom."}
             </p>
           </div>
@@ -187,16 +212,18 @@ export default async function AnalyticsPage({
           totals={summary}
           previous={previous}
           byCustomer={byCustomer ?? rows}
+          lead
         />
+        {trend ? <TrendChart modes={[trend]} label="Kretanje prometa" legend={{ now: "neto promet", before: "prethodni period" }} /> : null}
       </section>
 
-      <section className="portal-panel">
+      {showLines ? null : <section className="portal-panel">
         <div className="portal-section-header">
           <div>
             <h2>{VIEWS.find((item) => item.key === view)?.label}</h2>
             <p>
               {view === "kupci"
-                ? "Naziv kupca otvara njegove fakture, a „artikli →“ šta je kupovao."
+                ? "Naziv kupca otvara njegove fakture, a „artikli →“ šta je kupovao." + topTen
                 : view === "brendovi"
                   ? "„artikli →“ otvara artikle tog brenda. Rabat je prosečan, na VP vrednost prodatog."
                   : view === "komercijalisti"
@@ -215,9 +242,10 @@ export default async function AnalyticsPage({
             const next = new URLSearchParams(
               Object.entries(params).filter(
                 (e): e is [string, string] =>
-                  typeof e[1] === "string" && e[1] !== "",
+                  typeof e[1] === "string" && (e[1] !== "" || e[0] === "from" || e[0] === "to"),
               ),
             );
+            next.delete("strana");
             next.set("prikaz", "artikli");
             if (view === "kupci" && row.customerId)
               next.set("kupac", row.customerId);
@@ -227,20 +255,54 @@ export default async function AnalyticsPage({
           }}
           rowHrefLabel="artikli →"
         />
-      </section>
+      </section>}
 
-      <section className="portal-panel">
-        <div className="portal-section-header">
-          <div>
-            <h2>Stavke faktura</h2>
-            <p>
-              Najniži nivo: pojedinačne stavke. Broj fakture vodi na ceo
-              dokument.
-            </p>
+      {showLines ? (
+        <section className="portal-panel">
+          <div className="portal-section-header">
+            <div>
+              <h2>Stavke faktura</h2>
+              <p>Najnovije su prve. Broj fakture vodi na ceo dokument.</p>
+            </div>
           </div>
-        </div>
-        <SalesLines lines={lines} totalLines={summary.lineCount} />
-      </section>
+          <SalesLines lines={lines} totalLines={summary.lineCount} paged />
+          <SalesPages page={page} total={summary.lineCount} size={SALES_LINES_PAGE} href={(n) => pageLink("/portal/analitika", params, n)} />
+        </section>
+      ) : null}
     </>
   );
+}
+
+/** Kretanje neto prometa sa istim filterima kao brojke iznad; `null` kada period ima samo jedan deo. */
+async function loadTrend(user: PortalUser, filter: SalesFilter) {
+  const today = belgradeDate(new Date());
+  const span = filter.from && filter.to ? dayCount(filter.from, filter.to) : 0;
+  const earliest = filter.from && span ? precedingStart(filter.from, span) : filter.from;
+  const rows = await loadSalesBreakdown(user, { ...filter, from: earliest }, "dani");
+  const days = rows.map((r) => ({ day: r.key, net: r.net, invoiceCount: r.invoiceCount }));
+  // Bez prometa u zadatom periodu ostaje ravna linija, da strana ne poskoči pri promeni filtera.
+  if (!days.length && !filter.from) return null;
+  const first = days.reduce((min, d) => (d.day < min ? d.day : min), today);
+  const from = filter.from ?? first;
+  // „Ovaj mesec“ i „Ova godina“ traju i posle danas; dani koji nisu došli nisu nula.
+  const to = !filter.to || filter.to > today ? today : filter.to;
+  if (from > to) return null;
+  const unit = trendUnit(from, to);
+  const ranges = trendRanges(from, to, unit);
+  if (ranges.length < 2) return null;
+  const keep = new URLSearchParams();
+  for (const [name, value] of [["kupac", filter.customerId], ["komercijalista", filter.salespersonId], ["zaduzen", filter.assignedTo], ["grupa", filter.productGroup], ["brend", filter.brand]] as const)
+    if (value) keep.set(name, value);
+  return trendMode({
+    key: "period",
+    name: "Period",
+    unit,
+    buckets: fillRanges(days, ranges),
+    before: span ? earlierRanges(days, ranges, span) : null,
+    href: unit === "dan" ? undefined : (b) => `/portal/analitika?from=${b.from}&to=${b.to}${keep.size ? `&${keep.toString()}` : ""}`,
+  });
+}
+
+function precedingStart(from: string, span: number) {
+  return new Date(Date.parse(`${from}T00:00:00Z`) - span * 86_400_000).toISOString().slice(0, 10);
 }

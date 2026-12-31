@@ -18,6 +18,7 @@ import { BackupStatusPanel } from "@/features/portal/BackupStatusPanel";
 import { loadBackupStatus } from "@/lib/backup/status-service";
 import { dmy, dmyTime } from "@/lib/ordering/panelFormat.mjs";
 import { dueFollowUps } from "@/lib/sales-tools/customer-desk-service";
+import { OwnerHome } from "@/features/portal/OwnerHome";
 import { autoRefreshReceivables, debtsByCustomer, latestSnapshot } from "@/lib/sales-tools/receivables-service";
 
 
@@ -52,6 +53,9 @@ export default async function PortalHomePage() {
   const [debtSnap, debts] = seesDebt ? await Promise.all([latestSnapshot(), debtsByCustomer(user)]) : [null, []];
   const debtTotal = debts.reduce((s, d) => s + d.total, 0);
   const debtOverdue = debts.reduce((s, d) => s + d.overdueTotal, 0);
+
+  // Vlasnik: promet, cilj i ono što čeka njegovu odluku umesto pojedinačnih panela.
+  const owner = hasDocs && can(user, "view:analitika") && can(user, "prices:oversee") && !scoped;
 
   // Komercijalista: prvo posao (podsetnici, dugovanja, preporuke), stanje podataka na kraju.
   const dataPanel = (
@@ -122,7 +126,9 @@ export default async function PortalHomePage() {
         eyebrow="Pregled"
         title={`Dobar dan, ${user.name.split(" ")[0]}`}
         description={
-          scoped
+          owner
+            ? "Promet, mesečni cilj i ono što danas čeka Vašu odluku. Brojke se odnose na sve kupce."
+            : scoped
             ? `Prijavljeni ste kao ${ROLE_LABELS[user.role]}. Brojke ispod se odnose samo na Vaše dodeljene kupce.`
             : `Prijavljeni ste kao ${ROLE_LABELS[user.role]}. Brojke ispod se odnose na sve kupce.`
         }
@@ -130,7 +136,17 @@ export default async function PortalHomePage() {
 
       {backups !== undefined ? <BackupStatusPanel items={backups} compact /> : null}
 
-      {showSignals ? (
+      {owner ? (
+        <OwnerHome
+          user={user}
+          followUps={followUps}
+          debts={debtSnap ? debts : null}
+          customersToCall={state.recommendations.asOfDate ? state.recommendations.customersNeedingAttention : 0}
+          accountsWaiting={accounts?.awaitingVerification ?? 0}
+        />
+      ) : null}
+
+      {showSignals && !owner ? (
         <section className="portal-panel">
           <div className="portal-section-header">
             <div>
@@ -160,7 +176,7 @@ export default async function PortalHomePage() {
         </section>
       ) : null}
 
-      {seesDebt && debtSnap ? (
+      {seesDebt && debtSnap && !owner ? (
         <section className="portal-panel">
           <div className="portal-section-header">
             <div>
@@ -182,7 +198,7 @@ export default async function PortalHomePage() {
 
       {scoped ? null : dataPanel}
 
-      {showSignals && hasDocs ? (
+      {showSignals && hasDocs && !owner ? (
         <section className="portal-panel">
           <div className="portal-section-header">
             <div>
@@ -227,7 +243,7 @@ export default async function PortalHomePage() {
 
       {scoped ? dataPanel : null}
 
-      {accounts ? (
+      {accounts && !owner ? (
         <section className="portal-panel">
           <div className="portal-section-header">
             <div>

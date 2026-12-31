@@ -1,5 +1,9 @@
 import { DateRangeField } from "@/components/portal/DateRangeField";
 import { PhaseNotice } from "@/components/portal/PhaseNotice";
+import Link from "next/link";
+import { periodName } from "@/lib/portal/periodShortcuts.mjs";
+import { FilterForm, FilterPop, FilterSelect } from "./FilterBar";
+import styles from "./SalesFilters.module.css";
 
 export interface FilterOptions {
   customers: { id: string; name: string }[];
@@ -23,23 +27,24 @@ export interface AppliedFilter {
 }
 
 /**
- * Filteri kao obična HTML forma sa GET metodom.
+ * Filteri u jednom redu: period, kupac, brend, „Još filtera“ i izvoz.
  *
- * Stanje živi u adresi, pa je pretraga deljiva, može se sačuvati kao obeleživač
- * i preživljava osvežavanje — bez klijentskog stanja koje bi se izgubilo.
+ * Stanje živi u adresi (GET), pa je pretraga deljiva i preživljava osvežavanje.
+ * Izbor se primenjuje odmah.
  */
 export function SalesFilters({
   action,
   options,
   applied,
-  views,
+  view,
   exportView,
   salespersonOnInvoices,
 }: {
   action: string;
   options: FilterOptions;
   applied: AppliedFilter;
-  views?: { key: string; label: string }[];
+  /** Izabrani prikaz (kartice iznad filtera), da ga filter ne vrati na podrazumevani. */
+  view?: string;
   exportView: string;
   /**
    * Da li učitane fakture uopšte nose komercijalistu. Fakture iz PDF uvoza ga
@@ -62,139 +67,90 @@ export function SalesFilters({
   if (applied.brend) exportParams.set("brand", applied.brend);
   const reps = options.reps ?? [];
 
-  return (
-    <section className="portal-panel">
-      <form action={action} method="get" className="portal-settings-form">
-        <DateRangeField
-          nameOd="from"
-          nameDo="to"
-          defaultOd={applied.from}
-          defaultDo={applied.to}
-          zapamti
-        />
-        <label>
-          <span>Kupac</span>
-          <select name="kupac" defaultValue={applied.kupac ?? ""}>
-            <option value="">svi kupci</option>
-            {options.customers.map((customer) => (
-              <option key={customer.id} value={customer.id}>
-                {customer.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {reps.length > 0 ? (
-          <label>
-            <span>Zadužen komercijalista</span>
-            <select name="zaduzen" defaultValue={applied.zaduzen ?? ""} aria-describedby="filter-zaduzen-napomena">
-              <option value="">svi</option>
-              {reps.map((person) => (
-                <option key={person.id} value={person.id}>
-                  {person.name}
-                </option>
-              ))}
-              <option value="bez">bez komercijaliste</option>
-            </select>
-            <small id="filter-zaduzen-napomena">
-              Po današnjoj dodeli kupca: ceo promet tih kupaca, i iz perioda pre dodele.
-            </small>
-          </label>
-        ) : null}
-        <label>
-          <span>Komercijalista</span>
-          <select
-            name="komercijalista"
-            defaultValue={applied.komercijalista ?? ""}
-            disabled={nemaKomercijaliste && !applied.komercijalista}
-            aria-describedby={
-              nemaKomercijaliste ? "filter-komercijalista-napomena" : undefined
-            }
-          >
-            <option value="">svi</option>
-            {options.salespeople.map((person) => (
-              <option key={person.id} value={person.id}>
-                {person.name}
-              </option>
-            ))}
-          </select>
-          {nemaKomercijaliste ? (
-            <small id="filter-komercijalista-napomena">
-              Fakture iz PDF uvoza nemaju upisanog komercijalistu, pa ovaj
-              filter za sada ne daje rezultate.
-            </small>
-          ) : null}
-        </label>
-        {options.brands && options.brands.length > 0 ? (
-          <label>
-            <span>Brend</span>
-            <select name="brend" defaultValue={applied.brend ?? ""}>
-              <option value="">svi brendovi</option>
-              {options.brands.map((b) => (
-                <option key={b} value={b}>
-                  {b}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        <label>
-          <span>Grupa proizvoda</span>
-          <select
-            name="grupa"
-            defaultValue={applied.grupa ?? ""}
-            disabled={nemaGrupa && !applied.grupa}
-            aria-describedby={nemaGrupa ? "filter-grupa-napomena" : undefined}
-          >
-            <option value="">sve grupe</option>
-            {options.productGroups.map((group) => (
-              <option key={group} value={group}>
-                {group}
-              </option>
-            ))}
-          </select>
-          {nemaGrupa ? (
-            <small id="filter-grupa-napomena">
-              Grupe artikala još nisu uvezene iz BizniSoft šifarnika.
-            </small>
-          ) : null}
-        </label>
-        {views ? (
-          <label>
-            <span>Prikaz</span>
-            <select name="prikaz" defaultValue={applied.prikaz ?? views[0].key}>
-              {views.map((view) => (
-                <option key={view.key} value={view.key}>
-                  {view.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        ) : null}
-        <button type="submit" className="portal-button" data-variant="primary">
-          Primenite filtere
-        </button>
-      </form>
+  const all = (label: string, list: { value: string; label: string }[]) => [{ value: "", label }, ...list];
+  const people = (list: { id: string; name: string }[]) => list.map((p) => ({ value: p.id, label: p.name }));
+  const more = [applied.zaduzen, applied.komercijalista, applied.grupa].filter(Boolean).length;
+  const reset = new URLSearchParams();
+  if (applied.from || applied.to) {
+    reset.set("from", applied.from ?? "");
+    reset.set("to", applied.to ?? "");
+  }
+  if (view) reset.set("prikaz", view);
 
-      <div className="portal-phase-notice">
-        <h3>Izvoz trenutnog prikaza</h3>
-        <p className="portal-export-links">
-          {(["xlsx", "csv", "pdf"] as const).map((format) => (
-            <a
-              key={format}
-              className="portal-button"
-              href={`/api/portal/izvoz?format=${format}&${exportParams.toString()}`}
-            >
-              {format.toUpperCase()}
-            </a>
-          ))}
-        </p>
-        <p className="portal-phase-notice-tag">
-          Izvoz poštuje primenjene filtere i Vaš opseg pristupa, sa vremenom
-          nastanka u zaglavlju. Može sadržati više redova nego tabela na
-          ekranu.
-        </p>
+  return (
+    <FilterForm action={action} label="Filteri">
+      <FilterPop label={periodName(applied.from ?? "", applied.to ?? "")} active={Boolean(applied.from || applied.to)}>
+        <div className={styles.period}>
+          <DateRangeField
+            key={`${applied.from}|${applied.to}`}
+            nameOd="from"
+            nameDo="to"
+            defaultOd={applied.from}
+            defaultDo={applied.to}
+            zapamti
+          />
+          <button type="submit" className="portal-button" data-variant="primary">Primenite</button>
+        </div>
+      </FilterPop>
+      <FilterSelect name="kupac" label="Kupac" value={applied.kupac ?? ""} options={all("Svi kupci", people(options.customers))} />
+      {options.brands && options.brands.length > 0 ? (
+        <FilterSelect name="brend" label="Brend" value={applied.brend ?? ""} options={all("Svi brendovi", options.brands.map((b) => ({ value: b, label: b })))} />
+      ) : null}
+      <FilterPop label={more ? `Još filtera (${more})` : "Još filtera"} active={more > 0}>
+        <div className={styles.more}>
+          {reps.length > 0 ? (
+            <FilterSelect
+              wide
+              name="zaduzen"
+              label="Zadužen komercijalista"
+              value={applied.zaduzen ?? ""}
+              options={[...all("svi", people(reps)), { value: "bez", label: "bez komercijaliste" }]}
+              note="Po današnjoj dodeli kupca: ceo promet tih kupaca, i iz perioda pre dodele."
+            />
+          ) : null}
+          <FilterSelect
+            wide
+            name="komercijalista"
+            label="Komercijalista"
+            value={applied.komercijalista ?? ""}
+            options={all("svi", people(options.salespeople))}
+            disabled={nemaKomercijaliste && !applied.komercijalista}
+            note={nemaKomercijaliste ? "Fakture iz PDF uvoza nemaju upisanog komercijalistu, pa ovaj filter za sada ne daje rezultate." : undefined}
+          />
+          <FilterSelect
+            wide
+            name="grupa"
+            label="Grupa proizvoda"
+            value={applied.grupa ?? ""}
+            options={all("sve grupe", options.productGroups.map((g) => ({ value: g, label: g })))}
+            disabled={nemaGrupa && !applied.grupa}
+            note={nemaGrupa ? "Grupe artikala još nisu uvezene iz BizniSoft šifarnika." : undefined}
+          />
+        </div>
+      </FilterPop>
+      {view ? <input type="hidden" name="prikaz" value={view} /> : null}
+      {applied.kupac || applied.brend || more ? (
+        <Link className={styles.reset} href={`${action}?${reset.toString()}`} scroll={false}>Poništite filtere</Link>
+      ) : null}
+      <div className={styles.export}>
+        <FilterPop label="Izvezite" align="right">
+          <div className={styles.exportBody}>
+            <div className={styles.formats}>
+              {(["xlsx", "csv", "pdf"] as const).map((format) => (
+                <a key={format} className="portal-button" href={`/api/portal/izvoz?format=${format}&${exportParams.toString()}`}>
+                  {format.toUpperCase()}
+                </a>
+              ))}
+            </div>
+            <p>
+              Izvoz poštuje primenjene filtere i Vaš opseg pristupa, sa vremenom
+              nastanka u zaglavlju. Može sadržati više redova nego tabela na
+              ekranu.
+            </p>
+          </div>
+        </FilterPop>
       </div>
-    </section>
+    </FilterForm>
   );
 }
 

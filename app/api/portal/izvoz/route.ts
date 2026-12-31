@@ -181,7 +181,7 @@ function buildReport(
   lines: SalesLine[],
   breakdown: SalesBreakdownRow[],
   total: SalesSummary,
-  ordering: { facts: Map<string, OrderingFact>; showStock: boolean } | null = null,
+  ordering: { facts: Map<string, OrderingFact>; showStock: boolean; showCover: boolean } | null = null,
 ) {
   if (view === "stavke") {
     return {
@@ -220,7 +220,8 @@ function buildReport(
       GROUP_COLUMN[view],
       ...(qty ? ["Količina", "JM"] : []),
       ...(ordering ? ["Kupaca", "Prosek / mes. (6 mes.)"] : []),
-      ...(ordering?.showStock ? ["Lager", "Meseci zalihe"] : []),
+      ...(ordering?.showStock ? ["Lager"] : []),
+      ...(ordering?.showStock && ordering.showCover ? ["Meseci zalihe"] : []),
       "VP vrednost",
       "Rabat",
       "Rabat %",
@@ -236,7 +237,8 @@ function buildReport(
         row.label,
         ...(qty ? [row.quantity, row.unit ?? ""] : []),
         ...(ordering ? [row.customerCount, ordering.facts.get(row.key)?.monthly ?? ""] : []),
-        ...(ordering?.showStock ? [ordering.facts.get(row.key)?.stock ?? "", ordering.facts.get(row.key)?.cover ?? ""] : []),
+        ...(ordering?.showStock ? [ordering.facts.get(row.key)?.stock ?? ""] : []),
+        ...(ordering?.showStock && ordering.showCover ? [ordering.facts.get(row.key)?.cover ?? ""] : []),
         row.listValue,
         ...rabat(row),
         row.gross,
@@ -250,7 +252,8 @@ function buildReport(
         "UKUPNO",
         ...(qty ? ["", ""] : []),
         ...(ordering ? [total.customerCount, ""] : []),
-        ...(ordering?.showStock ? ["", ""] : []),
+        ...(ordering?.showStock ? [""] : []),
+        ...(ordering?.showStock && ordering.showCover ? [""] : []),
         total.listValue,
         ...rabat(total),
         total.gross,

@@ -272,6 +272,8 @@ export function SalesBreakdown({
   ordering?: {
     facts: ReadonlyMap<string, { stock: number | null; monthly: number | null; cover: number | null }>;
     showStock: boolean;
+    /** `false` za komercijalistu: prosek je samo njegovih kupaca, pa lager ÷ prosek nije pokrivenost. */
+    showCover?: boolean;
   } | null;
   /** Analitika, grupe: razvijena grupa prikazuje podgrupe (brendove) ispod sebe. */
   nested?: {
@@ -288,7 +290,8 @@ export function SalesBreakdown({
   const showQty = view === "artikli";
   const showOrder = showQty && Boolean(ordering);
   const showStock = showOrder && Boolean(ordering?.showStock);
-  const cols = (adj ? 10 : 6) + (showQty ? 1 : 0) + (showOrder ? 2 : 0) + (showStock ? 2 : 0);
+  const showCover = showStock && ordering?.showCover !== false;
+  const cols = (adj ? 10 : 6) + (showQty ? 1 : 0) + (showOrder ? 2 : 0) + (showStock ? 1 : 0) + (showCover ? 1 : 0);
   // Udeo se meri prema celom pozitivnom prometu, a dužina trake prema najvećem redu.
   const positive = rows.reduce((sum, row) => sum + Math.max(0, row.net), 0);
   const largest = rows.reduce((max, row) => Math.max(max, row.net), 0);
@@ -362,9 +365,11 @@ export function SalesBreakdown({
               {showStock ? (
                 <>
                   <td className="portal-table-number" data-sort-value={String(f?.stock ?? -1)}>{f?.stock == null ? "—" : QTY.format(f.stock)}</td>
-                  <td className="portal-table-number" data-sort-value={String(f?.cover ?? 9999)}>
-                    {f?.cover == null ? "—" : <span className="sales-cover" data-low={f.cover < 1 ? "" : undefined}>{QTY.format(f.cover)}</span>}
-                  </td>
+                  {showCover ? (
+                    <td className="portal-table-number" data-sort-value={String(f?.cover ?? 9999)}>
+                      {f?.cover == null ? "—" : <span className="sales-cover" data-low={f.cover < 1 ? "" : undefined}>{QTY.format(f.cover)}</span>}
+                    </td>
+                  ) : null}
                 </>
               ) : null}
             </>
@@ -414,7 +419,7 @@ export function SalesBreakdown({
             {showStock ? (
               <>
                 <th scope="col">Lager</th>
-                <th scope="col" title="Lager ÷ prosečna mesečna prodaja">Meseci zalihe</th>
+                {showCover ? <th scope="col" title="Lager ÷ prosečna mesečna prodaja">Meseci zalihe</th> : null}
               </>
             ) : null}
             <th scope="col">VP vrednost</th>
@@ -455,12 +460,8 @@ export function SalesBreakdown({
                   <td className="portal-table-number">—</td>
                 </>
               ) : null}
-              {showStock ? (
-                <>
-                  <td className="portal-table-number">—</td>
-                  <td className="portal-table-number">—</td>
-                </>
-              ) : null}
+              {showStock ? <td className="portal-table-number">—</td> : null}
+              {showCover ? <td className="portal-table-number">—</td> : null}
               <td className="portal-table-number">
                 {money(totals.listValue)}
                 {comparison?.totals ? <Delta now={totals.listValue} before={comparison.totals.listValue} label={comparison.label} /> : null}

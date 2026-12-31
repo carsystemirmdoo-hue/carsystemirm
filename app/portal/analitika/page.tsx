@@ -301,7 +301,7 @@ export default async function AnalyticsPage({
                     : view === "grupe"
                       ? "Grupe su kategorije sa sajta; ▸ razvija grupu po brendu. Kvačicom izaberite grupe ili brendove — kartice, grafikon i ostale kartice tada pokazuju samo izabrano."
                       : view === "artikli"
-                        ? `Kvačicom izaberite artikle — kartice, grafikon i ostale kartice tada pokazuju samo izabrano. Prosek / mes. je za poslednjih 6 meseci${ordering?.showStock ? `; lager i meseci zalihe po lageru od ${ordering.stockDate ? dmy(ordering.stockDate) : "poslednjeg uvoza"}` : ""}.`
+                        ? `Kvačicom izaberite artikle — kartice, grafikon i ostale kartice tada pokazuju samo izabrano. Prosek / mes. je za poslednjih 6 meseci${seesAllCustomers(user) ? "" : " i samo za Vaše kupce"}${ordering?.showStock ? `; lager${ordering.showCover ? " i meseci zalihe" : " cele firme"} po lageru od ${ordering.stockDate ? dmy(ordering.stockDate) : "poslednjeg uvoza"}` : ""}.`
                         : daysBlocked
                       ? `Prikaz po danu traži period od najviše ${DANI_MAX} dana — zadajte Od i Do iznad (npr. „Ovaj mesec"). Izvoz radi i za duži period.`
                       : view === "dani" || view === "meseci" || view === "godine"

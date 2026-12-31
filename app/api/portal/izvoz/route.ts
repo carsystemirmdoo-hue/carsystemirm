@@ -207,9 +207,12 @@ function buildReport(
   }
 
   // Zbirovi po grupi i UKUPNO dolaze iz baze, nad celim filtriranim skupom.
+  // Po artiklu i količina sa JM (zbir količina različitih artikala nema smisla, pa ga nema u UKUPNO).
+  const qty = view === "artikli";
   return {
     columns: [
       GROUP_COLUMN[view],
+      ...(qty ? ["Količina", "JM"] : []),
       "VP vrednost",
       "Rabat",
       "Rabat %",
@@ -223,6 +226,7 @@ function buildReport(
     rows: [
       ...breakdown.map((row) => [
         row.label,
+        ...(qty ? [row.quantity, row.unit ?? ""] : []),
         row.listValue,
         ...rabat(row),
         row.gross,
@@ -234,6 +238,7 @@ function buildReport(
       ]),
       [
         "UKUPNO",
+        ...(qty ? ["", ""] : []),
         total.listValue,
         ...rabat(total),
         total.gross,

@@ -77,6 +77,7 @@ test("grupe, podgrupe i izbor artikala", async (t) => {
 
   const articles = await loadSalesBreakdown(viewer, filter, "artikli");
   assert.equal(articles[0].key, ids["800001"], "ključ artikla je ID");
+  assert.equal(articles[0].quantity, 1, "prodata količina po artiklu");
 
   const picked = await loadSalesSummary(viewer, { ...filter, articleIds: [ids["800002"], ids["800003"]] });
   assert.equal(picked.net, 120);

@@ -22,6 +22,8 @@ const MONEY2 = new Intl.NumberFormat("sr-Latn-RS", {
   maximumFractionDigits: 2,
 });
 
+const QTY = new Intl.NumberFormat("sr-Latn-RS", { maximumFractionDigits: 3 });
+
 /** Zaokruženo na ceo dinar (tabele; valuta je u zaglavlju kolone). */
 export function money(value: number | null) {
   return value === null ? "—" : MONEY.format(value);
@@ -277,7 +279,8 @@ export function SalesBreakdown({
   const earlierChild = nested?.earlier ? new Map(nested.earlier.map((row) => [row.key, row])) : null;
   const earlier = comparison ? new Map(comparison.rows.map((row) => [row.key, row])) : null;
   const adj = hasAdjustments(totals);
-  const cols = adj ? 10 : 6;
+  const showQty = view === "artikli";
+  const cols = (adj ? 10 : 6) + (showQty ? 1 : 0);
   // Udeo se meri prema celom pozitivnom prometu, a dužina trake prema najvećem redu.
   const positive = rows.reduce((sum, row) => sum + Math.max(0, row.net), 0);
   const largest = rows.reduce((max, row) => Math.max(max, row.net), 0);
@@ -331,6 +334,17 @@ export function SalesBreakdown({
             </span>
           </span>
         </th>
+        {showQty ? (
+          <td className="portal-table-number" data-sort-value={String(row.quantity)}>
+            {QTY.format(row.quantity)}
+            {row.unit ? <small className="portal-table-sub"> {row.unit.toLowerCase()}</small> : null}
+            {before ? (
+              <small className="sales-compare-line">
+                <span className="sales-prev">{before.get(row.key) ? QTY.format(before.get(row.key)!.quantity) : "—"}</span>
+              </small>
+            ) : null}
+          </td>
+        ) : null}
         <td className="portal-table-number">
           {money(row.listValue)}
           {before ? <Delta now={row.listValue} before={before.get(row.key)?.listValue ?? null} label={comparison!.label} /> : null}
@@ -365,6 +379,7 @@ export function SalesBreakdown({
         <thead>
           <tr>
             <th scope="col">{GROUP_LABELS[view]}</th>
+            {showQty ? <th scope="col">Količina</th> : null}
             <th scope="col">VP vrednost</th>
             <th scope="col">Rabat</th>
             {adj ? (
@@ -396,6 +411,7 @@ export function SalesBreakdown({
           ) : (
             <tr>
               <th scope="row">UKUPNO</th>
+              {showQty ? <td className="portal-table-number">—</td> : null}
               <td className="portal-table-number">
                 {money(totals.listValue)}
                 {comparison?.totals ? <Delta now={totals.listValue} before={comparison.totals.listValue} label={comparison.label} /> : null}

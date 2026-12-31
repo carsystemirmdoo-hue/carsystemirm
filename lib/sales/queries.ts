@@ -181,6 +181,8 @@ export interface SalesSummary {
   listValue: number;
   returnValue: number;
   returnedQuantity: number;
+  /** Prodata količina umanjena za fizičke povrate (korekcije vrednosti ne menjaju količinu). */
+  quantity: number;
   correctionValue: number;
   unknownNegativeValue: number;
   unknownNegativeCount: number;
@@ -199,6 +201,8 @@ export interface SalesBreakdownRow extends SalesSummary {
   label: string;
   /** Za prikaz po kupcu: ID za drill-down. */
   customerId: string | null;
+  /** Prikaz po artiklu: jedinica mere artikla (količina se sabira samo u istoj JM). */
+  unit?: string | null;
 }
 
 /** `podgrupe`: grupa › brend (ključ „abrazivi|C.A.R.FIT“), za razvijenu grupu u Analitici. */
@@ -230,6 +234,7 @@ function agregatPolja() {
     listValue: sql<string>`round(coalesce(sum(${invoiceLines.quantity} * ${invoiceLines.unitPrice}) FILTER (WHERE ${iznos} >= 0), 0), 2)`,
     returnValue: sql<string>`round(coalesce(sum(${iznos}) FILTER (WHERE ${povrat}), 0), 2)`,
     returnedQuantity: sql<string>`round(coalesce(sum(${invoiceLines.quantity}) FILTER (WHERE ${povrat}), 0), 3)`,
+    quantity: sql<string>`round(coalesce(sum(${invoiceLines.quantity}) FILTER (WHERE ${iznos} >= 0 OR ${povrat}), 0), 3)`,
     correctionValue: sql<string>`round(coalesce(sum(${iznos}) FILTER (WHERE ${korekcija}), 0), 2)`,
     unknownNegativeValue: sql<string>`round(coalesce(sum(${iznos}) FILTER (WHERE ${nerazvrstano}), 0), 2)`,
     unknownNegativeCount: sql<number>`(count(*) FILTER (WHERE ${nerazvrstano}))::int`,
@@ -249,6 +254,7 @@ function uBrojeve<T extends Record<string, unknown>>(row: T): SalesSummary {
     listValue: Number(row.listValue),
     returnValue: Number(row.returnValue),
     returnedQuantity: Number(row.returnedQuantity),
+    quantity: Number(row.quantity ?? 0),
     correctionValue: Number(row.correctionValue),
     unknownNegativeValue: Number(row.unknownNegativeValue),
     unknownNegativeCount: Number(row.unknownNegativeCount),
@@ -263,7 +269,7 @@ function uBrojeve<T extends Record<string, unknown>>(row: T): SalesSummary {
 }
 
 const PRAZAN_ZBIR: SalesSummary = {
-  gross: 0, listValue: 0, returnValue: 0, returnedQuantity: 0, correctionValue: 0,
+  gross: 0, listValue: 0, returnValue: 0, returnedQuantity: 0, quantity: 0, correctionValue: 0,
   unknownNegativeValue: 0, unknownNegativeCount: 0, net: 0, invoiceCount: 0,
   lineCount: 0, negativeLineCount: 0, linesWithSalesperson: 0,
   firstIssuedOn: null, lastIssuedOn: null,
@@ -375,7 +381,7 @@ export async function loadSalesBreakdown(
   const k = kljuc[view];
 
   const rows = await getDb()
-    .select({ key: k.key, label: k.label, customerId: k.customerId, ...agregatPolja() })
+    .select({ key: k.key, label: k.label, customerId: k.customerId, unit: sql<string | null>`max(${articles.unit})`, ...agregatPolja() })
     .from(invoiceLines)
     .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
     .innerJoin(customers, eq(customers.id, invoices.customerId))
@@ -398,6 +404,7 @@ export async function loadSalesBreakdown(
           ? String(row.key).split("|").slice(1).join("|")
           : String(row.label),
     customerId: (row.customerId as string | null) ?? null,
+    unit: view === "artikli" ? ((row.unit as string | null) ?? null) : null,
     ...uBrojeve(row),
   }));
 }

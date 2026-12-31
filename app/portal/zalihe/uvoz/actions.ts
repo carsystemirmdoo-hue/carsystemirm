@@ -7,7 +7,7 @@ import { requireCapability, requireSessionMfaOrReauth } from "@/lib/authz/sessio
 import { formatMegabytes } from "@/lib/import/upload-limits.mjs";
 import { MAX_STOCK_FILE_BYTES } from "@/lib/stock/readStockFile.mjs";
 import { settleArrivals } from "@/lib/procurement/incoming-service";
-import { confirmStockImport, discardStockImport, StockImportError, uploadStockReport } from "@/lib/stock/stock-import-service";
+import { confirmStockImport, discardStockImport, saveHistoricalMonthEnd, StockImportError, uploadStockReport } from "@/lib/stock/stock-import-service";
 
 /*
  * Lager — serverske akcije (dok. 65). Svaka SAMA proverava `imports:write` (vlasnik i
@@ -97,4 +97,23 @@ export async function discardStockAction(_prev: StockImportActionState, formData
   }
   revalidatePath(PATH);
   redirect(`${PATH}/${importId}?ishod=odbaceno`);
+}
+
+/** Istorijski izvoz na poslednji dan meseca → samo stanje tog meseca (0070); važeći lager se ne menja. */
+export async function saveMonthEndAction(_prev: StockImportActionState, formData: FormData): Promise<StockImportActionState> {
+  const importId = String(formData.get("importId") ?? "");
+  const back = decisionPath(importId);
+  const actor = sameActor(await requireCapability("imports:write", back), await requireSessionMfaOrReauth(back));
+  if (formData.get("potvrda") !== "da") return { error: "Potvrdite da je izvoz stanje na poslednji dan meseca.", ok: null };
+  try {
+    await saveHistoricalMonthEnd(actor, { importId, note: String(formData.get("napomena") ?? "") });
+  } catch (error) {
+    if (decided(error)) redirect(`${PATH}/${importId}?ishod=vec-odluceno`);
+    const m = message(error);
+    if (m) return { error: m, ok: null };
+    throw error;
+  }
+  revalidatePath(PATH);
+  revalidatePath("/portal/zalihe/kraj-meseca");
+  redirect(`${PATH}/${importId}?ishod=kraj-meseca`);
 }

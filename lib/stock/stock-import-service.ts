@@ -20,7 +20,9 @@ import { buildArticleIndex, codeKey, linkLine, wholePacks } from "@/lib/stock/st
  *  - Isti fajl (SHA-256) ne pravi duplikat; neuspešan fajl se beleži kao 'neuspesno' i
  *    ne menja važeći snimak.
  *  - Potvrda je jedna transakcija sa zaključavanjem reda: ili je snimak važeći, ili nije.
- *  - Čuvaju se šifra, naziv i izvorna količina; cene i marže iz izveštaja nikad.
+ *  - Čuvaju se šifra, naziv, izvorna količina i VP cena (0070, samo kada izveštaj kaže da je
+ *    veleprodajna); nabavna cena, vrednosti i marže iz izveštaja nikad.
+ *  - Svaka potvrda upisuje i stanje svog meseca (`stock_month_end`, trajno).
  */
 
 export class StockImportError extends Error {
@@ -60,6 +62,8 @@ export type StockImportSummary = {
   control: Record<string, unknown>;
   sheet: string | null;
   stockFilter: string | null;
+  /** 0070: „vp“ kada izveštaj navodi veleprodajnu cenu (čuva se uz stavke). */
+  priceKind?: "vp" | null;
   /** Stavke kod kojih se JM iz izveštaja razlikuje od potvrđene JM pakovanja (do 500). */
   jmRazlike?: { sifra: string; izvestaj: string; potvrdjeno: string }[];
   jmIzIzvestaja?: boolean;
@@ -127,6 +131,89 @@ async function applyRetention(tx: TxLike) {
 }
 
 /* =========================================================================
+ * Lager na kraju meseca (0070)
+ * ====================================================================== */
+
+/** Pre migracije 0070 nema ni kolone VP cene ni snimaka meseca: uvoz i potvrda rade kao ranije. */
+async function hasMonthEnd(q: TxLike): Promise<boolean> {
+  const [row] = [...(await q.execute<{ ok: boolean }>(sql`SELECT to_regprocedure('stock_month_end_replace(uuid, text)') IS NOT NULL AS ok`))];
+  return Boolean(row?.ok);
+}
+
+const vpPriceOf = (l: { vpPrice?: number | null }) => (typeof l.vpPrice === "number" && Number.isFinite(l.vpPrice) && l.vpPrice >= 0 ? l.vpPrice.toFixed(2) : null);
+
+/** Snimak meseca iz uvoza kroz ograničen postupak u bazi (aplikacija nema DELETE nad snimcima). */
+async function replaceMonthEnd(tx: TxLike, importId: string, source: "potvrda" | "istorija") {
+  const [row] = [...(await tx.execute<{ month: string; written: number; replaced: boolean }>(sql`
+    SELECT month::text AS month, written, replaced FROM stock_month_end_replace(${importId}::uuid, ${source})`))];
+  return { month: row?.month ?? null, written: Number(row?.written ?? 0), replaced: Boolean(row?.replaced) };
+}
+
+export const isMonthEnd = (iso: string | null | undefined) => {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.getUTCDate() === 1;
+};
+
+/**
+ * Istorijski izvoz „Stanje zaliha“ na poslednji dan ranijeg meseca → samo stanje tog meseca.
+ * Važeći lager, istorija lagera i rasprodaja se ne menjaju; otpremanje se zatvara kao „odbačeno“
+ * sa napomenom da je sačuvano kao stanje na kraju meseca.
+ */
+export async function saveHistoricalMonthEnd(actor: Actor, input: { importId: string; note?: string | null }) {
+  assertCanImport(actor);
+  const note = input.note?.trim().slice(0, 300) || null;
+  return getDb().transaction(async (tx) => {
+    await lockRetention(tx);
+    if (!(await hasMonthEnd(tx))) throw new StockImportError("nema_0070", "Čuvanje stanja na kraju meseca još nije uključeno na ovoj bazi.");
+    const [imp] = [...(await tx.execute<{ status: string; stock_date: string | null; problems: { errors?: Problem[] }; file_name: string; purged: boolean }>(sql`
+      SELECT status::text AS status, stock_date::text AS stock_date, problems, file_name, lines_purged_at IS NOT NULL AS purged
+        FROM stock_imports WHERE id = ${input.importId}::uuid FOR UPDATE`))];
+    if (!imp) throw new StockImportError("nema", "Otpremanje ne postoji.");
+    if (imp.status !== "pregled") throw new StockImportError("odluceno", "O ovom otpremanju je već odlučeno.");
+    if (imp.purged) throw new StockImportError("uklonjeno", "Stavke ovog otpremanja su uklonjene po pravilu čuvanja. Otpremite izvoz ponovo.");
+    if ((imp.problems?.errors ?? []).length) throw new StockImportError("greske", "Fajl ima greške koje blokiraju uvoz.");
+    if (!isMonthEnd(imp.stock_date)) throw new StockImportError("nije_kraj_meseca", "Stanje na kraju meseca mora biti na poslednji dan meseca (npr. 31.12.2025).");
+    const [cur] = [...(await tx.execute<{ stock_date: string | null }>(sql`
+      SELECT stock_date::text AS stock_date FROM stock_imports WHERE status = 'potvrdjeno' ORDER BY decided_at DESC LIMIT 1`))];
+    if (cur?.stock_date && imp.stock_date! >= cur.stock_date) {
+      throw new StockImportError("noviji", "Ovaj izvoz nije stariji od važećeg lagera — potvrdite ga kao važeći lager.");
+    }
+    const saved = await replaceMonthEnd(tx, input.importId, "istorija");
+    if (!saved.written) throw new StockImportError("postoji_noviji", "Za taj mesec već postoji snimak sa novijim datumom stanja.");
+    const [y, m] = imp.stock_date!.split("-");
+    await tx
+      .update(stockImports)
+      .set({ status: "odbaceno", decidedBy: actor.id, decidedAt: new Date(), decisionNote: `Sačuvano kao stanje na kraju meseca ${m}.${y} (istorijski izvoz)${note ? ` — ${note}` : ""}`.slice(0, 500) })
+      .where(and(eq(stockImports.id, input.importId), eq(stockImports.status, "pregled")));
+    await recordAudit(
+      {
+        actor: { id: actor.id, name: actor.name, role: actor.role },
+        action: AUDIT_ACTIONS.stockMonthEndSaved,
+        entityType: ENTITY,
+        entityId: input.importId,
+        entityLabel: `${imp.file_name.slice(0, 120)} — stanje ${imp.stock_date}`,
+        after: { month: saved.month, lines: saved.written, replaced: saved.replaced, source: "istorija" },
+        reason: note,
+      },
+      tx,
+    );
+    return saved;
+  });
+}
+
+/** Da li je otpremanje sačuvano kao stanje meseca (za prikaz ishoda). */
+export async function monthEndForImport(importId: string): Promise<{ month: string; source: string; lines: number } | null> {
+  const db = getDb();
+  if (!(await hasMonthEnd(db))) return null;
+  const [row] = [...(await db.execute<{ month: string; source: string; lines: number }>(sql`
+    SELECT month::text AS month, min(source) AS source, count(*)::int AS lines FROM stock_month_end
+     WHERE import_id = ${importId}::uuid GROUP BY month LIMIT 1`))];
+  return row ?? null;
+}
+
+/* =========================================================================
  * Otpremanje
  * ====================================================================== */
 
@@ -182,6 +269,7 @@ export async function uploadStockReport(actor: Actor, input: { fileName: string;
     control: r.control,
     sheet: file.sheet,
     stockFilter: r.meta.stockFilter,
+    priceKind: r.meta.priceKind ?? null,
     jmIzIzvestaja: r.lines.some((l) => Boolean(l.unit)),
     jmRazlike: jmRazlike.slice(0, 500),
   };
@@ -220,7 +308,24 @@ export async function uploadStockReport(actor: Actor, input: { fileName: string;
         .limit(1);
       return { importId: other.id, duplicate: true, status: other.status, sameContent: Boolean(contentSha256) };
     }
-    if (r.ok) {
+    if (r.ok && (await hasMonthEnd(tx))) {
+      // 0070: uz stavku i VP cena (kolona postoji tek posle migracije, pa direktan upis).
+      for (let i = 0; i < r.lines.length; i += 500) {
+        const part = r.lines.slice(i, i + 500);
+        await tx.execute(sql`
+          INSERT INTO stock_import_lines (import_id, line_no, source_row, source_code, code_key, name, quantity, vp_price)
+          SELECT ${created.id}::uuid, t.line_no, t.source_row, t.source_code, t.code_key, t.name, t.quantity::numeric, t.vp_price::numeric
+            FROM unnest(
+              ${sql.raw("ARRAY[")}${sql.join(part.map((_, j) => sql`${i + j + 1}`), sql`, `)}${sql.raw("]::int[]")},
+              ${sql.raw("ARRAY[")}${sql.join(part.map((l) => sql`${l.row}`), sql`, `)}${sql.raw("]::int[]")},
+              ${sql.raw("ARRAY[")}${sql.join(part.map((l) => sql`${l.sourceCode}`), sql`, `)}${sql.raw("]::text[]")},
+              ${sql.raw("ARRAY[")}${sql.join(part.map((l) => sql`${l.codeKey}`), sql`, `)}${sql.raw("]::text[]")},
+              ${sql.raw("ARRAY[")}${sql.join(part.map((l) => sql`${l.name.slice(0, 300)}`), sql`, `)}${sql.raw("]::text[]")},
+              ${sql.raw("ARRAY[")}${sql.join(part.map((l) => sql`${l.quantity === null ? null : String(l.quantity)}`), sql`, `)}${sql.raw("]::text[]")},
+              ${sql.raw("ARRAY[")}${sql.join(part.map((l) => sql`${vpPriceOf(l)}`), sql`, `)}${sql.raw("]::text[]")}
+            ) AS t(line_no, source_row, source_code, code_key, name, quantity, vp_price)`);
+      }
+    } else if (r.ok) {
       for (let i = 0; i < r.lines.length; i += 500) {
         await tx.insert(stockImportLines).values(
           r.lines.slice(i, i + 500).map((l, j) => ({
@@ -399,6 +504,8 @@ export async function confirmStockImport(actor: Actor, input: { importId: string
     // Kratka istorija lagera (0065): samo promene količine po šifri; snimak koji nije noviji od
     // poslednjeg upisanog datuma ne menja istoriju (ponovljen ili zakasneo uvoz).
     const history = imp.stock_date ? await recordStockHistory(tx, input.importId, imp.stock_date) : { closed: 0, opened: 0, skipped: true };
+    // Lager na kraju meseca (0070): potvrđen lager je i stanje svog meseca dok ga noviji ne zameni.
+    const monthEnd = imp.stock_date && (await hasMonthEnd(tx)) ? await replaceMonthEnd(tx, input.importId, "potvrda") : null;
     // Atomski sa potvrdom: ostaju stavke 4 poslednja potvrđena snimka (0065).
     const retention = await applyRetention(tx);
     await recordAudit(
@@ -408,7 +515,7 @@ export async function confirmStockImport(actor: Actor, input: { importId: string
         entityType: ENTITY,
         entityId: input.importId,
         entityLabel: `${imp.file_name.slice(0, 120)} — stanje ${imp.stock_date}`,
-        after: { stockDate: imp.stock_date, lines: imp.line_count, previousStockDate: currentDate, retention, history, rasprodato: soldOut.map((r) => r.code) },
+        after: { stockDate: imp.stock_date, lines: imp.line_count, previousStockDate: currentDate, retention, history, monthEnd, rasprodato: soldOut.map((r) => r.code) },
         reason: note,
       },
       tx,

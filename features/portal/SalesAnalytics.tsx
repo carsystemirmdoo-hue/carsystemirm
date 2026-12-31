@@ -537,12 +537,15 @@ export function SalesBars({
   rows,
   previous,
   label,
+  nowLabel = "neto, izabrani period",
   limit = 10,
 }: {
   rows: readonly SalesBreakdownRow[];
   previous?: readonly SalesBreakdownRow[] | null;
   /** Naziv perioda poređenja (`compareLabel`). */
   label?: string;
+  /** Legenda tamnog stubića (Lager na kraju meseca: „VP vrednost, <mesec>“). */
+  nowLabel?: string;
   limit?: number;
 }) {
   const shown = [...rows].filter((r) => r.net > 0).sort((a, b) => b.net - a.net).slice(0, limit);
@@ -553,7 +556,7 @@ export function SalesBars({
   return (
     <figure className="sales-bars">
       <figcaption>
-        <span className="sales-bars-key" data-now="" aria-hidden="true" /> neto, izabrani period
+        <span className="sales-bars-key" data-now="" aria-hidden="true" /> {nowLabel}
         {before ? (
           <>
             <span className="sales-bars-key" aria-hidden="true" /> {label ?? "period poređenja"}

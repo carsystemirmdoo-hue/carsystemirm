@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useId, useRef, useState } from "react";
-import { confirmStockAction, discardStockAction, uploadStockAction, type StockImportActionState } from "@/app/portal/zalihe/uvoz/actions";
+import { confirmStockAction, discardStockAction, saveMonthEndAction, uploadStockAction, type StockImportActionState } from "@/app/portal/zalihe/uvoz/actions";
 
 const INITIAL: StockImportActionState = { error: null, ok: null };
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -124,6 +124,36 @@ export function StockConfirmForm({ importId, lines, stockDate, customerDisplay }
           {customerDisplay
             ? "Posle potvrde prijavljeni kupci vide stanje (broj samo za proizvode sa potvrđenom vezom i pakovanjem) do ponoći dana stanja."
             : "Prikaz kupcima je isključen — potvrđeno stanje vide samo zaposleni."}
+        </span>
+      </div>
+      <Status state={state} />
+    </form>
+  );
+}
+
+/** Istorijski izvoz na poslednji dan ranijeg meseca: čuva se samo kao stanje tog meseca (0070). */
+export function StockMonthEndForm({ importId, lines, stockDate, priced }: { importId: string; lines: number; stockDate: string; priced: boolean }) {
+  const [state, action, pending] = useActionState(saveMonthEndAction, INITIAL);
+  const [y, m, d] = stockDate.split("-");
+  return (
+    <form action={action} className="lg-decision">
+      <input type="hidden" name="importId" value={importId} />
+      <label className="lg-check">
+        <input type="checkbox" name="potvrda" value="da" required disabled={pending} />
+        <span>
+          Ovo je stanje na dan {d}.{m}.{y}. ({new Intl.NumberFormat("sr-Latn-RS").format(lines)} stavki). Sačuvaće se kao lager na kraju meseca {m}.{y} za poređenje; važeći lager se ne menja.
+        </span>
+      </label>
+      <label className="portal-field lg-note">
+        <span>Napomena (nije obavezna)</span>
+        <input type="text" name="napomena" maxLength={300} disabled={pending} />
+      </label>
+      <div className="lg-actions">
+        <button type="submit" className="portal-button" data-variant="primary" disabled={pending}>
+          {pending ? "Čuvam…" : "Sačuvajte kao stanje na kraju meseca"}
+        </button>
+        <span className="lg-hint">
+          {priced ? "Uz količinu se čuva i VP cena iz izveštaja, za vrednost lagera tog meseca." : "Izveštaj nema VP cenu (npr. zbirni pregled) — čuva se samo količina, bez vrednosti."}
         </span>
       </div>
       <Status state={state} />

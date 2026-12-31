@@ -105,6 +105,16 @@ GRANT SELECT, INSERT ON receivable_sheet_customers TO :runtime_role;
 --       samo postupak čuvanja posle godinu dana; zahtev se jednokratno označava kao rešen).
 REVOKE DELETE, TRUNCATE ON stock_level_history FROM :runtime_role;
 REVOKE DELETE, TRUNCATE ON stock_requests FROM :runtime_role;
+-- 0070: lager na kraju meseca se ne briše iz aplikacije; mesec menja samo ograničen postupak.
+--       Nova kolona stavki uvoza (vp_price) dolazi uz postojeće pravo INSERT.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON stock_month_end FROM :runtime_role;
+GRANT SELECT ON stock_month_end TO :runtime_role;
+DO $$
+BEGIN
+  IF to_regprocedure('stock_month_end_replace(uuid, text)') IS NOT NULL THEN
+    EXECUTE format('GRANT EXECUTE ON FUNCTION stock_month_end_replace(uuid, text) TO %I', current_setting('my.runtime_role'));
+  END IF;
+END $$;
 -- 0051: čišćenje starijih stavki lagera SAMO kroz ograničen postupak (bez opšteg DELETE).
 DO $$
 BEGIN

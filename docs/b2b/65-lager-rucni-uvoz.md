@@ -29,8 +29,23 @@ Izveštaj **„STANJE ZALIHA“** iz BizniSofta, izvezen kakav jeste (XLSX iz š
 Format fajla se prepoznaje po sadržaju (XLSX je ZIP), ne po ekstenziji. CSV: UTF-8 ili Windows-1250,
 separator `;`, tab ili `,`.
 
-**Čuva se samo:** izvorna šifra (tekst, kakva je u fajlu), ključ za vezu, naziv i izvorna količina.
-**Ne čuva se:** nabavna cena, vrednosti, VP cena, % RuC, originalni fajl (samo SHA-256 i veličina).
+**Čuva se samo:** izvorna šifra (tekst, kakva je u fajlu), ključ za vezu, naziv, izvorna količina i
+— od 0070 — VP cena, samo kada izveštaj izričito kaže da je veleprodajna (kolona „VP Cena“ u
+rasporedu A, ili „Vrsta cene: Veleprodajna“ uz kolonu „Cena“ u rasporedu B i PDF-u).
+**Ne čuva se:** nabavna cena, vrednosti, % RuC, originalni fajl (samo SHA-256 i veličina).
+
+### 0a. Lager na kraju meseca (0070, odluka vlasnika 2026-12-31)
+
+Za poređenje lagera sa prethodnim godinama čuva se stanje svakog meseca (`stock_month_end`, trajno):
+šifra, naziv, količina i VP cena iz izveštaja tog dana — vrednost se nikad ne preračunava po
+današnjim cenama. Potvrđen lager upisuje svoj mesec (noviji dan istog meseca zamenjuje stariji).
+Ranije godine: izvoz „Stanje zaliha“ na poslednji dan meseca otprema se kao i svaki lager i, pošto
+je stariji od važećeg, čuva se dugmetom „Sačuvajte kao stanje na kraju meseca“ — važeći lager,
+istorija lagera i rasprodaja se ne menjaju. Zbirni pregled po artiklima nema VP cenu po artiklu, pa
+iz njega ostaje samo količina. Zamenu meseca radi samo ograničen postupak u bazi
+(`stock_month_end_replace`); aplikacija nad snimcima ima samo čitanje. Prikaz:
+`/portal/zalihe/kraj-meseca` (po brendu i grupi, prema istom mesecu prošle godine ili prethodnom
+mesecu). Procena prostora: ~1.820 šifara mesečno ≈ 3–4 MB godišnje.
 
 ### 1a. Dva rasporeda istog programa (od 15. 10. 2026)
 

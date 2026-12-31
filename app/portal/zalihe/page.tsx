@@ -7,6 +7,7 @@ import { StockDisplayToggle } from "@/features/portal/StockDisplayToggle";
 import { customerDisplayDecision } from "@/lib/stock/displayPolicy.mjs";
 import { currentStockSnapshot, stockDisplayPolicy, stockHistorySummary } from "@/lib/stock/stock-import-service";
 import { listOpenStockRequests } from "@/lib/stock/stock-requests";
+import { listMonthEnds } from "@/lib/stock/month-end-service";
 import { TrazenoList } from "../nabavka/Trazeno";
 
 
@@ -18,7 +19,7 @@ const day = (iso: string | null) => (iso ? dmy(new Date(`${iso}T12:00:00Z`)) : "
 
 export default async function Page() {
   const user = await requireCapability("view:zalihe", "/portal/zalihe");
-  const [current, policy, history, requests] = await Promise.all([currentStockSnapshot(), stockDisplayPolicy(), stockHistorySummary(), listOpenStockRequests()]);
+  const [current, policy, history, requests, monthEnds] = await Promise.all([currentStockSnapshot(), stockDisplayPolicy(), stockHistorySummary(), listOpenStockRequests(), listMonthEnds()]);
   const canImport = can(user, "imports:write");
   const envOff = process.env.STOCK_CUSTOMER_DISPLAY === "0";
   const canToggle = can(user, "settings:manage");
@@ -84,6 +85,31 @@ export default async function Page() {
           description="Šta su kupci tražili, a nije bilo na stanju: ručni upisi komercijalista sa Lager liste (dugme „Traženo“) i stavke porudžbina kupaca kada je potvrđen lager pokazivao 0. Otvoreni zapisi iz poslednjih 90 dana, najnoviji prvi. Kad poručite ili roba stigne, označite redove kao rešene."
         />
         <TrazenoList rows={requests} canResolve={can(user, "view:nabavka")} />
+      </section>
+
+      <section className="portal-panel">
+        <SectionHeader
+          title="Lager na kraju meseca"
+          description="Stanje i VP vrednost robe na kraju svakog meseca (VP cena iz izveštaja tog dana), za poređenje sa prethodnim mesecom i istim mesecom ranijih godina. Ne briše se."
+        />
+        <div className="portal-panel-body">
+          {!monthEnds ? (
+            <p className="portal-empty">Čuvanje stanja na kraju meseca još nije uključeno na ovoj bazi.</p>
+          ) : !monthEnds.length ? (
+            <p className="portal-empty">Prvi mesec se upisuje sa sledećim potvrđenim lagerom.</p>
+          ) : (
+            <dl className="pl-facts">
+              <div><dt>Sačuvanih meseci</dt><dd>{quantity(monthEnds.length)}</dd></div>
+              <div><dt>Najstariji</dt><dd>{day(monthEnds[monthEnds.length - 1].snapshotDate)}</dd></div>
+            </dl>
+          )}
+          {monthEnds ? (
+            <p className="portal-footnote">
+              <Link href="/portal/zalihe/kraj-meseca">Poređenje po brendu i grupi →</Link>
+              {canImport ? <> · Ranije godine: otpremite izvoz „Stanje zaliha“ na poslednji dan meseca (npr. 31.12.2025) u <Link href="/portal/zalihe/uvoz">Uvozu lagera</Link>.</> : null}
+            </p>
+          ) : null}
+        </div>
       </section>
 
       <section className="portal-panel">

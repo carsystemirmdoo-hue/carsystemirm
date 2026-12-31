@@ -9,7 +9,7 @@ import { cleanupQa, closeTestDatabase, ensureTestCryptoEnv, initTestDatabase, se
  *  - samo `imports:write` (vlasnik, kancelarija); provera u servisu, ne samo u UI;
  *  - isti fajl ne pravi duplikat; neuspešan fajl se beleži i ne menja važeći snimak;
  *  - stariji datum stanja ne zamenjuje noviji važeći snimak;
- *  - cene se ne čuvaju; JM i pakovanje samo potvrđeni; sudar šifara ne pravi vezu;
+ *  - čuva se samo VP cena (0070), nabavna cena i vrednosti ne; JM i pakovanje samo potvrđeni; sudar šifara ne pravi vezu;
  *  - prikaz kupcu je isključen dok se ne uključe obe brave i zada prag.
  */
 const reason = skipReason();
@@ -56,7 +56,7 @@ async function resetStock() {
   await db.sql`ALTER TABLE stock_import_lines DISABLE TRIGGER USER`;
   await db.sql`ALTER TABLE stock_imports DISABLE TRIGGER USER`;
   // article_sellout.ended_import_id → stock_imports (0055): prazni se zajedno (samo test baza).
-  await db.sql`TRUNCATE stock_level_history, stock_import_lines, stock_imports, article_sellout`;
+  await db.sql`TRUNCATE stock_month_end, stock_level_history, stock_import_lines, stock_imports, article_sellout`;
   await db.sql`ALTER TABLE stock_import_lines ENABLE TRIGGER USER`;
   await db.sql`ALTER TABLE stock_imports ENABLE TRIGGER USER`;
 }
@@ -105,9 +105,11 @@ test("otpremanje → pregled: stavke, veze, sudar, potvrđena JM/pakovanje; bez 
   assert.equal(by.get("900006")?.link, "sudar");
   assert.equal(by.get("900002")?.link, "nepovezan");
 
-  // Cene i vrednosti iz izveštaja nigde u bazi.
-  const dump = JSON.stringify(await db.sql`SELECT to_jsonb(s) AS s FROM stock_imports s UNION ALL SELECT to_jsonb(l) FROM stock_import_lines l`);
-  for (const price of ["26000", "20000", "5200"]) assert.ok(!dump.includes(price), price);
+  // Nabavne cene i vrednosti iz izveštaja nigde u bazi; VP cena se čuva uz stavku (0070).
+  const dump = JSON.stringify(await db.sql`SELECT to_jsonb(s) AS s FROM stock_imports s UNION ALL SELECT to_jsonb(l) - 'vp_price' FROM stock_import_lines l`);
+  for (const value of ["20000", "15600", "39000", "12000", "30000"]) assert.ok(!dump.includes(value), value);
+  const [vp] = await db.sql<{ vp: string }[]>`SELECT vp_price::text AS vp FROM stock_import_lines WHERE import_id = ${firstId} AND source_code = '900002'`;
+  assert.equal(vp.vp, "5200.00", "VP cena iz kolone „VP Cena“");
   const [audit] = await db.sql<{ n: number }[]>`SELECT count(*)::int AS n FROM audit_log WHERE entity_type = 'Lager' AND entity_id = ${firstId}`;
   assert.equal(audit.n, 1);
 });

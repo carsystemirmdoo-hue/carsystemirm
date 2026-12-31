@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { Badge, PageHeader, PortalLinkButton, SectionHeader } from "@/components/portal/PortalPrimitives";
-import { StockConfirmForm, StockDiscardForm } from "@/features/portal/StockImportForms";
+import { StockConfirmForm, StockDiscardForm, StockMonthEndForm } from "@/features/portal/StockImportForms";
 import { StockImportSteps } from "@/features/portal/StockImportSteps";
 import { isSecondFactorSatisfied } from "@/lib/auth/session-assurance.mjs";
 import { reauthUrlFor } from "@/lib/authz/redirects.mjs";
@@ -9,7 +9,7 @@ import { loadAuthenticatedSession, requireCapability } from "@/lib/authz/session
 import { dmy, dmyTime, quantity } from "@/lib/ordering/panelFormat.mjs";
 import { stockProblemText } from "@/lib/stock/problemLabels.mjs";
 import { customerDisplayDecision } from "@/lib/stock/displayPolicy.mjs";
-import { loadStockImport, stockDisplayPolicy, type StockLineView } from "@/lib/stock/stock-import-service";
+import { isMonthEnd, loadStockImport, monthEndForImport, stockDisplayPolicy, type StockLineView } from "@/lib/stock/stock-import-service";
 
 export const dynamic = "force-dynamic";
 
@@ -106,6 +106,10 @@ export default async function StockImportReviewPage({ params, searchParams }: { 
   const isCurrent = data.current?.id === h.id;
   const pending = h.status === "pregled";
   const canConfirm = pending && !errors.length && !older && Boolean(h.stockDate) && !h.linesPurgedAt;
+  // Istorijski izvoz na poslednji dan ranijeg meseca → stanje tog meseca (0070).
+  const monthEnd = await monthEndForImport(h.id);
+  const canSaveMonthEnd = pending && !errors.length && Boolean(older) && isMonthEnd(h.stockDate) && !h.linesPurgedAt;
+  const priced = (h.summary as { priceKind?: string | null } | null)?.priceKind === "vp";
 
   // Šta kupci vide: samo VAŽEĆE potvrđeno stanje, uz uključen prikaz i dok je sveže (dok. 65 §4).
   const visibility = (() => {
@@ -119,12 +123,16 @@ export default async function StockImportReviewPage({ params, searchParams }: { 
   const outcome =
     h.status === "potvrdjeno"
       ? { tone: "success", title: isCurrent ? "Potvrđeno — ovo je važeće stanje" : "Potvrđeno", text: `Potvrdio ${data.deciderName ?? "—"}, ${h.decidedAt ? dmyTime(h.decidedAt) : "—"}. ${visibility}` }
+      : h.status === "odbaceno" && monthEnd
+        ? { tone: "success", title: "Sačuvano kao stanje na kraju meseca", text: `${h.decisionNote ?? ""} Važeći lager nije menjan.`.trim() }
       : h.status === "odbaceno"
         ? { tone: "neutral", title: "Odbačeno", text: h.decisionNote ? `Razlog: ${h.decisionNote}` : "Važeće stanje nije menjano." }
         : h.status === "neuspesno"
           ? { tone: "danger", title: "Fajl nije prošao proveru", text: "Ništa nije promenjeno. Ispravite izvoz i otpremite novi fajl." }
+          : older && canSaveMonthEnd
+            ? { tone: "success", title: "Stanje na kraju meseca", text: `Važeće stanje je od ${day(data.current?.stockDate ?? null)}, pa ovaj izvoz ne postaje važeći lager — može da se sačuva kao lager na kraju meseca, za poređenje sa ranijim godinama.` }
           : older
-            ? { tone: "warning", title: "Stariji od važećeg stanja", text: `Važeće stanje je od ${day(data.current?.stockDate ?? null)}; stariji izvoz ga ne može zameniti.` }
+            ? { tone: "warning", title: "Stariji od važećeg stanja", text: `Važeće stanje je od ${day(data.current?.stockDate ?? null)}; stariji izvoz ga ne može zameniti. Kao stanje na kraju meseca može se sačuvati samo izvoz na poslednji dan meseca.` }
             : errors.length
               ? { tone: "danger", title: "Fajl ima greške", text: "Ne može se potvrditi. Važeće stanje ostaje nepromenjeno." }
               : { tone: "success", title: "Provera je prošla — fajl je spreman za potvrdu", text: "Pregledajte sažetak i potvrdite lager." };
@@ -154,6 +162,7 @@ export default async function StockImportReviewPage({ params, searchParams }: { 
       {ishod === "potvrdjeno" && h.status === "potvrdjeno" ? <p className="portal-permission-ok lg-status" role="status">Lager je potvrđen.</p> : null}
       {ishod === "vec-odluceno" ? <p className="portal-permission-ok lg-status" role="status">O ovom fajlu je već odlučeno — prikazan je zapisani ishod. Ništa nije ponovljeno.</p> : null}
       {identitet === "potvrdjen" && pending && mfaFresh ? <p className="portal-permission-ok lg-status" role="status">Identitet je potvrđen. Sada možete da potvrdite lager.</p> : null}
+      {ishod === "kraj-meseca" && monthEnd ? <p className="portal-permission-ok lg-status" role="status">Sačuvano kao lager na kraju meseca. <a href="/portal/zalihe/kraj-meseca">Pogledajte poređenje →</a></p> : null}
       {ishod === "odbaceno" && h.status === "odbaceno" ? <p className="portal-permission-ok lg-status" role="status">Otpremanje je odbačeno; važeće stanje nije menjano.</p> : null}
 
       <section className="lg-outcome" data-tone={outcome.tone}>
@@ -182,7 +191,7 @@ export default async function StockImportReviewPage({ params, searchParams }: { 
 
       {pending ? (
         <section className="portal-panel">
-          <SectionHeader title={canConfirm ? "Potvrda" : "Odluka"} />
+          <SectionHeader title={canConfirm ? "Potvrda" : canSaveMonthEnd ? "Stanje na kraju meseca" : "Odluka"} />
           <div className="portal-panel-body">
             {!mfaFresh ? (
               <div className="lg-reauth" role="note">
@@ -193,6 +202,7 @@ export default async function StockImportReviewPage({ params, searchParams }: { 
               </div>
             ) : null}
             {canConfirm && h.stockDate ? <StockConfirmForm importId={h.id} lines={h.lineCount} stockDate={h.stockDate} customerDisplay={policy.enabled} /> : null}
+            {canSaveMonthEnd && h.stockDate ? <StockMonthEndForm importId={h.id} lines={h.lineCount} stockDate={h.stockDate} priced={priced} /> : null}
             <StockDiscardForm importId={h.id} />
           </div>
         </section>
@@ -270,7 +280,8 @@ export default async function StockImportReviewPage({ params, searchParams }: { 
             </dd>
           </div>
           <div><dt>Jedinica mere</dt><dd>{s.jmIzIzvestaja ? "iz izveštaja — samo provera potvrđenog pakovanja" : "izveštaj je nema"}; ne zaključuje se iz naziva</dd></div>
-          <div><dt>Ne čuva se</dt><dd>originalni fajl, cene, vrednosti i marže</dd></div>
+          <div><dt>VP cena</dt><dd>{priced ? "čuva se (izveštaj navodi veleprodajnu cenu) — za vrednost lagera na kraju meseca" : "izveštaj je nema ili ne kaže da je veleprodajna — ne čuva se"}</dd></div>
+          <div><dt>Ne čuva se</dt><dd>originalni fajl, nabavna cena, vrednosti i marže</dd></div>
           <div><dt>Verzija provere</dt><dd>{h.parserVersion}</dd></div>
           <div><dt>Otisak fajla (SHA-256)</dt><dd className="lg-mono">{h.fileSha256}</dd></div>
         </dl>

@@ -215,7 +215,14 @@ export function HomeCampaignCarousel({
               >
                 <span className={styles.campaignPaginationLabel}>
                   <strong>{String(index + 1).padStart(2, "0")}</strong>
-                  <small>{slide.controlLabel}</small>
+                  {slide.seasonal ? (
+                    <>
+                      <small data-season-layer="base">{slide.controlLabel}</small>
+                      <small data-season-layer="season">{slide.seasonal.controlLabel}</small>
+                    </>
+                  ) : (
+                    <small>{slide.controlLabel}</small>
+                  )}
                 </span>
                 <span
                   className={styles.campaignPaginationTrack}
@@ -276,9 +283,47 @@ function HomeCampaignSlide({
         } as CSSProperties
       }
     >
-      <HomeCampaignVisual loadImage={loadImage} priority={index === 0} slide={slide} />
+      <HomeCampaignVisual
+        layer={slide.seasonal ? "base" : undefined}
+        loadImage={loadImage}
+        priority={index === 0}
+        slide={slide}
+      />
+      {slide.seasonal ? (
+        <HomeCampaignVisual
+          layer="season"
+          loadImage={loadImage}
+          priority={false}
+          slide={{
+            ...slide,
+            desktopImage: slide.seasonal.desktopImage,
+            mobileImage: slide.seasonal.mobileImage,
+            imageAlt: slide.seasonal.imageAlt,
+            focalPointDesktop: slide.seasonal.focalPointDesktop,
+            focalPointMobile: slide.seasonal.focalPointMobile,
+          }}
+        />
+      ) : null}
 
-      <div className={styles.campaignCopy}>
+      {slide.seasonal ? (
+        <SlideCopy active={active} layer="season" slide={{ ...slide, ...slide.seasonal }} />
+      ) : null}
+      <SlideCopy active={active} layer={slide.seasonal ? "base" : undefined} slide={slide} />
+    </article>
+  );
+}
+
+function SlideCopy({
+  active,
+  layer,
+  slide,
+}: {
+  active: boolean;
+  layer?: "base" | "season";
+  slide: Pick<HomeCampaignSlide, "eyebrow" | "title" | "description" | "primaryCta">;
+}) {
+  return (
+      <div className={styles.campaignCopy} data-season-layer={layer}>
         <p className={styles.campaignEyebrow}>{slide.eyebrow}</p>
         {/* Nivo naslova kampanje ne zavisi od aktivnog slajda — uvek h2. */}
         <h2 className={styles.campaignTitle}>{slide.title}</h2>
@@ -297,15 +342,17 @@ function HomeCampaignSlide({
           </Link>
         </div>
       </div>
-    </article>
   );
 }
 
 function HomeCampaignVisual({
+  layer,
   loadImage,
   priority,
   slide,
 }: {
+  /** Sezonski sloj (`season`) je van sezone skriven; lenjo učitavanje tada ne vuče sliku. */
+  layer?: "base" | "season";
   loadImage: boolean;
   priority: boolean;
   slide: HomeCampaignSlide;
@@ -315,7 +362,16 @@ function HomeCampaignVisual({
   return (
     <div
       className={styles.campaignVisual}
+      data-season-layer={layer}
       data-visual={slide.visual}
+      style={
+        layer === "season"
+          ? ({
+              "--home-campaign-focal-desktop": slide.focalPointDesktop,
+              "--home-campaign-focal-mobile": slide.focalPointMobile,
+            } as CSSProperties)
+          : undefined
+      }
       role="img"
       aria-label={slide.imageAlt}
     >
@@ -329,8 +385,9 @@ function HomeCampaignVisual({
           width={slide.imageWidth}
           height={slide.imageHeight}
           decoding="async"
-          fetchPriority={priority ? "high" : "low"}
+          fetchPriority={priority ? "high" : layer === "season" ? "auto" : "low"}
           data-route-critical={priority ? "true" : undefined}
+          // Sezonski sloj: lenjo — van sezone je skriven (display:none) i slika se ne preuzima.
           loading={priority ? "eager" : "lazy"}
           sizes={
             isArtwork

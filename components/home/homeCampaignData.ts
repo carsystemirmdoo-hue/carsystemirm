@@ -56,6 +56,25 @@ export type HomeCampaignSlide = {
   transitionTo: string;
   progressColor: string;
   controlTheme: "on-dark" | "on-light";
+  /**
+   * Sezonska zamena slike i teksta ovog slajda. Uključuje je skripta pre prvog prikaza
+   * (`HomeSeasonBoot`, atribut `data-home-season` na <html>), pa nema treperenja ni
+   * promene broja slajdova; van sezone sezonski sloj je skriven i njegova slika se ne učitava.
+   */
+  seasonal?: HomeCampaignSeasonalLayer;
+};
+
+export type HomeCampaignSeasonalLayer = {
+  campaignId: "nova-godina";
+  desktopImage: string;
+  mobileImage: string;
+  imageAlt: string;
+  focalPointDesktop: string;
+  focalPointMobile: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  controlLabel: string;
 };
 
 const rmAgilis = rmCampaignSlides.find(
@@ -104,6 +123,25 @@ export const homeCampaignSlides: HomeCampaignSlide[] = [
       "Distribucija boja, lakova, pripremnih materijala i opreme za lakirnice, uz tehničku podršku i partnersku mrežu u Srbiji i regionu.",
     primaryCta: { href: "/prodavnice", label: "Pronađite najbližu prodavnicu" },
     controlLabel: "Carsystem",
+    /*
+     * Novogodišnji vizual sa početne strane carsystem.org (2026-12-31, izbor vlasnika:
+     * „Carsystem slika“); izvor fileadmin/user_upload/carsystem-startseite-weihnachten-2026_ai.webp,
+     * 1920×920. Oznaka „AI GENERATED“ na slici je deo izvora i ostaje.
+     */
+    seasonal: {
+      campaignId: "nova-godina",
+      desktopImage: "/images/home/campaign/carsystem-nova-godina-desktop.webp",
+      mobileImage: "/images/home/campaign/carsystem-nova-godina-mobile.webp",
+      imageAlt:
+        "Crni sportski automobil sa novogodišnjom jelkom na krovu, uz crvene svetleće linije i jelke na tamnoj pozadini",
+      focalPointDesktop: "70% 40%",
+      focalPointMobile: "70% 40%",
+      eyebrow: "Carsystem i R-M · Praznični pozdrav",
+      title: "Srećna Nova godina i Božić.",
+      description:
+        "Hvala radionicama i partnerima na saradnji u godini za nama. Želimo vam mirne praznike i uspešnu novu sezonu.",
+      controlLabel: "Praznici",
+    },
     transitionFrom: "#0b0e12",
     transitionTo: "#3a0d10",
     progressColor: "#e0242c",

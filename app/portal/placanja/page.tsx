@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/portal/PortalPrimitives";
 import { requireCapability } from "@/lib/authz/session";
-import { autoRefreshReceivables, paymentsSinceStart, recentPayments } from "@/lib/sales-tools/receivables-service";
+import { autoRefreshReceivables, customerPayments } from "@/lib/sales-tools/receivables-service";
 import { RecentPayments } from "./RecentPayments";
 
 export const metadata = { title: "Plaćanja" };
@@ -21,7 +21,7 @@ export default async function PlacanjaPage({ searchParams }: { searchParams: Pro
   const all = dana === ALL;
   const days = PERIODS.find((p) => String(p) === dana) ?? 5;
   const refreshProblem = await autoRefreshReceivables(user.id);
-  const recent = all ? await paymentsSinceStart(user) : await recentPayments(user, days);
+  const recent = await customerPayments(user, all ? null : days);
   return (
     <>
       <PageHeader

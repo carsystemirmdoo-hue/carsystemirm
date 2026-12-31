@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
+import { after } from "next/server";
 import { getDb } from "@/db/client";
 import { AUDIT_ACTIONS, recordAudit } from "@/lib/audit/record";
 import type { PortalUser } from "@/lib/authz/user-repository";
@@ -9,6 +10,7 @@ import { resolveLedgerScope } from "@/lib/ledger/effective-sales";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { readSheets, SheetReadError, sheetConfig } from "@/lib/sales-tools/googleSheets.mjs";
 import { matchCustomer, repForSheet } from "@/lib/sales-tools/customerMatch.mjs";
+import { dailyReadDue } from "@/lib/sales-tools/dailyRead.mjs";
 import { daysOverdue, nameKey, parseReceivables } from "@/lib/sales-tools/receivablesParse.mjs";
 import { paymentEvents, paymentsByCustomerFromEvents } from "@/lib/sales-tools/collections.mjs";
 import { notReversedCondition } from "@/lib/ledger/effective-invoice";
@@ -208,6 +210,32 @@ export async function autoRefreshReceivables(triggeredBy: string | null = null):
     return null;
   } catch (error) {
     return error instanceof ReceivablesError ? error.message : "Google tabela trenutno nije dostupna. Prikazano je poslednje sačuvano stanje.";
+  }
+}
+
+/**
+ * Dnevno čitanje (`dailyReadDue`): radnim danom, jednom posle 13 h. Nikad ne baca; neuspeh ostaje u
+ * logu, a sledeće javljanje računara pokušava ponovo jer se vreme provere nije pomerilo.
+ */
+export async function dailyReceivablesRead(now = new Date()): Promise<"nije vreme" | "pročitano" | "neuspeh"> {
+  if (!receivablesSourceConfigured()) return "nije vreme";
+  try {
+    const last = await latestSnapshot();
+    if (!dailyReadDue({ now, checkedAt: last?.source === "google_sheet" ? last.checkedAt : null })) return "nije vreme";
+    await refreshFromGoogle(null);
+    return "pročitano";
+  } catch (error) {
+    console.error("dnevno čitanje dugovanja:", error instanceof ReceivablesError ? error.message : "greška pri čitanju ili upisu");
+    return "neuspeh";
+  }
+}
+
+/** Posle odgovora uređaju, da javljanje ne čeka Google. */
+export function scheduleDailyReceivablesRead() {
+  try {
+    after(() => dailyReceivablesRead().then(() => undefined));
+  } catch {
+    // Izvan zahteva: nema šta da se odloži.
   }
 }
 

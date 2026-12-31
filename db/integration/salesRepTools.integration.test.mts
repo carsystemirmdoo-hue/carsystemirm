@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { generateKeyPairSync, randomUUID } from "node:crypto";
 import test, { after, before } from "node:test";
 import { cleanupQa, closeTestDatabase, ensureTestCryptoEnv, initTestDatabase, seedAccounts, skipReason, type TestDatabase } from "./harness.mts";
 
@@ -221,4 +221,41 @@ test("plaćanja: dan uplate je radni dan pre upisa; posle prekida rada raspon; p
   const c = await svc.collectionsData(owner);
   assert.equal(c.firstDay, "2026-12-01");
   assert.equal(c.events.reduce((s, e) => s + e.amount, 0), 1700);
+});
+
+test("dnevno čitanje tabela: posle 13 h radnim danom, bez otvaranja ekrana; neuspeh ne obara javljanje", async (t) => {
+  if (guard(t)) return;
+  const svc = await import("@/lib/sales-tools/receivables-service");
+  await db.sql`TRUNCATE receivable_sheet_customers, receivable_customer_links, receivable_lines, receivable_snapshots`;
+  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const env = { RECEIVABLES_SHEET_ID: "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789", GOOGLE_SERVICE_ACCOUNT_EMAIL: "proba@example.test", GOOGLE_SERVICE_ACCOUNT_KEY: String(privateKey.export({ type: "pkcs8", format: "pem" })) };
+  const saved = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
+  const realFetch = globalThis.fetch;
+  let calls = 0;
+  let status = 200;
+  globalThis.fetch = (async (url: string | URL) => {
+    calls++;
+    if (String(url).includes("oauth2")) return new Response(JSON.stringify({ access_token: "t" }));
+    if (status !== 200) return new Response("{}", { status });
+    if (String(url).includes("fields=properties.title")) return new Response(JSON.stringify({ properties: { title: "Milan" } }));
+    return new Response(JSON.stringify({ values: [["Kupac", "PIB", "Broj fakture", "Ostatak"], ["QA", PIB_A, "D-1", 750]] }));
+  }) as typeof fetch;
+  const count = async () => (await db.sql<{ n: number }[]>`SELECT count(*)::int AS n FROM receivable_snapshots`)[0].n;
+  try {
+    Object.assign(process.env, env);
+    // Daleko u budućnosti, da vreme provere iz baze (now()) uvek bude pre toga. 15. 1. 2030. je utorak.
+    assert.equal(await svc.dailyReceivablesRead(new Date("2030-01-15T12:00:00+01:00")), "nije vreme");
+    assert.equal(await svc.dailyReceivablesRead(new Date("2030-01-19T14:00:00+01:00")), "nije vreme", "subota");
+    assert.equal(calls, 0);
+    status = 500;
+    assert.equal(await svc.dailyReceivablesRead(new Date("2030-01-15T13:02:00+01:00")), "neuspeh");
+    assert.equal(await count(), 0);
+    status = 200;
+    assert.equal(await svc.dailyReceivablesRead(new Date("2030-01-15T14:02:00+01:00")), "pročitano", "sledeće javljanje pokušava ponovo");
+    assert.equal(await count(), 1);
+    assert.equal((await svc.debtsForAllCustomers("2030-01-15")).find((d) => d.customerId === custA)?.total, 750);
+  } finally {
+    globalThis.fetch = realFetch;
+    for (const [k, v] of Object.entries(saved)) if (v === undefined) delete process.env[k]; else process.env[k] = v;
+  }
 });

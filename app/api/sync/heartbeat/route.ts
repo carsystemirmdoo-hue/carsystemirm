@@ -1,6 +1,7 @@
 import { parseHeartbeatBody, recordCycleReport } from "@/lib/sync/device/cycle-report";
 import { syncJson, withAuthenticatedDevice } from "@/lib/sync/http/handler";
 import { scheduleRecomputeProcessing } from "@/lib/recommendations/auto-recompute";
+import { scheduleDailyReceivablesRead } from "@/lib/sales-tools/receivables-service";
 
 /**
  * Potpisan „javljam se“ sa uređaja.
@@ -40,6 +41,9 @@ export async function POST(request: Request): Promise<Response> {
      * po ciklusu, ne po dokumentu. Bez zahteva koji čeka ne radi ništa.
      */
     scheduleRecomputeProcessing();
+
+    // Tabele dugovanja jednom dnevno posle 13 h, i kad niko ne otvori portal (2026-12-31).
+    scheduleDailyReceivablesRead();
 
     return syncJson(200, {
       ok: true,

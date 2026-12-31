@@ -7,7 +7,8 @@ import { loadAssignedCustomerIds } from "@/lib/authz/user-repository";
 import { percent } from "@/lib/ordering/panelFormat.mjs";
 import { belgradeDate } from "@/lib/recommendations/customerRhythm.mjs";
 import { monthlyOverview, repMonthTable } from "@/lib/sales/monthly.mjs";
-import { loadInvoiceYears, loadRepMonths, loadSalesAndInvoicedDays } from "@/lib/sales/queries";
+import { customerMonthTable, customerPeriod, monthKeys, monthLabel } from "@/lib/sales/customerMonths.mjs";
+import { loadCustomerMonths, loadInvoiceYears, loadRepMonths, loadSalesAndInvoicedDays } from "@/lib/sales/queries";
 import { collectionsByMonth } from "@/lib/sales-tools/collections.mjs";
 import { autoRefreshReceivables, collectionsData } from "@/lib/sales-tools/receivables-service";
 import { MonthChart } from "../godine/MonthChart";
@@ -29,9 +30,12 @@ const monthEnd = (key: string) => new Date(Date.UTC(Number(key.slice(0, 4)), Num
  * dobija isti ekran samo za svoje kupce — opseg je u upitima, a `komercijalista` iz adrese mu se
  * ne čita.
  */
-export default async function MonthlyPage({ searchParams }: { searchParams: Promise<{ godina?: string; komercijalista?: string }> }) {
+type Params = { godina?: string; komercijalista?: string; mesec?: string; od?: string; do?: string };
+
+export default async function MonthlyPage({ searchParams }: { searchParams: Promise<Params> }) {
   const user = await requireCapability("view:promet_mesecno", "/portal/analitika/po-mesecima");
-  const { godina, komercijalista } = await searchParams;
+  const params = await searchParams;
+  const { godina, komercijalista } = params;
   const all = seesAllCustomers(user);
   const today = belgradeDate(new Date());
   const years = await loadInvoiceYears();
@@ -52,10 +56,15 @@ export default async function MonthlyPage({ searchParams }: { searchParams: Prom
   const reps = repMonthTable(repRows, Array.from({ length: lastMonth }, (_, i) => i + 1));
   const rep = reps.find((r) => r.repId !== null && r.repId === komercijalista) ?? null;
   const onlyCustomers = rep?.repId ? await loadAssignedCustomerIds(rep.repId) : undefined;
-  const [days, data] = await Promise.all([
+  // Kupci po mesecima: cela godina, jedan mesec ili od–do, naspram istog perioda prošle godine.
+  const period = customerPeriod({ year, today, month: params.mesec, od: params.od, do: params.do });
+  const keys = monthKeys(period.from, period.to);
+  const [days, data, customerRows] = await Promise.all([
     loadSalesAndInvoicedDays(user, { from: `${year - 1}-01-01`, to: `${year}-12-31`, assignedTo: rep?.repId ?? null }),
     showPaid ? collectionsData(user, { onlyCustomers }) : null,
+    loadCustomerMonths(user, { ...period, assignedTo: rep?.repId ?? null }),
   ]);
+  const customerTable = customerMonthTable(customerRows, keys);
   const firstDay = data?.firstDay ?? null;
   const collections = data && firstDay ? collectionsByMonth(data.events, data.invoiced, firstDay, today) : [];
   const { months, total } = monthlyOverview(days, collections, { year, today });
@@ -173,6 +182,17 @@ export default async function MonthlyPage({ searchParams }: { searchParams: Prom
         </div>
       </section>
 
+      <CustomersByMonth
+        year={year}
+        lastMonth={lastMonth}
+        repId={rep?.repId ?? null}
+        title={rep ? `Kupci — ${rep.rep}` : all ? "Kupci" : "Vaši kupci"}
+        period={period}
+        keys={keys}
+        table={customerTable}
+        canExport={can(user, "export:data")}
+      />
+
       {all && reps.length ? (
         <section className="portal-panel">
           <div className="portal-section-header">
@@ -234,5 +254,114 @@ function RepCell({ current, previous, change }: { current: number; previous: num
         {change === null ? null : <> <Delta value={change} /></>}
       </small>
     </td>
+  );
+}
+
+/** Kupci po mesecima izabranog perioda, naspram istog perioda prošle godine, uz izvoz u Excel. */
+function CustomersByMonth({
+  year,
+  lastMonth,
+  repId,
+  title,
+  period,
+  keys,
+  table,
+  canExport,
+}: {
+  year: number;
+  lastMonth: number;
+  repId: string | null;
+  title: string;
+  period: ReturnType<typeof customerPeriod>;
+  keys: string[];
+  table: ReturnType<typeof customerMonthTable>;
+  canExport: boolean;
+}) {
+  const base = (extra: Record<string, string>) => {
+    const q = new URLSearchParams({ godina: String(year), ...(repId ? { komercijalista: repId } : {}), ...extra });
+    return q.toString();
+  };
+  const pageHref = (extra: Record<string, string>) => `/portal/analitika/po-mesecima?${base(extra)}#kupci`;
+  const periodParams: Record<string, string> =
+    period.kind === "raspon" ? { od: period.from, do: period.to } : period.kind === "mesec" ? { mesec: String(period.month) } : {};
+  const months = keys.length > 1;
+  return (
+    <section className="portal-panel" id="kupci">
+      <div className="portal-section-header">
+        <div>
+          <h2>{title}: {period.label}</h2>
+          <p>
+            Koliko je svaki kupac kupio u izabranom periodu{months ? " i po mesecima" : ""}, a ispod je isti period prošle godine
+            ({period.previousLabel}) i promena. Prodaja je bez PDV-a, posle rabata. Klik na naslov kolone ređa tabelu.
+          </p>
+        </div>
+        {canExport ? (
+          <a className="portal-button" href={`/api/portal/izvoz/kupci-po-mesecima?${base(periodParams)}`} download>
+            Preuzmite Excel
+          </a>
+        ) : null}
+      </div>
+      <nav className="portal-tabs" aria-label="Period" style={{ margin: "12px 16px", flexWrap: "wrap" }}>
+        <Link href={pageHref({})} data-active={period.kind === "godina"} aria-current={period.kind === "godina" ? "page" : undefined}>
+          Cela {year}.
+        </Link>
+        {Array.from({ length: lastMonth }, (_, i) => i + 1).map((m) => (
+          <Link key={m} href={pageHref({ mesec: String(m) })} data-active={period.month === m} aria-current={period.month === m ? "page" : undefined}>
+            {MESECI_KRATKO[m - 1]}
+          </Link>
+        ))}
+      </nav>
+      <form method="get" action="/portal/analitika/po-mesecima#kupci" className="portal-inline-form" style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "end", margin: "0 16px 12px" }}>
+        <input type="hidden" name="godina" value={year} />
+        {repId ? <input type="hidden" name="komercijalista" value={repId} /> : null}
+        <label>
+          Od <input type="date" name="od" defaultValue={period.kind === "raspon" ? period.from : ""} required />
+        </label>
+        <label>
+          Do <input type="date" name="do" defaultValue={period.kind === "raspon" ? period.to : ""} required />
+        </label>
+        <button type="submit" className="portal-button">Prikažite period</button>
+      </form>
+      <div className="portal-table-wrap">
+        <table className="portal-table">
+          <thead>
+            <tr>
+              <th scope="col">Kupac</th>
+              <th scope="col">Prodaja</th>
+              <th scope="col">Prošle godine</th>
+              <th scope="col">Promena</th>
+              {months ? keys.map((k) => <th scope="col" key={k}>{monthLabel(k)}</th>) : null}
+            </tr>
+          </thead>
+          <tbody>
+            {table.customers.map((c) => (
+              <tr key={c.customerId}>
+                <th scope="row"><Link href={`/portal/kupci/${c.customerId}`}>{c.name}</Link></th>
+                <td data-sort-value={c.total}><strong>{whole(c.total)}</strong></td>
+                <td data-sort-value={c.previous}>{whole(c.previous)}</td>
+                <td data-sort-value={c.change ?? ""}>{c.change === null ? (c.total > 0 ? "novo" : "—") : <Delta value={c.change} />}</td>
+                {months ? c.cells.map((v, i) => <td key={keys[i]} data-sort-value={v}>{v === 0 ? "—" : whole(v)}</td>) : null}
+              </tr>
+            ))}
+            {table.customers.length === 0 ? (
+              <tr>
+                <td colSpan={4 + (months ? keys.length : 0)}>Nema prodaje u ovom periodu ni u istom periodu prošle godine.</td>
+              </tr>
+            ) : null}
+          </tbody>
+          {table.customers.length ? (
+            <tfoot>
+              <tr>
+                <th scope="row">Ukupno ({table.customers.length})</th>
+                <td><strong>{whole(table.totals.total)}</strong></td>
+                <td>{whole(table.totals.previous)}</td>
+                <td>{table.totals.change === null ? "—" : <Delta value={table.totals.change} />}</td>
+                {months ? table.totals.cells.map((v, i) => <td key={keys[i]}>{whole(v)}</td>) : null}
+              </tr>
+            </tfoot>
+          ) : null}
+        </table>
+      </div>
+    </section>
   );
 }

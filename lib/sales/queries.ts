@@ -577,6 +577,38 @@ export async function loadSalesAndInvoicedDays(
   return [...days.values()];
 }
 
+/**
+ * Promet kupaca po mesecu izabranog perioda i zbir istog perioda prethodne godine
+ * (`customerMonths.mjs`). Komercijalista dobija samo svoje kupce (`customerScope`); ko vidi sve
+ * može da suzi na kupce jednog komercijaliste (`assignedTo`).
+ */
+export async function loadCustomerMonths(
+  user: PortalUser,
+  { from, to, previous, assignedTo = null }: { from: string; to: string; previous: { from: string; to: string }; assignedTo?: string | null },
+): Promise<{ customerId: string; name: string; month: string | null; current: number; previous: number }[]> {
+  const scope = await customerScope(user);
+  if (scope !== null && scope.length === 0) return [];
+  const db = getDb();
+  const query = (range: { from: string; to: string }, byMonth: boolean) =>
+    db
+      .select({
+        customerId: sql<string>`${invoices.customerId}::text`,
+        name: sql<string>`coalesce(${customers.name}, '')`,
+        month: byMonth ? sql<string>`to_char(${invoices.issuedOn}, 'YYYY-MM')` : sql<string | null>`NULL::text`,
+        amount: sql<string>`round(coalesce(sum(${invoiceLines.lineAmount}), 0), 2)`,
+      })
+      .from(invoiceLines)
+      .innerJoin(invoices, eq(invoices.id, invoiceLines.invoiceId))
+      .innerJoin(customers, eq(customers.id, invoices.customerId))
+      .where(and(effectiveInvoiceCondition(), ...filterConditions(scope, { from: range.from, to: range.to, assignedTo })))
+      .groupBy(sql`1, 2, 3`);
+  const [now, before] = await Promise.all([query({ from, to }, true), query(previous, false)]);
+  return [
+    ...now.map((r) => ({ customerId: r.customerId, name: String(r.name), month: r.month, current: Number(r.amount), previous: 0 })),
+    ...before.map((r) => ({ customerId: r.customerId, name: String(r.name), month: null, current: 0, previous: Number(r.amount) })),
+  ];
+}
+
 /** Godine za koje portal ima fakture, najnovija prva. */
 export async function loadInvoiceYears(): Promise<number[]> {
   const [r] = await getDb()
